@@ -1,0 +1,112 @@
+@use "@coreui/coreui/scss/coreui" as * with ( 
+  $enable-deprecation-messages: false,
+);
+@use "@coreui/chartjs/scss/coreui-chartjs";
+@use "vendors/simplebar";
+
+body {
+  background-color: var(--cui-tertiary-bg);
+}
+
+.wrapper {
+  width: 100%;
+  padding-inline: var(--cui-sidebar-occupy-start, 0) var(--cui-sidebar-occupy-end, 0);
+  will-change: auto;
+  @include transition(padding .15s);
+}
+
+.header > .container-fluid,
+.sidebar-header {
+  min-height: calc(4rem + 1px); // stylelint-disable-line function-disallowed-list
+}
+
+.sidebar-brand-full {
+  margin-left: 3px;
+}
+
+.sidebar-header {
+  .nav-underline-border {
+    --cui-nav-underline-border-link-padding-x: 1rem;
+    --cui-nav-underline-border-gap: 0;
+  }
+
+  .nav-link {
+    display: flex;
+    align-items: center;
+    min-height: calc(4rem + 1px); // stylelint-disable-line function-disallowed-list
+  }
+}
+
+.sidebar-toggler {
+  margin-inline-start: auto;
+}
+
+.sidebar-narrow,
+.sidebar-narrow-unfoldable:not(:hover) {
+  .sidebar-toggler {
+    margin-inline-end: auto;
+  }
+}
+
+.header > .container-fluid + .container-fluid {
+  min-height: 3rem;
+}
+
+
+/* Trainer Styling */
+
+/* Table header style */
+.custom-table-header {
+  background-color: #5856d6 !important;
+  color: white !important;
+}
+
+.custom-table-header th {
+  color: white !important;
+  font-weight: 600;
+  background-color: #5856d6 !important;
+  border-bottom: 2px solid #4b49c6 !important; /* Slightly darker purple border */
+}
+
+/* Table cell padding and font */
+.custom-table-body td {
+  padding: 0.75rem;
+  vertical-align: middle;
+  font-size: 0.95rem;
+}
+
+.action-icons {
+  cursor: pointer;
+  margin-right: 10px;
+  font-size: 1.2rem;
+}
+
+.action-icons.edit {
+  color: #007bff; /* Blue */
+}
+
+.action-icons.delete {
+  color: #dc3545; /* Red */
+}
+
+.action-icons.edit:hover {
+  color: #0056b3;
+}
+
+.action-icons.delete:hover {
+  color: #a71d2a;
+}
+
+.footer {
+  min-height: calc(3rem + 1px); // stylelint-disable-line function-disallowed-list
+}
+
+@include color-mode(dark) {
+  body {
+    background-color: var(--cui-dark-bg-subtle);
+  }
+
+  .footer {
+    --cui-footer-bg: var(--cui-body-bg);
+  }
+}
