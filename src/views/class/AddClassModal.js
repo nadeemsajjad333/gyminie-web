@@ -28,7 +28,6 @@ const AddClass = ({ onClose, onSuccess }) => {
         description: '',
         date: '',
         start_time: '',
-        end_time: '',
         duration: '',
         slots: '',
     })
@@ -172,10 +171,8 @@ const AddClass = ({ onClose, onSuccess }) => {
                                     required
                                 />
                             </CInputGroup>
-
-                              {/* end Time */}
-                            <CInputGroup className="mb-3">
-                                <CInputGroupText>End Time</CInputGroupText>
+                             <CInputGroup className="mb-3">
+                                <CInputGroupText>Start Time</CInputGroupText>
                                 <CFormInput
                                     type="time"
                                     name="end_time"
