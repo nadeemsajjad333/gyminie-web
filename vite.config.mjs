@@ -48,3 +48,9 @@ export default defineConfig(() => {
     },
   }
 })
+
+
+// gyminine@shagfappproddevserver:~/public_html/dev.gyminine.com/dev.gyminine.com$ cd public
+// gyminine@shagfappproddevserver:~/public_html/dev.gyminine.com/dev.gyminine.com/public$ ls
+// android-chrome-192x192.png  apple-touch-icon.png  favicon-32x32.png  manifest.json
+// android-chrome-512x512.png  favicon-16x16.png     favicon.ico        site.webmanifest
