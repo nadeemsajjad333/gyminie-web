@@ -1,6 +1,5 @@
-import React from 'react'
-import { CCard, CCardBody, CCardHeader, CRow, CCol } from '@coreui/react'
-import GroupList from './groupList'
+import { CCard, CCardBody, CCol, CRow } from '@coreui/react'
+import GroupList from './GroupList'
 
 const GroupListPage = () => {
   return (
