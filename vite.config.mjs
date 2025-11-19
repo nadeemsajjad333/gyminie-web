@@ -6,7 +6,7 @@ import { defineConfig } from 'vite'
 export default defineConfig(() => {
   return {
     // base: '/',
-    base: '/dev.gyminine.com/',  // <--- Add this
+    base: './',  // <--- Add this
     build: {
       outDir: 'build',
     },
