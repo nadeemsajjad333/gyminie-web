@@ -1,4 +1,3 @@
-import React, { useState } from 'react'
 import {
   CButton,
   CCard,
@@ -11,11 +10,13 @@ import {
   CInputGroupText,
   CRow,
 } from '@coreui/react'
+import { useState } from 'react'
 import { addOrderApi } from '../../api/orderApi'
 import { useToast } from '../../utils/ToastContext'
 
 const AddOrder = ({ members, packages, onClose, onSuccess }) => {
   const { showToast } = useToast()
+const today = new Date().toISOString().split("T")[0];
 
   const [formData, setFormData] = useState({
     member_id: '',
@@ -94,6 +95,7 @@ const AddOrder = ({ members, packages, onClose, onSuccess }) => {
                   value={formData.start_date}
                   onChange={handleChange}
                   required
+                  min={today}
                 />
               </CInputGroup>
 
