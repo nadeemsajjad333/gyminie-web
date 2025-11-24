@@ -1,4 +1,3 @@
-import React, { useState, useEffect } from "react";
 import {
   CButton,
   CCard,
@@ -6,18 +5,20 @@ import {
   CCol,
   CForm,
   CFormInput,
-  CFormTextarea,
   CFormSelect,
+  CFormTextarea,
   CInputGroup,
   CInputGroupText,
   CRow,
 } from "@coreui/react";
+import { useEffect, useState } from "react";
 import { addPackageApi } from "../../api/packageApi";
 import { getTypeListApi } from "../../api/typeApi";
 import { useToast } from "../../utils/ToastContext";
 
 const AddPackages = ({ onClose, onSuccess }) => {
   const { showToast } = useToast();
+  const [preview, setPreview] = useState(null);
   const [types, setTypes] = useState([]);
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
@@ -29,6 +30,7 @@ const AddPackages = ({ onClose, onSuccess }) => {
     price: "",
     type_id: "",
     status: 1,
+    image: null
   });
 
 
@@ -58,25 +60,33 @@ const AddPackages = ({ onClose, onSuccess }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    try {
-      const payload = {
-        ...formData,
-        total_classes: Number(formData.total_classes),
-        classes_per_day: Number(formData.classes_per_day),
-        duration: Number(formData.duration),
-        price: Number(formData.price),
-      };
 
-      const res = await addPackageApi(payload);
+    try {
+      const fd = new FormData();
+      fd.append("name", formData.name);
+      fd.append("description", formData.description);
+      fd.append("total_classes", Number(formData.total_classes));
+      fd.append("classes_per_day", Number(formData.classes_per_day));
+      fd.append("duration", Number(formData.duration));
+      fd.append("price", Number(formData.price));
+      fd.append("type_id", formData.type_id);
+      fd.append("status", formData.status ? 1 : 0);
+
+      if (formData.image) {
+        fd.append("image", formData.image);
+      }
+
+      const res = await addPackageApi(fd); // <-- send FormData
       showToast("Package Successfully Added!!", "success");
-      console.log(JSON.stringify(res));
+
       if (onSuccess) onSuccess(res);
-      onClose()
+      onClose();
     } catch (err) {
       console.error(err);
       showToast("Error adding package", "danger");
     }
   };
+
 
   return (
     <CRow>
@@ -84,6 +94,39 @@ const AddPackages = ({ onClose, onSuccess }) => {
         <CCard className="mb-4">
           <CCardBody>
             <CForm onSubmit={handleSubmit}>
+
+              {/* Image Upload */}
+<CInputGroup className="mb-3">
+  <CInputGroupText>Image</CInputGroupText>
+  <CFormInput
+    type="file"
+    name="image"
+    accept="image/*"
+    onChange={(e) => {
+      const file = e.target.files[0];
+      setFormData({ ...formData, image: file });
+      if (file) {
+        setPreview(URL.createObjectURL(file)); // Set preview URL
+      }
+    }}
+  />
+</CInputGroup>
+{preview && (
+  <div className="mb-3">
+    <img
+      src={preview}
+      alt="Preview"
+      style={{
+        width: "120px",
+        height: "120px",
+        borderRadius: "8px",
+        objectFit: "cover",
+        border: "1px solid #ddd",
+      }}
+    />
+  </div>
+)}
+
               {/* Name */}
               <CInputGroup className="mb-3">
                 <CInputGroupText>Name</CInputGroupText>

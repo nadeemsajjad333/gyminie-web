@@ -1,11 +1,22 @@
-import React, { useState, useMemo, useEffect } from "react";
+import { cibDropbox } from "@coreui/icons";
+import CIcon from "@coreui/icons-react";
 import {
+  CButton,
   CCard,
   CCardBody,
   CCol,
   CContainer,
   CForm,
   CFormInput,
+  CFormSelect,
+  CFormSwitch,
+  CModal,
+  CModalBody,
+  CModalFooter,
+  CModalHeader,
+  CModalTitle,
+  CPagination,
+  CPaginationItem,
   CRow,
   CTable,
   CTableBody,
@@ -13,33 +24,22 @@ import {
   CTableHead,
   CTableHeaderCell,
   CTableRow,
-  CPagination,
-  CPaginationItem,
-  CButton,
-  CModal,
-  CModalHeader,
-  CModalTitle,
-  CModalBody,
-  CModalFooter,
-  CFormSelect,
-  CFormSwitch,
 } from "@coreui/react";
-import CIcon from "@coreui/icons-react";
-import { cibDropbox } from "@coreui/icons";
-import "../../scss/style.scss";
+import Slider from "rc-slider";
+import "rc-slider/assets/index.css";
+import { useEffect, useMemo, useState } from "react";
 import { FaEdit, FaTrash } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
 import {
-  getPackageListApi,
   deletePackageApi,
+  getPackageListApi,
   updatePackageApi,
 } from "../../api/packageApi";
 import { getTypeListApi } from "../../api/typeApi";
-import Slider from "rc-slider";
-import "rc-slider/assets/index.css";
-import AddPackages from "./AddPackageModal";
-import { useToast } from "../../utils/ToastContext";
-import { useNavigate } from "react-router-dom";
 import ConfirmationModal from "../../components/ConfirmationModal";
+import "../../scss/style.scss";
+import { useToast } from "../../utils/ToastContext";
+import AddPackages from "./AddPackageModal";
 
 const PackagesList = () => {
   const { showToast } = useToast();
@@ -194,6 +194,7 @@ const PackagesList = () => {
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
+  console.log('paginatedData',paginatedData)
 
   // Toggle status
   const handleToggleStatus = async (pkg) => {
