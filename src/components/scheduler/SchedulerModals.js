@@ -1,18 +1,18 @@
 // src/components/SchedulerModals.jsx
-import React from 'react'
 import {
-  CModal,
-  CModalHeader,
-  CModalTitle,
-  CModalBody,
-  CModalFooter,
   CButton,
   CCard,
   CCardBody,
-} from '@coreui/react'
-import { FaChalkboardTeacher, FaCalendarAlt } from 'react-icons/fa'
-import { CFormInput } from '@coreui/react'
+  CFormInput,
+  CModal,
+  CModalBody,
+  CModalFooter,
+  CModalHeader,
+  CModalTitle,
+} from '@coreui/react';
+import { FaCalendarAlt, FaChalkboardTeacher } from 'react-icons/fa';
 
+const BASE_URL = "https://dev-api.gyminine.com/storage/";
 export const CategorySelectModal = ({ visible, onClose, onSelect }) => {
   return (
     <CModal visible={visible} onClose={onClose}>
@@ -95,27 +95,79 @@ export const DeleteModal = ({ visible, onClose, onDelete, selectedEvent }) => (
 
 
 export const ClassDetailsModal = ({ visible, onClose, selectedEvent }) => {
-  if (!selectedEvent) return null
+  if (!selectedEvent) return null;
 
-  const classData = selectedEvent.extendedProps.classData
+  const classData = selectedEvent.extendedProps.classData;
+
+  const imageUrl = classData?.image 
+    ? `${BASE_URL}${classData.image}` 
+    : null;
 
   return (
     <CModal visible={visible} onClose={onClose} size="lg">
       <CModalHeader>
         <CModalTitle>{selectedEvent.title}</CModalTitle>
       </CModalHeader>
+
       <CModalBody>
-        <p><strong>Description:</strong> {classData?.description || 'N/A'}</p>
-        <p><strong>Trainer:</strong> {classData?.trainer?.user?.name || 'N/A'}</p>
-        <p><strong>Specialization:</strong> {classData?.trainer?.specialization || 'N/A'}</p>
-        <p><strong>Slots:</strong> {classData?.slots}</p>
-        <p><strong>Date:</strong> {classData?.date}</p>
-        <p><strong>Start:</strong> {classData?.start_time}</p>
-        <p><strong>Duration:</strong> {classData?.duration} minutes</p>
+        {/* IMAGE SECTION */}
+        <div style={{ textAlign: "center", marginBottom: 20 }}>
+          <img
+            src={
+              imageUrl ||
+              "https://via.placeholder.com/600x300?text=No+Image+Available"
+            }
+            alt="Class"
+            style={{
+              width: "100%",
+              maxHeight: 300,
+              objectFit: "cover",
+              borderRadius: 10,
+              boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
+            }}
+          />
+        </div>
+
+        {/* INFO GRID */}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr",
+            gap: "15px",
+            fontSize: "15px",
+          }}
+        >
+          <p><strong>Description:</strong> {classData?.description || "N/A"}</p>
+          <p><strong>Trainer:</strong> {classData?.trainer?.user?.name || "N/A"}</p>
+          <p><strong>Specialization:</strong> {classData?.trainer?.specialization || "N/A"}</p>
+          <p><strong>Experience:</strong> {classData?.trainer?.experience_years} years</p>
+          <p><strong>Slots:</strong> {classData?.slots}</p>
+          <p><strong>Duration:</strong> {classData?.duration} min</p>
+          <p><strong>Date:</strong> {classData?.date}</p>
+          <p><strong>Start Time:</strong> {classData?.start_time}</p>
+        </div>
+
+        {/* TRAINER BIO SECTION */}
+        {classData?.trainer?.bio && (
+          <div
+            style={{
+              marginTop: 20,
+              padding: "12px 15px",
+              background: "#f8f9fa",
+              borderRadius: 10,
+            }}
+          >
+            <strong>Trainer Bio:</strong>
+            <p style={{ marginTop: 5 }}>{classData.trainer.bio}</p>
+          </div>
+        )}
       </CModalBody>
+
       <CModalFooter>
-        <CButton color="secondary" onClick={onClose}>Close</CButton>
+        <CButton color="secondary" onClick={onClose}>
+          Close
+        </CButton>
       </CModalFooter>
     </CModal>
-  )
-}
+  );
+};

@@ -537,19 +537,24 @@
 
 
 // src/pages/members/MemberList.jsx
-import React, { useEffect, useState, useMemo } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
+import { cilUserFollow } from '@coreui/icons'
+import CIcon from '@coreui/icons-react'
 import {
-  fetchMembers,
-  updateMember,
-  deleteMember,
-} from '../../slice/memberSlice'
-import {
+  CButton,
   CCard,
   CCardBody,
   CCol,
   CContainer,
   CFormInput,
+  CFormSelect,
+  CFormSwitch,
+  CModal,
+  CModalBody,
+  CModalFooter,
+  CModalHeader,
+  CModalTitle,
+  CPagination,
+  CPaginationItem,
   CRow,
   CTable,
   CTableBody,
@@ -557,25 +562,20 @@ import {
   CTableHead,
   CTableHeaderCell,
   CTableRow,
-  CPagination,
-  CPaginationItem,
-  CButton,
-  CModal,
-  CModalHeader,
-  CModalTitle,
-  CModalBody,
-  CModalFooter,
-  CFormSelect,
-  CFormSwitch,
 } from '@coreui/react'
-import '../../scss/style.scss'
+import { useEffect, useMemo, useState } from 'react'
 import { FaEdit, FaTrash } from 'react-icons/fa'
-import AddMember from './AddMemberModal'
-import { useToast } from '../../utils/ToastContext'
-import CIcon from '@coreui/icons-react'
-import { cilUserFollow } from '@coreui/icons'
-import Loading from '../../components/Loading'
+import { useDispatch, useSelector } from 'react-redux'
 import ConfirmationModal from '../../components/ConfirmationModal'
+import Loading from '../../components/Loading'
+import '../../scss/style.scss'
+import {
+  deleteMember,
+  fetchMembers,
+  updateMember,
+} from '../../slice/memberSlice'
+import { useToast } from '../../utils/ToastContext'
+import AddMember from './AddMemberModal'
 
 const MemberList = () => {
   const dispatch = useDispatch()
@@ -620,7 +620,7 @@ const MemberList = () => {
       case 'email':
         return member.user?.email || ''
       case 'phone_number':
-        return member.phone_number || member.user?.phone_no || ''
+        return member.phone_number || member.user?.phone_number || ''
       default:
         return member[key] || ''
     }
@@ -648,7 +648,7 @@ const MemberList = () => {
             .includes(searchFields.date_of_birth.toLowerCase())) &&
         (!searchFields.phone_number ||
           member.phone_number?.toLowerCase().includes(searchFields.phone_number.toLowerCase()) ||
-          member.user?.phone_no
+          member.user?.phone_number
             ?.toLowerCase()
             .includes(searchFields.phone_number.toLowerCase())) &&
         (!searchFields.address ||
@@ -731,7 +731,7 @@ const MemberList = () => {
       email: member.user?.email || "",
       date_of_birth: member.date_of_birth || "",
       gender: member.gender || "",
-      phone_number: member.user?.phone_no || "",
+      phone_number: member.user?.phone_number || "",
       address: member.address || "",
       height_cm: member.height_cm || 0,
       weight_kg: member.weight_kg || 0,
@@ -866,7 +866,7 @@ const MemberList = () => {
                       <CTableDataCell>{member.gender}</CTableDataCell>
                       <CTableDataCell>{member.date_of_birth}</CTableDataCell>
                       <CTableDataCell>
-                        {member.user?.phone_no}
+                        {member.user?.phone_number}
                       </CTableDataCell>
                       <CTableDataCell>{member.address}</CTableDataCell>
                       <CTableDataCell>

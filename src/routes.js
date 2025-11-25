@@ -18,6 +18,7 @@ const AddGroup = React.lazy(() => import('./views/group/addGroup'))
 const GroupList = React.lazy(() => import('./views/group/GroupWrapper'))
 const PackageTypeList = React.lazy(() => import('./views/packageType/PTypeWrapper'))
 const BookingList = React.lazy(() => import('./views/bookClasses/BookClassWrapper'))
+const BannerList = React.lazy(() => import('./views/banner/BannerList'))
 
 const routes = [
   { path: '/', exact: true, name: 'Home' },
@@ -48,6 +49,7 @@ const routes = [
   { path: '/ptype/ptypelist', name: 'PTypeList', element: PackageTypeList},
   { path: '/booking', name: 'booking', element: BookingList},
   { path: '/booking/bookinglist', name: 'BookingList', element: BookingList},
+  { path: '/banner/bannerlist', name: 'Banner List', element: BannerList },
 ]
 
 export default routes

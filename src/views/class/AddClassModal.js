@@ -20,6 +20,7 @@ import { useToast } from '../../utils/ToastContext';
 const AddClass = ({ onClose, onSuccess }) => {
     const { showToast } = useToast()
     const [exercises, setExercises] = useState([]);
+  const [preview, setPreview] = useState(null);
     const [trainers, setTrainers] = useState([]);
     const [formData, setFormData] = useState({
         exercise_id: '',
@@ -30,7 +31,9 @@ const AddClass = ({ onClose, onSuccess }) => {
         start_time: '',
         duration: '',
         slots: '',
-        end_time: '' // Added end_time field
+        end_time: '',
+        image: null
+
     })
 
     useEffect(() => {
@@ -103,25 +106,36 @@ const AddClass = ({ onClose, onSuccess }) => {
     }
 
     const handleSubmit = async (e) => {
-        e.preventDefault()
-        try {
-            const payload = {
-                ...formData,
-                duration: Number(formData.duration),
-                slots: Number(formData.slots),
-                exercise_id: Number(formData.exercise_id),
-                trainer_id: Number(formData.trainer_id),
-                end_time: formData.end_time // Include end_time in payload
-            }
-            const res = await addClassApi(payload)
-            showToast(res.message || 'Class added successfully', 'success')
-            if (onSuccess) onSuccess(res)
-            onClose()
-        } catch (err) {
-            console.error(err)
-            showToast(err.message || 'Error adding class', 'danger')
-        }
+  e.preventDefault();
+
+  try {
+    const fd = new FormData();
+    fd.append("exercise_id", Number(formData.exercise_id));
+    fd.append("trainer_id", Number(formData.trainer_id));
+    fd.append("name", formData.name);
+    fd.append("description", formData.description);
+    fd.append("date", formData.date);
+    fd.append("start_time", formData.start_time);
+    fd.append("duration", Number(formData.duration));
+    fd.append("slots", Number(formData.slots));
+    fd.append("end_time", formData.end_time);
+
+    // Add image if exists
+    if (formData.image) {
+      fd.append("image", formData.image);
     }
+
+    const res = await addClassApi(fd);
+
+    showToast(res.message || "Class added successfully", "success");
+    if (onSuccess) onSuccess(res);
+    onClose();
+  } catch (err) {
+    console.error(err);
+    showToast(err.message || "Error adding class", "danger");
+  }
+};
+
 
     return (
         <CRow>
@@ -129,6 +143,38 @@ const AddClass = ({ onClose, onSuccess }) => {
                 <CCard className="mb-4">
                     <CCardBody>
                         <CForm onSubmit={handleSubmit}>
+
+                             {/* Image Upload */}
+                                          <CInputGroup className="mb-3">
+                                            <CInputGroupText>Image</CInputGroupText>
+                                            <CFormInput
+                                              type="file"
+                                              name="image"
+                                              accept="image/*"
+                                              onChange={(e) => {
+                                                const file = e.target.files[0];
+                                                setFormData({ ...formData, image: file });
+                                                if (file) {
+                                                  setPreview(URL.createObjectURL(file)); // Set preview URL
+                                                }
+                                              }}
+                                            />
+                                          </CInputGroup>
+                            {preview && (
+                <div className="mb-3">
+                  <img
+                    src={preview}
+                    alt="Preview"
+                    style={{
+                      width: "120px",
+                      height: "120px",
+                      borderRadius: "8px",
+                      objectFit: "cover",
+                      border: "1px solid #ddd",
+                    }}
+                  />
+                </div>
+              )}
                             {/* Exercise ID */}
                             <CInputGroup className="mb-3">
                                 <CInputGroupText>Exercise</CInputGroupText>

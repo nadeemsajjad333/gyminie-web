@@ -96,36 +96,36 @@ const AddPackages = ({ onClose, onSuccess }) => {
             <CForm onSubmit={handleSubmit}>
 
               {/* Image Upload */}
-<CInputGroup className="mb-3">
-  <CInputGroupText>Image</CInputGroupText>
-  <CFormInput
-    type="file"
-    name="image"
-    accept="image/*"
-    onChange={(e) => {
-      const file = e.target.files[0];
-      setFormData({ ...formData, image: file });
-      if (file) {
-        setPreview(URL.createObjectURL(file)); // Set preview URL
-      }
-    }}
-  />
-</CInputGroup>
-{preview && (
-  <div className="mb-3">
-    <img
-      src={preview}
-      alt="Preview"
-      style={{
-        width: "120px",
-        height: "120px",
-        borderRadius: "8px",
-        objectFit: "cover",
-        border: "1px solid #ddd",
-      }}
-    />
-  </div>
-)}
+              <CInputGroup className="mb-3">
+                <CInputGroupText>Image</CInputGroupText>
+                <CFormInput
+                  type="file"
+                  name="image"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files[0];
+                    setFormData({ ...formData, image: file });
+                    if (file) {
+                      setPreview(URL.createObjectURL(file)); // Set preview URL
+                    }
+                  }}
+                />
+              </CInputGroup>
+              {preview && (
+                <div className="mb-3">
+                  <img
+                    src={preview}
+                    alt="Preview"
+                    style={{
+                      width: "120px",
+                      height: "120px",
+                      borderRadius: "8px",
+                      objectFit: "cover",
+                      border: "1px solid #ddd",
+                    }}
+                  />
+                </div>
+              )}
 
               {/* Name */}
               <CInputGroup className="mb-3">

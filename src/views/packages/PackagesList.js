@@ -176,10 +176,30 @@ const PackagesList = () => {
     // Sorting
     if (sortConfig.key && sortConfig.direction) {
       data.sort((a, b) => {
-        let valA = a[sortConfig.key];
-        let valB = b[sortConfig.key];
+        let valA, valB;
+
+        // Handle nested properties (e.g., "type.title")
+        if (sortConfig.key.includes(".")) {
+          const keys = sortConfig.key.split(".");
+          valA = a;
+          valB = b;
+          for (const k of keys) {
+            valA = valA?.[k];
+            valB = valB?.[k];
+          }
+        } else {
+          valA = a[sortConfig.key];
+          valB = b[sortConfig.key];
+        }
+
+        // Handle strings and numbers
         if (typeof valA === "string") valA = valA.toLowerCase();
         if (typeof valB === "string") valB = valB.toLowerCase();
+
+        // Handle null/undefined
+        if (valA == null) valA = "";
+        if (valB == null) valB = "";
+
         if (valA < valB) return sortConfig.direction === "asc" ? -1 : 1;
         if (valA > valB) return sortConfig.direction === "asc" ? 1 : -1;
         return 0;
@@ -194,7 +214,7 @@ const PackagesList = () => {
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
-  console.log('paginatedData',paginatedData)
+  console.log('paginatedData',JSON.stringify(paginatedData))
 
   // Toggle status
   const handleToggleStatus = async (pkg) => {
@@ -383,7 +403,7 @@ const PackagesList = () => {
               <CTableRow className="custom-table-header">
                 {[
                   { key: "name", label: "Name" },
-                  { key: "type", label: "Package Type" },
+                  { key: "type.title", label: "Package Type" },
                   { key: "price", label: "Price" },
                   { key: "total_classes", label: "Total Classes" },
                   { key: "description", label: "Description" },

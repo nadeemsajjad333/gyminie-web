@@ -1,10 +1,20 @@
-import React, { useState, useMemo, useEffect, useCallback } from "react";
+import { cilUserFollow } from "@coreui/icons";
+import CIcon from "@coreui/icons-react";
 import {
+  CButton,
   CCard,
   CCardBody,
   CCol,
   CContainer,
   CFormInput,
+  CFormSelect,
+  CModal,
+  CModalBody,
+  CModalFooter,
+  CModalHeader,
+  CModalTitle,
+  CPagination,
+  CPaginationItem,
   CRow,
   CTable,
   CTableBody,
@@ -12,30 +22,20 @@ import {
   CTableHead,
   CTableHeaderCell,
   CTableRow,
-  CPagination,
-  CPaginationItem,
-  CButton,
-  CModal,
-  CModalHeader,
-  CModalTitle,
-  CModalBody,
-  CModalFooter,
-  CFormSelect,
 } from "@coreui/react";
-import "../../scss/style.scss";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { FaEdit, FaTrash } from "react-icons/fa";
 import {
-  getClassesListApi,
   deleteClassApi,
+  getClassesListApi,
   updateClassApi,
 } from "../../api/classesApi";
 import { getExerciseListApi } from "../../api/exerciseApi";
 import { getTrainerListApi } from "../../api/trainerApi";
-import { useToast } from "../../utils/ToastContext";
-import CIcon from "@coreui/icons-react";
-import { cilUserFollow } from "@coreui/icons";
-import AddClass from "./AddClassModal";
 import ConfirmationModal from "../../components/ConfirmationModal";
+import "../../scss/style.scss";
+import { useToast } from "../../utils/ToastContext";
+import AddClass from "./AddClassModal";
 
 const ClassList = () => {
   const { showToast } = useToast();
