@@ -50,6 +50,7 @@ const ClassList = () => {
   const [sortConfig, setSortConfig] = useState({ key: null, direction: null });
   const [currentPage, setCurrentPage] = useState(1);
   const [classes, setClasses] = useState([]);
+  // console.log('classes',classes)
   const [exercises, setExercises] = useState([]);
   const [trainers, setTrainers] = useState([]);
   const [loading, setLoading] = useState(false);

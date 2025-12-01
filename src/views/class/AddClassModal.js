@@ -35,6 +35,7 @@ const AddClass = ({ onClose, onSuccess }) => {
         image: null
 
     })
+    console.log('fotmdata',formData)
 
     useEffect(() => {
         const fetchDropdownData = async () => {

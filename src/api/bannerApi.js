@@ -5,7 +5,6 @@ export const addBannerApi = async (formData) => {
     const response = await api.post('/admin/banners', formData, {
       headers: { 'Content-Type': 'multipart/form-data' }
     });
-    console.log('response',JSON.stringify(response))
     return response.data;
   } catch (error) {
     console.log('error',error)
