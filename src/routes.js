@@ -1,4 +1,5 @@
 import React from 'react'
+import LanguagesList from './views/Languages/LanguagesList'
 
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
 const Scheduler = React.lazy(() => import('./views/scheduler/schedulerView'))
@@ -50,6 +51,7 @@ const routes = [
   { path: '/booking', name: 'booking', element: BookingList},
   { path: '/booking/bookinglist', name: 'BookingList', element: BookingList},
   { path: '/banner/bannerlist', name: 'Banner List', element: BannerList },
+  { path: '/languages', name: 'Languages', element: LanguagesList },
 ]
 
 export default routes

@@ -106,6 +106,7 @@ const Scheduler = () => {
             nowIndicator
             plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
             initialView="dayGridMonth"
+            
             headerToolbar={{
               left: 'prev,next today',
               center: 'title',

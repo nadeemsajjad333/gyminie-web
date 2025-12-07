@@ -195,6 +195,8 @@ const ClassList = () => {
       start_time: cls.start_time?.slice(0, 5) || "",
       duration: cls.duration || 0,
       slots: cls.slots || 0,
+      end_time: cls.end_time?.slice(0, 5) || 0,
+      image: cls.image
     });
     setIsUpdateDisabled(true);
     setUpdateModalVisible(true);

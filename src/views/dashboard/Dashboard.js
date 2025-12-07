@@ -1,17 +1,17 @@
-import React, { useEffect, useState } from 'react'
-import { CCard, CCardBody, CCol, CRow, CAvatar, CButton } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
 import {
-  cilUser,
-  cilEnvelopeOpen,
+  cilAccountLogout,
   cilBadge,
-  cilSettings,
+  cilEnvelopeOpen,
   cilPeople,
-  cilAccountLogout
+  cilSettings,
+  cilUser
 } from '@coreui/icons'
+import CIcon from '@coreui/icons-react'
+import { CAvatar, CButton, CCard, CCardBody, CCol, CRow } from '@coreui/react'
+import { useEffect, useState } from 'react'
+import profilePic from 'src/assets/images/avatars/8.jpg'
 import { getUser } from '../../utils/auth'
 import { useHandleLogout } from '../../utils/logout'
-import profilePic from 'src/assets/images/avatars/8.jpg'
 
 const Dashboard = () => {
   const [currentTime, setCurrentTime] = useState(new Date())
