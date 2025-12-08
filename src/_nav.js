@@ -74,38 +74,7 @@ const _nav = [
     items: [{ component: CNavItem, name: 'Booking List', to: '/booking/bookinglist' }],
   },
 
-  // ─────────────────────────────────────
-  { component: CNavTitle, name: 'Admin' },
-  // ─────────────────────────────────────
-  {
-    component: CNavGroup,
-    name: 'Banners',
-    icon: <CIcon icon={cilImage} customClassName="nav-icon" />,
-    items: [
-      {
-        component: CNavItem,
-        name: 'Banner List',
-        to: '/banner/bannerlist',
-        // no icon → CoreUI shows a small circle bullet (exactly like you have now)
-      },
-    ],
-  },
-  {
-    component: CNavGroup,
-    name: 'Settings',
-    icon: <CIcon icon={cilSettings} customClassName="nav-icon" />,
-    items: [
-      {
-        component: CNavItem,
-        name: 'Languages',
-        to: '/languages',
-        // no icon here → same circle style as Banner List
-      },
-      // Add more later:
-      // { component: CNavItem, name: 'General', to: '/settings/general' },
-      // { component: CNavItem, name: 'Notifications', to: '/settings/notifications' },
-    ],
-  },
+
 
   // ─────────────────────────────────────
   { component: CNavTitle, name: 'Workouts' },
@@ -113,7 +82,7 @@ const _nav = [
   {
     component: CNavItem,
     name: 'Exercises',
-    to: '/exercise/exerciseList',
+    to: '/exercise/exerciselist',
     icon: <CIcon icon={cilApplications} customClassName="nav-icon" />,
   },
   {
@@ -127,6 +96,45 @@ const _nav = [
     name: 'Groups',
     to: '/group/grouplist',
     icon: <CIcon icon={cilGroup} customClassName="nav-icon" />,
+  },
+
+
+    // ─────────────────────────────────────
+  { component: CNavTitle, name: 'Admin' },
+  // ─────────────────────────────────────
+  {
+    component: CNavGroup,
+    name: 'Banners',
+    icon: <CIcon icon={cilImage} customClassName="nav-icon" />,
+    items: [
+      {
+        component: CNavItem,
+        name: 'Banner List',
+        to: '/banner/bannerlist',
+      },
+    ],
+  },
+  {
+    component: CNavGroup,
+    name: 'Settings',
+    icon: <CIcon icon={cilSettings} customClassName="nav-icon" />,
+    items: [
+      {
+        component: CNavItem,
+        name: 'Languages',
+        to: '/languages',
+      },
+      // {
+      //   component: CNavItem,
+      //   name: 'Promotion Notifications',
+      //   to: '/settings/notifications',
+      // },
+       {
+        component: CNavItem,
+        name: 'Language Pages',
+        to: '/settings/languagespages',
+      },
+    ],
   },
 ]
 

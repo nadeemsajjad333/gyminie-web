@@ -1,164 +1,281 @@
 // src/views/languages/LanguagesList.js
-import { cilPencil, cilPlus } from '@coreui/icons'
-import CIcon from '@coreui/icons-react'
+import { cilLanguage, cilPencil, cilPlus } from "@coreui/icons";
+import CIcon from "@coreui/icons-react";
 import {
-    CButton,
-    CCard,
-    CCardBody,
-    CCardHeader,
-    CCol,
-    CFormInput,
-    CFormSelect,
-    CRow,
-    CTable,
-    CTableBody,
-    CTableDataCell,
-    CTableHead,
-    CTableHeaderCell,
-    CTableRow
-} from '@coreui/react'
-import { useState } from 'react'
-import LanguagesModal from './LanguagesModal'
-
-const pages = [
-  { value: '', label: 'Select Page' },
-  { value: 'booking', label: 'Booking' },
-  { value: 'member', label: 'Member' },
-  { value: 'trainer', label: 'Trainer' },
-  { value: 'dashboard', label: 'Dashboard' },
-  { value: 'package', label: 'Packages' },
-  { value: 'class', label: 'Classes' },
-]
+  CBadge,
+  CButton,
+  CCard,
+  CCardBody,
+  CCardHeader,
+  CCol,
+  CFormInput,
+  CFormSelect,
+  CRow,
+  CSpinner,
+  CTable,
+  CTableBody,
+  CTableDataCell,
+  CTableHead,
+  CTableHeaderCell,
+  CTableRow,
+} from "@coreui/react";
+import { useEffect, useState } from "react";
+import { getAllTranslationsApi, getPagesListApi, updateTranslationApi } from "../../api/translationsapi";
+import { useToast } from "../../utils/ToastContext";
+import LanguagesModal from "./LanguagesModal";
 
 const LanguagesList = () => {
-  const [selectedPage, setSelectedPage] = useState('')
-  const [modalVisible, setModalVisible] = useState(false)
-  const [translations, setTranslations] = useState([
-    {
-      key: 'booked_class.confirm_message',
-      en: 'Do you want to book this class?',
-      ar: 'هل تريد حجز هذا الفصل؟',
-    },
-    {
-      key: 'common.save',
-      en: 'Save',
-      ar: 'حفظ',
-    },
-    {
-      key: 'member.welcome',
-      en: 'Welcome back!',
-      ar: 'مرحباً بعودتك!',
-    },
-  ])
+  const { showToast } = useToast();
 
-  const [editItem, setEditItem] = useState(null)
-  const [editValues, setEditValues] = useState({ en: '', ar: '' })
+  const [selectedModule, setSelectedModule] = useState(null); // Full module object
+  const [modalVisible, setModalVisible] = useState(false);
+  const [pages, setPages] = useState([]); // List of modules
+  const [allTranslations, setAllTranslations] = useState([]); // Raw API data
+  const [loading, setLoading] = useState(true);
 
-  const handleSaveTranslation = (data) => {
-    if (selectedPage) {
-      setTranslations([...translations, data])
-    } else {
-      alert('Please select a page first!')
+  const [editItem, setEditItem] = useState(null);
+  const [editValues, setEditValues] = useState({ en: "", ar: "" });
+
+  // Fetch all translations from API
+  const fetchTranslations = async () => {
+    setLoading(true);
+    try {
+      const res = await getAllTranslationsApi();
+      const data = res.data || res || [];
+      setAllTranslations(data);
+      showToast("Translations loaded successfully", "success");
+    } catch (err) {
+      console.error(err);
+      showToast("Failed to load translations", "error");
+    } finally {
+      setLoading(false);
     }
-  }
+  };
 
-  const handleUpdate = (key) => {
-    setTranslations(translations.map(t =>
-      t.key === key ? { ...t, en: editValues.en, ar: editValues.ar } : t
-    ))
-    setEditItem(null)
-  }
+  // Fetch modules (pages)
+  useEffect(() => {
+    const fetchPages = async () => {
+      try {
+        const res = await getPagesListApi();
+        const data = res.data || res || [];
+        setPages(data);
+      } catch (err) {
+        showToast("Failed to load modules", "error");
+      }
+    };
+    fetchPages();
+  }, [showToast]);
 
-  const filteredTranslations = selectedPage
-    ? translations.filter(t => t.key.startsWith(selectedPage + '.'))
-    : translations
+  // Fetch translations on mount
+  useEffect(() => {
+    fetchTranslations();
+  }, []);
+
+  // Handle module selection
+  const handleModuleChange = (e) => {
+    const moduleKey = e.target.value;
+    if (!moduleKey) {
+      setSelectedModule(null);
+      return;
+    }
+    const module = pages.find(p => p.module_key === moduleKey);
+    setSelectedModule(module || null);
+  };
+
+  // Transform API data into display format
+  const getDisplayTranslations = () => {
+    return allTranslations.map(item => ({
+      id: item.id,
+      fullKey: `${item.module.module_key}.${item.translation_key}`, // e.g., booking.success
+      key: item.translation_key, // just the last part
+      moduleKey: item.module.module_key,
+      en: item.translation_en_value || "(empty)",
+      ar: item.translation_ar_value || "(empty)",
+      moduleName: item.module.name,
+    }));
+  };
+
+  // Filter translations based on selected module
+  const filteredTranslations = selectedModule
+    ? getDisplayTranslations().filter(t => t.moduleKey === selectedModule.module_key)
+    : getDisplayTranslations(); // Show all if no module selected
+
+  const handleSaveTranslation = (newData) => {
+    // This would call an API to save - for now just refetch
+    fetchTranslations();
+    setModalVisible(false);
+    showToast("Translation will be added via modal save", "info");
+  };
+
+  const handleUpdate = async (id) => {
+    const translation = allTranslations.find(t => t.id === id);
+    if (!translation) return;
+
+    try {
+      await updateTranslationApi(id, {
+        module_id: translation.module_id,
+        translation_key: translation.translation_key,
+        translation_en_value: editValues.en.trim(),
+        translation_ar_value: editValues.ar.trim(),
+      });
+
+      showToast("Translation updated successfully!", "success");
+      setEditItem(null);
+      fetchTranslations(); // Refresh list
+    } catch (err) {
+      const msg = err?.message || "Failed to update translation";
+      showToast(msg, "error");
+    }
+  };
 
   return (
     <>
       <CRow>
         <CCol xs={12}>
-          <CCard className="mb-4">
-            <CCardHeader className="d-flex justify-content-between align-items-center">
-              <strong>Translations</strong>
-              <CButton color="primary" onClick={() => setModalVisible(true)}>
+          <CCard className="border-0 shadow-sm mb-5">
+            <CCardHeader className="bg-white border-0 d-flex justify-content-between align-items-center py-4">
+              <div>
+                <h3 className="mb-1 d-flex align-items-center gap-3">
+                  <CIcon icon={cilLanguage} size="xl" className="text-primary" />
+                  <strong>Translations</strong>
+                </h3>
+                <small className="text-muted">Manage language strings per module</small>
+              </div>
+
+              <CButton
+                color="primary"
+                size="lg"
+                className="shadow-sm px-4"
+                style={{ borderRadius: "50px" }}
+                onClick={() => setModalVisible(true)}
+                disabled={!selectedModule}
+              >
                 <CIcon icon={cilPlus} className="me-2" />
                 Add Translation
               </CButton>
             </CCardHeader>
+
             <CCardBody>
-              {/* Page Selector */}
-              <CRow className="mb-4">
+              {/* Module Selector */}
+              <CRow className="mb-4 align-items-center">
                 <CCol md={6}>
-                  <CFormSelect
-                    value={selectedPage}
-                    onChange={(e) => setSelectedPage(e.target.value)}
-                  >
-                    {pages.map(p => (
-                      <option key={p.value} value={p.value}>{p.label}</option>
-                    ))}
-                  </CFormSelect>
+                  {loading ? (
+                    <CSpinner color="primary" />
+                  ) : (
+                    <CFormSelect
+                      value={selectedModule?.module_key || ""}
+                      onChange={handleModuleChange}
+                    >
+                      <option value="">All Modules</option>
+                      {pages.map((page) => (
+                        <option key={page.id} value={page.module_key}>
+                          {page.name} ({page.module_key})
+                        </option>
+                      ))}
+                    </CFormSelect>
+                  )}
                 </CCol>
+
+                {selectedModule && (
+                  <CCol md={6} className="text-md-end">
+                    <CBadge color="info" className="py-2 px-3">
+                      {selectedModule.name} • {filteredTranslations.length} keys
+                    </CBadge>
+                  </CCol>
+                )}
+                {!selectedModule && allTranslations.length > 0 && (
+                  <CCol md={6} className="text-md-end">
+                    <CBadge color="secondary" className="py-2 px-3">
+                      Showing all • {filteredTranslations.length} total keys
+                    </CBadge>
+                  </CCol>
+                )}
               </CRow>
 
-              {/* Table */}
-              <CTable hover responsive bordered>
-                <CTableHead color="light">
-                  <CTableRow>
-                    <CTableHeaderCell width="30%">Variable (Key)</CTableHeaderCell>
-                    <CTableHeaderCell width="30%">English (EN)</CTableHeaderCell>
-                    <CTableHeaderCell width="30%">Arabic (AR)</CTableHeaderCell>
-                    <CTableHeaderCell width="10%">Action</CTableHeaderCell>
-                  </CTableRow>
-                </CTableHead>
-                <CTableBody>
-                  {filteredTranslations.length === 0 ? (
-                    <CTableRow>
-                      <CTableDataCell colSpan={4} className="text-center">
-                        {selectedPage ? 'No translations found for this page' : 'Please select a page'}
-                      </CTableDataCell>
-                    </CTableRow>
+              {/* Loading State */}
+              {loading ? (
+                <div className="text-center py-5">
+                  <CSpinner color="primary" />
+                  <p className="mt-3 text-muted">Loading translations...</p>
+                </div>
+              ) : filteredTranslations.length === 0 ? (
+                <div className="text-center py-5 text-muted">
+                  <CIcon icon={cilLanguage} size="xxl" className="mb-3 opacity-50" />
+                  <h5>No translations found</h5>
+                  {selectedModule ? (
+                    <p>Click "Add Translation" to create the first key for <strong>{selectedModule.name}</strong></p>
                   ) : (
-                    filteredTranslations.map((t) => (
-                      <CTableRow key={t.key}>
+                    <p>No translations available yet.</p>
+                  )}
+                </div>
+              ) : (
+                <CTable hover responsive bordered>
+                  <CTableHead color="light">
+                    <CTableRow>
+                      <CTableHeaderCell width="30%">Module</CTableHeaderCell>
+                      <CTableHeaderCell width="25%">Key</CTableHeaderCell>
+                      <CTableHeaderCell width="20%">English (EN)</CTableHeaderCell>
+                      <CTableHeaderCell width="20%">Arabic (AR)</CTableHeaderCell>
+                      <CTableHeaderCell width="5%">Actions</CTableHeaderCell>
+                    </CTableRow>
+                  </CTableHead>
+                  <CTableBody>
+                    {filteredTranslations.map((t) => (
+                      <CTableRow key={t.id}>
+                        <CTableDataCell className="text-muted small">
+                          {t.moduleName}
+                        </CTableDataCell>
                         <CTableDataCell>
-                          <code>{t.key}</code>
+                          <code className="small bg-light px-2 py-1 rounded">
+                            {selectedModule ? t.key : t.fullKey}
+                          </code>
                         </CTableDataCell>
 
-                        {editItem === t.key ? (
+                        {editItem === t.id ? (
                           <>
                             <CTableDataCell>
                               <CFormInput
+                                size="sm"
                                 defaultValue={t.en}
                                 onChange={(e) => setEditValues({ ...editValues, en: e.target.value })}
                               />
                             </CTableDataCell>
                             <CTableDataCell>
                               <CFormInput
+                                size="sm"
                                 defaultValue={t.ar}
                                 dir="rtl"
+                                className="text-end"
                                 onChange={(e) => setEditValues({ ...editValues, ar: e.target.value })}
                               />
                             </CTableDataCell>
                             <CTableDataCell>
-                              <CButton size="sm" color="success" onClick={() => handleUpdate(t.key)}>
-                                Save
-                              </CButton>
-                              <CButton size="sm" color="secondary" className="ms-2" onClick={() => setEditItem(null)}>
-                                Cancel
-                              </CButton>
+                              <div className="d-flex gap-1">
+                                <CButton size="sm" color="success" onClick={() => handleUpdate(t.id)}>
+                                  Save
+                                </CButton>
+                                <CButton size="sm" color="secondary" onClick={() => setEditItem(null)}>
+                                  Cancel
+                                </CButton>
+                              </div>
                             </CTableDataCell>
                           </>
                         ) : (
                           <>
-                            <CTableDataCell>{t.en}</CTableDataCell>
-                            <CTableDataCell dir="rtl">{t.ar}</CTableDataCell>
+                            <CTableDataCell className="fw-medium">
+                              {t.en}
+                            </CTableDataCell>
+                            <CTableDataCell dir="rtl" className="fw-medium text-end">
+                              {t.ar}
+                            </CTableDataCell>
                             <CTableDataCell>
                               <CButton
                                 size="sm"
                                 color="warning"
                                 onClick={() => {
-                                  setEditItem(t.key)
-                                  setEditValues({ en: t.en, ar: t.ar })
+                                  const item = filteredTranslations.find(t => t.id === t.id);
+                                  setEditItem(t.id);
+                                  setEditValues({ en: t.en, ar: t.ar });
                                 }}
                               >
                                 <CIcon icon={cilPencil} />
@@ -167,23 +284,24 @@ const LanguagesList = () => {
                           </>
                         )}
                       </CTableRow>
-                    ))
-                  )}
-                </CTableBody>
-              </CTable>
+                    ))}
+                  </CTableBody>
+                </CTable>
+              )}
             </CCardBody>
           </CCard>
         </CCol>
       </CRow>
 
-      {/* Modal */}
       <LanguagesModal
         visible={modalVisible}
         onClose={() => setModalVisible(false)}
         onSave={handleSaveTranslation}
+        selectedModule={selectedModule}
+        onSuccess={handleSaveTranslation}
       />
     </>
-  )
-}
+  );
+};
 
-export default LanguagesList
+export default LanguagesList;
