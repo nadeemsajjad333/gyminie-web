@@ -36,7 +36,6 @@ const LanguagesList = () => {
   const [editItem, setEditItem] = useState(null);
   const [editValues, setEditValues] = useState({ en: "", ar: "" });
 
-  // Fetch all translations from API
   const fetchTranslations = async () => {
     setLoading(true);
     try {
@@ -46,13 +45,12 @@ const LanguagesList = () => {
       showToast("Translations loaded successfully", "success");
     } catch (err) {
       console.error(err);
-      showToast("Failed to load translations", "error");
+      showToast("Failed to load translations", "danger");
     } finally {
       setLoading(false);
     }
   };
 
-  // Fetch modules (pages)
   useEffect(() => {
     const fetchPages = async () => {
       try {
@@ -60,18 +58,16 @@ const LanguagesList = () => {
         const data = res.data || res || [];
         setPages(data);
       } catch (err) {
-        showToast("Failed to load modules", "error");
+        showToast("Failed to load modules", "danger");
       }
     };
     fetchPages();
   }, [showToast]);
 
-  // Fetch translations on mount
   useEffect(() => {
     fetchTranslations();
   }, []);
 
-  // Handle module selection
   const handleModuleChange = (e) => {
     const moduleKey = e.target.value;
     if (!moduleKey) {
@@ -82,12 +78,11 @@ const LanguagesList = () => {
     setSelectedModule(module || null);
   };
 
-  // Transform API data into display format
   const getDisplayTranslations = () => {
     return allTranslations.map(item => ({
       id: item.id,
-      fullKey: `${item.module.module_key}.${item.translation_key}`, // e.g., booking.success
-      key: item.translation_key, // just the last part
+      fullKey: `${item.module.module_key}.${item.translation_key}`,
+      key: item.translation_key,
       moduleKey: item.module.module_key,
       en: item.translation_en_value || "(empty)",
       ar: item.translation_ar_value || "(empty)",
@@ -95,13 +90,11 @@ const LanguagesList = () => {
     }));
   };
 
-  // Filter translations based on selected module
   const filteredTranslations = selectedModule
     ? getDisplayTranslations().filter(t => t.moduleKey === selectedModule.module_key)
-    : getDisplayTranslations(); // Show all if no module selected
+    : getDisplayTranslations();
 
   const handleSaveTranslation = (newData) => {
-    // This would call an API to save - for now just refetch
     fetchTranslations();
     setModalVisible(false);
     showToast("Translation will be added via modal save", "info");
@@ -121,10 +114,10 @@ const LanguagesList = () => {
 
       showToast("Translation updated successfully!", "success");
       setEditItem(null);
-      fetchTranslations(); // Refresh list
+      fetchTranslations();
     } catch (err) {
       const msg = err?.message || "Failed to update translation";
-      showToast(msg, "error");
+      showToast(msg, "danger");
     }
   };
 
@@ -142,17 +135,15 @@ const LanguagesList = () => {
                 <small className="text-muted">Manage language strings per module</small>
               </div>
 
-              <CButton
-                color="primary"
-                size="lg"
-                className="shadow-sm px-4"
-                style={{ borderRadius: "50px" }}
-                onClick={() => setModalVisible(true)}
-                disabled={!selectedModule}
-              >
-                <CIcon icon={cilPlus} className="me-2" />
-                Add Translation
-              </CButton>
+
+
+              <CCol className="d-flex justify-content-end">
+                <CButton color="primary" variant="outline" onClick={() => setModalVisible(true)} >
+
+                  <CIcon icon={cilPlus} className="me-2" />
+                  Add Translation
+                </CButton>
+              </CCol>
             </CCardHeader>
 
             <CCardBody>

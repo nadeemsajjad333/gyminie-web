@@ -36,14 +36,13 @@ const LanguagesPages = React.memo(() => {
 
     const [modules, setModules] = useState([]);
 
-    // Fetch all modules
     const fetchModules = async () => {
         setLoading(true);
         try {
             const res = await getPagesListApi();
-            setModules(res.data || res); // adjust based on your API response
+            setModules(res);
         } catch (err) {
-            showToast("Failed to load translation modules", "error");
+            showToast("Failed to load translation modules", "danger");
         } finally {
             setLoading(false);
         }
@@ -67,15 +66,13 @@ const LanguagesPages = React.memo(() => {
 
             showToast(`"${formData.name}" added successfully!`, "success");
 
-            // Refetch the list to get updated data
             await fetchModules();
 
-            // Reset & close
             setFormData({ module_key: "", name: "" });
             setVisible(false);
         } catch (err) {
             const msg = err?.message || "Failed to add module";
-            showToast(msg, "error");
+            showToast(msg, "danger");
         } finally {
             setSubmitting(false);
         }
@@ -97,16 +94,15 @@ const LanguagesPages = React.memo(() => {
                                 </small>
                             </div>
 
-                            <CButton
-                                color="primary"
-                                size="lg"
-                                className="shadow-sm px-4"
-                                style={{ borderRadius: "50px" }}
-                                onClick={() => setVisible(true)}
-                            >
-                                <CIcon icon={cilPlus} className="me-2" />
-                                Add Module
-                            </CButton>
+
+
+                            <CCol className="d-flex justify-content-end">
+                                <CButton color="primary" variant="outline" onClick={() => setVisible(true)} >
+
+                                    <CIcon icon={cilPlus} className="me-2" />
+                                    Add Module
+                                </CButton>
+                            </CCol>
                         </CCardHeader>
 
                         <CCardBody>
