@@ -1,10 +1,20 @@
-import React, { useState, useMemo, useEffect, useCallback } from "react";
+import { cilUserFollow } from "@coreui/icons";
+import CIcon from "@coreui/icons-react";
 import {
+  CButton,
   CCard,
   CCardBody,
   CCol,
   CContainer,
   CFormInput,
+  CFormSelect,
+  CModal,
+  CModalBody,
+  CModalFooter,
+  CModalHeader,
+  CModalTitle,
+  CPagination,
+  CPaginationItem,
   CRow,
   CTable,
   CTableBody,
@@ -12,30 +22,20 @@ import {
   CTableHead,
   CTableHeaderCell,
   CTableRow,
-  CPagination,
-  CPaginationItem,
-  CButton,
-  CModal,
-  CModalHeader,
-  CModalTitle,
-  CModalBody,
-  CModalFooter,
-  CFormSelect,
 } from "@coreui/react";
-import "../../scss/style.scss";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { FaEdit, FaTrash } from "react-icons/fa";
 import {
-  getClassesListApi,
   deleteClassApi,
+  getClassesListApi,
   updateClassApi,
 } from "../../api/classesApi";
 import { getExerciseListApi } from "../../api/exerciseApi";
 import { getTrainerListApi } from "../../api/trainerApi";
-import { useToast } from "../../utils/ToastContext";
-import CIcon from "@coreui/icons-react";
-import { cilUserFollow } from "@coreui/icons";
-import AddClass from "./AddClassModal";
 import ConfirmationModal from "../../components/ConfirmationModal";
+import "../../scss/style.scss";
+import { useToast } from "../../utils/ToastContext";
+import AddClass from "./AddClassModal";
 
 const ClassList = () => {
   const { showToast } = useToast();
@@ -50,6 +50,7 @@ const ClassList = () => {
   const [sortConfig, setSortConfig] = useState({ key: null, direction: null });
   const [currentPage, setCurrentPage] = useState(1);
   const [classes, setClasses] = useState([]);
+  // console.log('classes',classes)
   const [exercises, setExercises] = useState([]);
   const [trainers, setTrainers] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -194,6 +195,8 @@ const ClassList = () => {
       start_time: cls.start_time?.slice(0, 5) || "",
       duration: cls.duration || 0,
       slots: cls.slots || 0,
+      end_time: cls.end_time?.slice(0, 5) || 0,
+      image: cls.image
     });
     setIsUpdateDisabled(true);
     setUpdateModalVisible(true);
