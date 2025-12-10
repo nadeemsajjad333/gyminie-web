@@ -1,44 +1,44 @@
-import React, { useState, useEffect, useMemo, useCallback} from "react";
+import { cilBasket } from "@coreui/icons";
+import CIcon from "@coreui/icons-react";
 import {
+  CButton,
   CCard,
   CCardBody,
   CCol,
   CContainer,
   CForm,
   CFormInput,
+  CFormSelect,
   CInputGroup,
   CInputGroupText,
+  CModal,
+  CModalBody,
+  CModalHeader,
+  CModalTitle,
+  CPagination,
+  CPaginationItem,
   CRow,
   CTable,
   CTableBody,
   CTableDataCell,
   CTableHead,
   CTableHeaderCell,
-  CTableRow,
-  CPagination,
-  CPaginationItem,
-  CButton,
-  CModal,
-  CModalHeader,
-  CModalTitle,
-  CModalBody,
-  CFormSelect
+  CTableRow
 } from "@coreui/react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { FaEdit, FaTrash } from "react-icons/fa";
-import { cilBasket } from "@coreui/icons";
-import CIcon from "@coreui/icons-react";
 import { useToast } from "../../utils/ToastContext";
 
 import {
-  getBookingListApi,
   deleteBookingApi,
+  getBookingListApi,
   updateBookingApi
 } from "../../api/bookingApi";
-import { getMemberListApi } from "../../api/memberApi";
 import { getClassesListApi } from "../../api/classesApi";
+import { getMemberListApi } from "../../api/memberApi";
 import { getOrderListApi } from "../../api/orderApi";
-import AddBooking from "./AddBookClassModel";
 import ConfirmationModal from "../../components/ConfirmationModal";
+import AddBooking from "./AddBookClassModel";
 
 const BookingList = () => {
   const { showToast } = useToast();
@@ -175,7 +175,7 @@ const BookingList = () => {
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
-
+console.log('paginatedData',JSON.stringify(paginatedData))
   const getSortArrow = (key) => {
     if (sortConfig.key !== key) return "↕";
     return sortConfig.direction === "asc" ? "↑" : sortConfig.direction === "desc" ? "↓" : "↕";
