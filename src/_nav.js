@@ -121,7 +121,7 @@ const _nav = [
     items: [
       {
         component: CNavItem,
-        name: 'Languages',
+        name: 'Translations',
         to: '/languages',
       },
       // {
@@ -131,7 +131,7 @@ const _nav = [
       // },
        {
         component: CNavItem,
-        name: 'Language Pages',
+        name: 'Translation Pages',
         to: '/settings/languagespages',
       },
     ],

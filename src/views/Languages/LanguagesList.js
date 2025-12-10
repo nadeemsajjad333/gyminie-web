@@ -138,7 +138,7 @@ const LanguagesList = () => {
 
 
               <CCol className="d-flex justify-content-end">
-                <CButton color="primary" variant="outline" onClick={() => setModalVisible(true)} >
+                <CButton disabled={!selectedModule} color="primary" variant="outline" onClick={() => setModalVisible(true)} >
 
                   <CIcon icon={cilPlus} className="me-2" />
                   Add Translation
