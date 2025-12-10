@@ -175,7 +175,7 @@ const BookingList = () => {
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
-console.log('paginatedData',JSON.stringify(paginatedData))
+// console.log('paginatedData',JSON.stringify(paginatedData))
   const getSortArrow = (key) => {
     if (sortConfig.key !== key) return "↕";
     return sortConfig.direction === "asc" ? "↑" : sortConfig.direction === "desc" ? "↓" : "↕";

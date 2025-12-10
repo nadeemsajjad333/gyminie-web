@@ -57,6 +57,8 @@ export const addBookingApi = async (bookingData) => {
 export const getBookingListApi = async () => {
   try {
     const response = await api.get('/admin/book-classes');
+    console.log('response',JSON.stringify(response))
+
     return response.data; 
     /* 
       {

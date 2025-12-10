@@ -1,5 +1,5 @@
 // src/slice/memberSlice.js
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import api from '../api/api'
 
 // 🔹 Fetch all members
@@ -8,6 +8,7 @@ export const fetchMembers = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const res = await api.get('/admin/member')
+      // console.log('res',JSON.stringify(res.data))
       return res.data.data // Only return array of members
     } catch (err) {
       return rejectWithValue(err.response?.data || { message: 'Failed to fetch members' })

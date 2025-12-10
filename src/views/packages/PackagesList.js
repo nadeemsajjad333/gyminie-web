@@ -214,7 +214,7 @@ const PackagesList = () => {
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
-  console.log('paginatedData',JSON.stringify(paginatedData))
+  // console.log('paginatedData',JSON.stringify(paginatedData))
 
   // Toggle status
   const handleToggleStatus = async (pkg) => {

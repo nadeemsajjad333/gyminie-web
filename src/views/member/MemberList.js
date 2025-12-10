@@ -581,7 +581,7 @@ const MemberList = () => {
   const dispatch = useDispatch()
   const { showToast } = useToast()
   const { items: members, loading } = useSelector((state) => state.members)
-
+// console.log('members',JSON.stringify(members))
   const [sortConfig, setSortConfig] = useState({ key: null, direction: null })
   const [currentPage, setCurrentPage] = useState(1)
   const itemsPerPage = 5
@@ -674,7 +674,7 @@ const MemberList = () => {
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   )
-
+console.log('paginatedData',JSON.stringify(paginatedData))
   const handleSearch = () => {
     setSearchFields(searchInputs);
     setCurrentPage(1);
@@ -716,7 +716,7 @@ const MemberList = () => {
 
   const handleToggleStatus = async (member) => {
     try {
-      const updated = { ...member, status: member.status === 1 ? 0 : 1 }
+      const updated = { ...member, status: member?.user?.status === 'active' ? 'inactive' : 'active' }
       dispatch(updateMember({ id: member.id, data: updated }))
       showToast('Status updated successfully', 'success')
     } catch {
@@ -871,9 +871,9 @@ const MemberList = () => {
                       <CTableDataCell>{member.address}</CTableDataCell>
                       <CTableDataCell>
                         <CFormSwitch
-                          checked={member.status === 1}
+                          checked={member?.user?.status === 'active'}
                           onChange={() => handleToggleStatus(member)}
-                          label={member.status === 1 ? "Active" : "Inactive"}
+                          label={member?.user.status === 'active' ? "Active" : "Inactive"}
                         />
                       </CTableDataCell>
                       <CTableDataCell className="text-center">
