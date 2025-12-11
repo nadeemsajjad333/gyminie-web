@@ -1,0 +1,1 @@
+import{j as e,i as n}from"./index-DCQpt74g.js";const t=({text:s="Loading..."})=>e.jsxs("div",{className:"d-flex flex-column justify-content-center align-items-center py-5",children:[e.jsx(n,{color:"primary",style:{width:"3rem",height:"3rem"}}),e.jsx("span",{className:"mt-3",children:s})]});export{t as L};
