@@ -208,7 +208,33 @@ const PackagesList = () => {
 
     return data;
   }, [packages, appliedFilters, sortConfig]);
+// Smart Pagination with ellipsis (e.g., 1 ... 48 49 50 51 52 ... 120)
+const getPageNumbers = (current, total) => {
+  const delta = 2;
+  const range = [];
+  const rangeWithDots = [];
 
+  for (let i = 1; i <= total; i++) {
+    if (i === 1 || i === total || (i >= current - delta && i <= current + delta)) {
+      range.push(i);
+    }
+  }
+
+  let prev = null;
+  for (let i of range) {
+    if (prev) {
+      if (i - prev === 2) {
+        rangeWithDots.push(prev + 1);
+      } else if (i - prev !== 1) {
+        rangeWithDots.push('...');
+      }
+    }
+    rangeWithDots.push(i);
+    prev = i;
+  }
+
+  return rangeWithDots;
+};
   const totalPages = Math.ceil(filteredData.length / itemsPerPage);
   const paginatedData = filteredData.slice(
     (currentPage - 1) * itemsPerPage,
@@ -461,33 +487,56 @@ const PackagesList = () => {
           </CTable>
 
           {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="d-flex justify-content-end">
-              <CPagination>
-                <CPaginationItem
-                  disabled={currentPage === 1}
-                  onClick={() => setCurrentPage((p) => p - 1)}
-                >
-                  &laquo;
-                </CPaginationItem>
-                {Array.from({ length: totalPages }, (_, i) => (
-                  <CPaginationItem
-                    key={i}
-                    active={i + 1 === currentPage}
-                    onClick={() => setCurrentPage(i + 1)}
-                  >
-                    {i + 1}
-                  </CPaginationItem>
-                ))}
-                <CPaginationItem
-                  disabled={currentPage === totalPages}
-                  onClick={() => setCurrentPage((p) => p + 1)}
-                >
-                  &raquo;
-                </CPaginationItem>
-              </CPagination>
-            </div>
-          )}
+  {totalPages > 1 && (
+                <div className="d-flex justify-content-end mt-4">
+
+    <CPagination aria-label="Package pagination">
+      <CPaginationItem
+        disabled={currentPage === 1}
+        onClick={() => setCurrentPage(1)}
+      >
+        First
+      </CPaginationItem>
+
+      <CPaginationItem
+        disabled={currentPage === 1}
+        onClick={() => setCurrentPage(currentPage - 1)}
+      >
+        Previous
+      </CPaginationItem>
+
+      {getPageNumbers(currentPage, totalPages).map((page, index) =>
+        page === '...' ? (
+          <CPaginationItem key={`dots-${index}`} disabled>
+            ...
+          </CPaginationItem>
+        ) : (
+          <CPaginationItem
+            key={page}
+            active={page === currentPage}
+            onClick={() => setCurrentPage(page)}
+          >
+            {page}
+          </CPaginationItem>
+        )
+      )}
+
+      <CPaginationItem
+        disabled={currentPage === totalPages}
+        onClick={() => setCurrentPage(currentPage + 1)}
+      >
+        Next
+      </CPaginationItem>
+
+      <CPaginationItem
+        disabled={currentPage === totalPages}
+        onClick={() => setCurrentPage(totalPages)}
+      >
+        Last
+      </CPaginationItem>
+    </CPagination>
+    </div>
+  )}
         </CCardBody>
       </CCard>
 

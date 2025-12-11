@@ -581,7 +581,7 @@ const MemberList = () => {
   const dispatch = useDispatch()
   const { showToast } = useToast()
   const { items: members, loading } = useSelector((state) => state.members)
-  // console.log('members',JSON.stringify(members))
+  console.log('members', members.length)
   const [sortConfig, setSortConfig] = useState({ key: null, direction: null })
   const [currentPage, setCurrentPage] = useState(1)
   const itemsPerPage = 25
@@ -725,7 +725,44 @@ const MemberList = () => {
       showToast('Failed to update status')
     }
   }
+  const getPageNumbers = (currentPage, totalPages) => {
+    const maxPagesToShow = 3;
+    const half = Math.floor(maxPagesToShow / 2);
 
+    let start = Math.max(1, currentPage - half);
+    let end = Math.min(totalPages, currentPage + half);
+
+    // Adjust if near the start or end
+    if (end - start + 1 < maxPagesToShow) {
+      if (start === 1) {
+        end = Math.min(totalPages, start + maxPagesToShow - 1);
+      } else if (end === totalPages) {
+        start = Math.max(1, end - maxPagesToShow + 1);
+      }
+    }
+
+    const pages = [];
+    for (let i = start; i <= end; i++) {
+      pages.push(i);
+    }
+
+    // Add ellipsis and first/last if needed
+    const result = [];
+
+    if (start > 1) {
+      result.push(1);
+      if (start > 2) result.push('...');
+    }
+
+    result.push(...pages);
+
+    if (end < totalPages) {
+      if (end < totalPages - 1) result.push('...');
+      result.push(totalPages);
+    }
+
+    return result;
+  };
   const handleOpenUpdateModal = (member) => {
     setSelectedMember(member);
     setUpdateForm({
@@ -906,28 +943,50 @@ const MemberList = () => {
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="d-flex justify-content-end mt-3">
-              <CPagination>
+            <div className="d-flex justify-content-end mt-4">
+              <CPagination className="mb-0">
+                {/* First */}
+                <CPaginationItem
+                  disabled={currentPage === 1}
+                  onClick={() => setCurrentPage(1)}
+                >
+                  « First
+                </CPaginationItem>
+
+                {/* Previous */}
                 <CPaginationItem
                   disabled={currentPage === 1}
                   onClick={() => setCurrentPage((p) => p - 1)}
                 >
-                  &laquo;
+                  ‹ Prev
                 </CPaginationItem>
-                {Array.from({ length: totalPages }, (_, i) => (
+
+                {/* Page numbers */}
+                {getPageNumbers(currentPage, totalPages).map((page, index) => (
                   <CPaginationItem
-                    key={i}
-                    active={i + 1 === currentPage}
-                    onClick={() => setCurrentPage(i + 1)}
+                    key={index}
+                    active={page === currentPage}
+                    disabled={page === '...'}
+                    onClick={() => page !== '...' && setCurrentPage(page)}
                   >
-                    {i + 1}
+                    {page}
                   </CPaginationItem>
                 ))}
+
+                {/* Next */}
                 <CPaginationItem
                   disabled={currentPage === totalPages}
                   onClick={() => setCurrentPage((p) => p + 1)}
                 >
-                  &raquo;
+                  Next ›
+                </CPaginationItem>
+
+                {/* Last */}
+                <CPaginationItem
+                  disabled={currentPage === totalPages}
+                  onClick={() => setCurrentPage(totalPages)}
+                >
+                  Last »
                 </CPaginationItem>
               </CPagination>
             </div>

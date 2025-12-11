@@ -1,38 +1,38 @@
 import { cilBasket } from "@coreui/icons";
 import CIcon from "@coreui/icons-react";
 import {
-    CButton,
-    CCard,
-    CCardBody,
-    CCol,
-    CContainer,
-    CForm,
-    CFormInput,
-    CFormSelect,
-    CInputGroup,
-    CInputGroupText,
-    CModal,
-    CModalBody,
-    CModalHeader,
-    CModalTitle,
-    CPagination,
-    CPaginationItem,
-    CRow,
-    CTable,
-    CTableBody,
-    CTableDataCell,
-    CTableHead,
-    CTableHeaderCell,
-    CTableRow
+  CButton,
+  CCard,
+  CCardBody,
+  CCol,
+  CContainer,
+  CForm,
+  CFormInput,
+  CFormSelect,
+  CInputGroup,
+  CInputGroupText,
+  CModal,
+  CModalBody,
+  CModalHeader,
+  CModalTitle,
+  CPagination,
+  CPaginationItem,
+  CRow,
+  CTable,
+  CTableBody,
+  CTableDataCell,
+  CTableHead,
+  CTableHeaderCell,
+  CTableRow
 } from "@coreui/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FaEdit, FaTrash } from "react-icons/fa";
 import { useToast } from "../../utils/ToastContext";
 
 import {
-    deleteBookingApi,
-    getBookingListApi,
-    updateBookingApi
+  deleteBookingApi,
+  getBookingListApi,
+  updateBookingApi
 } from "../../api/bookingApi";
 import { getClassesListApi } from "../../api/classesApi";
 import { getMemberListApi } from "../../api/memberApi";
@@ -169,13 +169,39 @@ const BookingList = () => {
 
     return data;
   }, [bookings, members, orders, appliedFilters, sortConfig]);
+  // Smart pagination numbers (e.g., 1 ... 48 49 50 51 52 ... 120)
+  const getPageNumbers = (current, total) => {
+    const delta = 2;
+    const range = [];
+    const rangeWithDots = [];
 
+    for (let i = 1; i <= total; i++) {
+      if (i === 1 || i === total || (i >= current - delta && i <= current + delta)) {
+        range.push(i);
+      }
+    }
+
+    let l;
+    for (let i of range) {
+      if (l) {
+        if (i - l === 2) {
+          rangeWithDots.push(l + 1);
+        } else if (i - l !== 1) {
+          rangeWithDots.push('...');
+        }
+      }
+      rangeWithDots.push(i);
+      l = i;
+    }
+
+    return rangeWithDots;
+  };
   const totalPages = Math.ceil(filteredData.length / itemsPerPage);
   const paginatedData = filteredData.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
-// console.log('paginatedData',JSON.stringify(paginatedData))
+  // console.log('paginatedData',JSON.stringify(paginatedData))
   const getSortArrow = (key) => {
     if (sortConfig.key !== key) return "↕";
     return sortConfig.direction === "asc" ? "↑" : sortConfig.direction === "desc" ? "↓" : "↕";
@@ -386,20 +412,59 @@ const BookingList = () => {
             </CTableBody>
           </CTable>
           {totalPages > 1 && (
-            <div className="d-flex justify-content-end mt-3">
-              <CPagination>
-                <CPaginationItem disabled={currentPage === 1} onClick={() => setCurrentPage((p) => p - 1)}>
-                  &laquo;
-                </CPaginationItem>
-                {Array.from({ length: totalPages }, (_, i) => (
-                  <CPaginationItem key={i} active={i + 1 === currentPage} onClick={() => setCurrentPage(i + 1)}>
-                    {i + 1}
+            <div className="d-flex justify-content-end mt-4">
+
+            <CPagination aria-label="Page navigation">
+              {/* First */}
+              <CPaginationItem
+                disabled={currentPage === 1}
+                onClick={() => setCurrentPage(1)}
+                style={{ cursor: currentPage === 1 ? 'not-allowed' : 'pointer' }}
+              >
+                First
+              </CPaginationItem>
+
+              {/* Previous */}
+              <CPaginationItem
+                disabled={currentPage === 1}
+                onClick={() => setCurrentPage(currentPage - 1)}
+              >
+                Previous
+              </CPaginationItem>
+
+              {/* Page Numbers */}
+              {getPageNumbers(currentPage, totalPages).map((page, index) =>
+                page === '...' ? (
+                  <CPaginationItem key={`dots-${index}`} disabled>
+                    ...
                   </CPaginationItem>
-                ))}
-                <CPaginationItem disabled={currentPage === totalPages} onClick={() => setCurrentPage((p) => p + 1)}>
-                  &raquo;
-                </CPaginationItem>
-              </CPagination>
+                ) : (
+                  <CPaginationItem
+                    key={page}
+                    active={page === currentPage}
+                    onClick={() => setCurrentPage(page)}
+                  >
+                    {page}
+                  </CPaginationItem>
+                )
+              )}
+
+              {/* Next */}
+              <CPaginationItem
+                disabled={currentPage === totalPages}
+                onClick={() => setCurrentPage(currentPage + 1)}
+              >
+                Next
+              </CPaginationItem>
+
+              {/* Last */}
+              <CPaginationItem
+                disabled={currentPage === totalPages}
+                onClick={() => setCurrentPage(totalPages)}
+              >
+                Last
+              </CPaginationItem>
+            </CPagination>
             </div>
           )}
         </CCardBody>
