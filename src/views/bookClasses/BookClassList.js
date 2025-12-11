@@ -1,38 +1,38 @@
 import { cilBasket } from "@coreui/icons";
 import CIcon from "@coreui/icons-react";
 import {
-  CButton,
-  CCard,
-  CCardBody,
-  CCol,
-  CContainer,
-  CForm,
-  CFormInput,
-  CFormSelect,
-  CInputGroup,
-  CInputGroupText,
-  CModal,
-  CModalBody,
-  CModalHeader,
-  CModalTitle,
-  CPagination,
-  CPaginationItem,
-  CRow,
-  CTable,
-  CTableBody,
-  CTableDataCell,
-  CTableHead,
-  CTableHeaderCell,
-  CTableRow
+    CButton,
+    CCard,
+    CCardBody,
+    CCol,
+    CContainer,
+    CForm,
+    CFormInput,
+    CFormSelect,
+    CInputGroup,
+    CInputGroupText,
+    CModal,
+    CModalBody,
+    CModalHeader,
+    CModalTitle,
+    CPagination,
+    CPaginationItem,
+    CRow,
+    CTable,
+    CTableBody,
+    CTableDataCell,
+    CTableHead,
+    CTableHeaderCell,
+    CTableRow
 } from "@coreui/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FaEdit, FaTrash } from "react-icons/fa";
 import { useToast } from "../../utils/ToastContext";
 
 import {
-  deleteBookingApi,
-  getBookingListApi,
-  updateBookingApi
+    deleteBookingApi,
+    getBookingListApi,
+    updateBookingApi
 } from "../../api/bookingApi";
 import { getClassesListApi } from "../../api/classesApi";
 import { getMemberListApi } from "../../api/memberApi";
@@ -71,7 +71,7 @@ const BookingList = () => {
   const [updateForm, setUpdateForm] = useState({});
   const [isUpdateDisabled, setIsUpdateDisabled] = useState(true);
 
-  const itemsPerPage = 50;
+  const itemsPerPage = 25;
 
   // 🔹 Fetch bookings
   const fetchBookings = useCallback(async () => {

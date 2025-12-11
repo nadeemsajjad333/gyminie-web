@@ -408,7 +408,7 @@ const GroupList = () => {
   const [sortConfig, setSortConfig] = useState({ key: null, direction: null });
   const [currentPage, setCurrentPage] = useState(1);
   const [groups, setGroups] = useState([]);
-  const itemsPerPage = 50;
+  const itemsPerPage = 25;
 
   // Modal states
   const [updateModalVisible, setUpdateModalVisible] = useState(false);

@@ -654,7 +654,7 @@ const TrainerList = () => {
   const [updateForm, setUpdateForm] = useState({});
   const [isUpdateDisabled, setIsUpdateDisabled] = useState(true);
 
-  const itemsPerPage = 50;
+  const itemsPerPage = 25;
 
   // Fetch trainers
   const getTrainers = useCallback(async () => {

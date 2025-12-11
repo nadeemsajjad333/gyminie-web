@@ -57,7 +57,7 @@ export const addBookingApi = async (bookingData) => {
 export const getBookingListApi = async () => {
   try {
     const response = await api.get('/admin/book-classes');
-    console.log('response',JSON.stringify(response))
+    // console.log('response',JSON.stringify(response))
 
     return response.data; 
     /* 
@@ -90,7 +90,7 @@ export const getBookingbyIdApi = async (bookId) => {
 export const deleteBookingApi = async (bookId) => {
   try {
     const response = await api.delete(`/admin/book-classes/${bookId}`);
-    console.log(response)
+    // console.log(response)
     return response.data; 
   } catch (error) {
     throw error.response?.data || { message: 'Failed to delete class booking.' };

@@ -17,7 +17,7 @@ export const addBannerApi = async (formData) => {
 export const getBannerListApi = async () => {
   try {
     const response = await api.get('/admin/banners');
-    console.log('response of get banner data',response)
+    // console.log('response of get banner data',response)
     return response.data; 
     
   } catch (error) {
@@ -30,7 +30,7 @@ export const getBannerListApi = async () => {
 export const deleteBannerApi = async (BannerId) => {
   try {
     const response = await api.delete(`/admin/banners/${BannerId}`);
-    console.log(response)
+    // console.log(response)
     return response.data; 
   } catch (error) {
     throw error.response?.data || { message: 'Failed to delete Banner.' };

@@ -354,35 +354,35 @@
 
 
 import {
-  CButton,
-  CCard,
-  CCardBody,
-  CCol,
-  CContainer,
-  CFormInput,
-  CFormSelect,
-  CFormSwitch,
-  CModal,
-  CModalBody,
-  CModalFooter,
-  CModalHeader,
-  CModalTitle,
-  CPagination,
-  CPaginationItem,
-  CRow,
-  CTable,
-  CTableBody,
-  CTableDataCell,
-  CTableHead,
-  CTableHeaderCell,
-  CTableRow,
+    CButton,
+    CCard,
+    CCardBody,
+    CCol,
+    CContainer,
+    CFormInput,
+    CFormSelect,
+    CFormSwitch,
+    CModal,
+    CModalBody,
+    CModalFooter,
+    CModalHeader,
+    CModalTitle,
+    CPagination,
+    CPaginationItem,
+    CRow,
+    CTable,
+    CTableBody,
+    CTableDataCell,
+    CTableHead,
+    CTableHeaderCell,
+    CTableRow,
 } from "@coreui/react";
 import { useEffect, useMemo, useState } from "react";
 import { FaEdit, FaTrash } from "react-icons/fa";
 import {
-  deleteExerciseApi,
-  getExerciseListApi,
-  updateExerciseApi,
+    deleteExerciseApi,
+    getExerciseListApi,
+    updateExerciseApi,
 } from "../../api/exerciseApi";
 import ConfirmationModal from "../../components/ConfirmationModal";
 import "../../scss/style.scss";
@@ -409,7 +409,7 @@ const ExerciseList = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [exercises, setExercises] = useState([]);
   const [loading, setLoading] = useState(false);
-  const itemsPerPage = 50;
+  const itemsPerPage = 25;
 
   // Modals
   const [updateModalVisible, setUpdateModalVisible] = useState(false);

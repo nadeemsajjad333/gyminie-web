@@ -47,7 +47,7 @@ const PackagesList = () => {
   const [packages, setPackages] = useState([]);
   const [types, setTypes] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 50;
+  const itemsPerPage = 25;
 
   // Sorting
   const [sortConfig, setSortConfig] = useState({ key: null, direction: null });

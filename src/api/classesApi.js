@@ -59,7 +59,7 @@ export const getClassbyIdApi = async (ClassId) => {
 export const deleteClassApi = async (ClassId) => {
   try {
     const response = await api.delete(`/admin/gym-classes/${ClassId}`);
-    console.log(response)
+    // console.log(response)
     return response.data; 
   } catch (error) {
     throw error.response?.data || { message: 'Failed to delete class.' };

@@ -58,7 +58,7 @@ export const getMemberbyIdApi = async (MemberId) => {
 export const deleteMemberApi = async (MemberId) => {
   try {
     const response = await api.delete(`/admin/member/delete/${MemberId}`);
-    console.log(response)
+    // console.log(response)
     return response.data; 
   } catch (error) {
     throw error.response?.data || { message: 'Failed to delete member' };

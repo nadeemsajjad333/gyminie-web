@@ -56,7 +56,7 @@ export const getOrderbyIdApi = async (OrderId) => {
 export const deleteOrderApi = async (OrderId) => {
   try {
     const response = await api.delete(`/admin/orders/${OrderId}`);
-    console.log(response)
+    // console.log(response)
     return response.data; 
   } catch (error) {
     throw error.response?.data || { message: 'Failed to delete order.' };

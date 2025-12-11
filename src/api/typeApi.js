@@ -43,7 +43,7 @@ export const getTypebyIdApi = async (typeId) => {
 export const deleteTypeApi = async (typeId) => {
   try {
     const response = await api.delete(`/admin/types/${typeId}`);
-    console.log(response)
+    // console.log(response)
     return response.data; 
   } catch (error) {
     throw error.response?.data || { message: 'Failed to delete Package type.' };

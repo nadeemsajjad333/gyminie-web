@@ -11,7 +11,7 @@ export const getAuthToken = () => {
 
 export const getUser = () => {
   const user = localStorage.getItem('user')
-  console.log('user before JSON Parse: ', user);
+  // console.log('user before JSON Parse: ', user);
   return user ? JSON.parse(user) : null
 }
 

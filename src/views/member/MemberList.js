@@ -584,7 +584,7 @@ const MemberList = () => {
   // console.log('members',JSON.stringify(members))
   const [sortConfig, setSortConfig] = useState({ key: null, direction: null })
   const [currentPage, setCurrentPage] = useState(1)
-  const itemsPerPage = 50
+  const itemsPerPage = 25
 
   const [searchInputs, setSearchInputs] = useState({
     name: '',
@@ -715,7 +715,7 @@ const MemberList = () => {
   };
 
   const handleToggleStatus = async (member) => {
-    console.log('membeeeer', JSON.stringify(member))
+    // console.log('membeeeer', JSON.stringify(member))
 
     try {
       const updated = { ...member, status: member?.user?.status === 'active' ? 'inactive' : 'active' }

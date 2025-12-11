@@ -1,34 +1,34 @@
 import { cilUserFollow } from "@coreui/icons";
 import CIcon from "@coreui/icons-react";
 import {
-  CButton,
-  CCard,
-  CCardBody,
-  CCol,
-  CContainer,
-  CFormInput,
-  CFormSelect,
-  CModal,
-  CModalBody,
-  CModalFooter,
-  CModalHeader,
-  CModalTitle,
-  CPagination,
-  CPaginationItem,
-  CRow,
-  CTable,
-  CTableBody,
-  CTableDataCell,
-  CTableHead,
-  CTableHeaderCell,
-  CTableRow,
+    CButton,
+    CCard,
+    CCardBody,
+    CCol,
+    CContainer,
+    CFormInput,
+    CFormSelect,
+    CModal,
+    CModalBody,
+    CModalFooter,
+    CModalHeader,
+    CModalTitle,
+    CPagination,
+    CPaginationItem,
+    CRow,
+    CTable,
+    CTableBody,
+    CTableDataCell,
+    CTableHead,
+    CTableHeaderCell,
+    CTableRow,
 } from "@coreui/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FaEdit, FaTrash } from "react-icons/fa";
 import {
-  deleteClassApi,
-  getClassesListApi,
-  updateClassApi,
+    deleteClassApi,
+    getClassesListApi,
+    updateClassApi,
 } from "../../api/classesApi";
 import { getExerciseListApi } from "../../api/exerciseApi";
 import { getTrainerListApi } from "../../api/trainerApi";
@@ -54,7 +54,7 @@ const ClassList = () => {
   const [trainers, setTrainers] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  const itemsPerPage = 50;
+  const itemsPerPage = 25;
 
   // Modal states
   const [updateModalVisible, setUpdateModalVisible] = useState(false);
