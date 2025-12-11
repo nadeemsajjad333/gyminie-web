@@ -581,10 +581,10 @@ const MemberList = () => {
   const dispatch = useDispatch()
   const { showToast } = useToast()
   const { items: members, loading } = useSelector((state) => state.members)
-// console.log('members',JSON.stringify(members))
+  // console.log('members',JSON.stringify(members))
   const [sortConfig, setSortConfig] = useState({ key: null, direction: null })
   const [currentPage, setCurrentPage] = useState(1)
-  const itemsPerPage = 5
+  const itemsPerPage = 50
 
   const [searchInputs, setSearchInputs] = useState({
     name: '',
@@ -607,11 +607,11 @@ const MemberList = () => {
   }, [dispatch])
 
   useEffect(() => {
-  const totalPages = Math.ceil(members.length / itemsPerPage)
-  if (currentPage > totalPages) {
-    setCurrentPage(totalPages || 1)
-  }
-}, [members, itemsPerPage, currentPage])
+    const totalPages = Math.ceil(members.length / itemsPerPage)
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages || 1)
+    }
+  }, [members, itemsPerPage, currentPage])
 
   const getMemberValue = (member, key) => {
     switch (key) {
@@ -674,7 +674,7 @@ const MemberList = () => {
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   )
-console.log('paginatedData',JSON.stringify(paginatedData))
+  // console.log('paginatedData',JSON.stringify(paginatedData))
   const handleSearch = () => {
     setSearchFields(searchInputs);
     setCurrentPage(1);
@@ -715,9 +715,11 @@ console.log('paginatedData',JSON.stringify(paginatedData))
   };
 
   const handleToggleStatus = async (member) => {
+    console.log('membeeeer', JSON.stringify(member))
+
     try {
       const updated = { ...member, status: member?.user?.status === 'active' ? 'inactive' : 'active' }
-      dispatch(updateMember({ id: member.id, data: updated }))
+      dispatch(updateMember({ id: member?.user?.id, data: updated }))
       showToast('Status updated successfully', 'success')
     } catch {
       showToast('Failed to update status')
@@ -829,7 +831,7 @@ console.log('paginatedData',JSON.stringify(paginatedData))
       <CCard className="shadow-sm border-0">
         <CCardBody>
           {loading ? (
-            <Loading text='Fetcing Members...'/>
+            <Loading text='Fetcing Members...' />
           ) : (
             <CTable hover responsive align="middle" className="table-modern">
               <CTableHead color="light">
@@ -873,7 +875,7 @@ console.log('paginatedData',JSON.stringify(paginatedData))
                         <CFormSwitch
                           checked={member?.user?.status === 'active'}
                           onChange={() => handleToggleStatus(member)}
-                          label={member?.user.status === 'active' ? "Active" : "Inactive"}
+                          label={member?.user.status === 'active' ? "Active" : member?.user?.status === 'deleted' ? 'Deleted' : "Inactive"}
                         />
                       </CTableDataCell>
                       <CTableDataCell className="text-center">

@@ -1,11 +1,19 @@
-import React, { useState, useMemo, useEffect } from "react";
 import {
+  CButton,
   CCard,
   CCardBody,
   CCol,
   CContainer,
   CFormInput,
   CFormSelect,
+  CFormSwitch,
+  CModal,
+  CModalBody,
+  CModalFooter,
+  CModalHeader,
+  CModalTitle,
+  CPagination,
+  CPaginationItem,
   CRow,
   CTable,
   CTableBody,
@@ -13,25 +21,17 @@ import {
   CTableHead,
   CTableHeaderCell,
   CTableRow,
-  CPagination,
-  CPaginationItem,
-  CButton,
-  CModal,
-  CModalHeader,
-  CModalTitle,
-  CModalBody,
-  CModalFooter,
-  CFormSwitch,
 } from "@coreui/react";
-import "../../scss/style.scss";
+import { useEffect, useMemo, useState } from "react";
 import { FaEdit, FaTrash } from "react-icons/fa";
 import {
-  updateTypeApi,
   deleteTypeApi,
   getTypeListApi,
+  updateTypeApi,
 } from "../../api/typeApi";
-import { useToast } from "../../utils/ToastContext";
 import ConfirmationModal from "../../components/ConfirmationModal";
+import "../../scss/style.scss";
+import { useToast } from "../../utils/ToastContext";
 import AddGroupModal from "./AddPTypeModal";
 
 const PackageTypeList = () => {
@@ -41,7 +41,7 @@ const PackageTypeList = () => {
   const [sortConfig, setSortConfig] = useState({ key: null, direction: null });
   const [currentPage, setCurrentPage] = useState(1);
   const [types, setTypes] = useState([]);
-  const itemsPerPage = 5;
+  const itemsPerPage = 50;
 
   // Modal states
   const [updateModalVisible, setUpdateModalVisible] = useState(false);

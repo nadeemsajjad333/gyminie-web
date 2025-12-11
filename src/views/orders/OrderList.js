@@ -484,42 +484,42 @@
 // export default OrderList;
 
 
-import React, { useState, useMemo, useEffect } from "react";
+import { cilBasket } from "@coreui/icons";
+import CIcon from "@coreui/icons-react";
 import {
+  CButton,
   CCard,
   CCardBody,
   CCol,
   CContainer,
   CForm,
   CFormInput,
+  CFormSelect,
   CInputGroup,
   CInputGroupText,
+  CModal,
+  CModalBody,
+  CModalHeader,
+  CModalTitle,
+  CPagination,
+  CPaginationItem,
   CRow,
   CTable,
   CTableBody,
   CTableDataCell,
   CTableHead,
   CTableHeaderCell,
-  CTableRow,
-  CPagination,
-  CPaginationItem,
-  CButton,
-  CModal,
-  CModalHeader,
-  CModalTitle,
-  CModalBody,
-  CFormSelect
+  CTableRow
 } from "@coreui/react";
-import CIcon from "@coreui/icons-react";
-import { cilBasket } from "@coreui/icons";
-import "../../scss/style.scss";
-import { FaEdit, FaTrash, FaFilePdf } from "react-icons/fa";
-import { deleteOrderApi, getOrderListApi, updateOrderApi } from "../../api/orderApi";
+import { useEffect, useMemo, useState } from "react";
+import { FaEdit, FaFilePdf, FaTrash } from "react-icons/fa";
 import { getMemberListApi } from "../../api/memberApi";
+import { deleteOrderApi, getOrderListApi, updateOrderApi } from "../../api/orderApi";
 import { getPackageListApi } from "../../api/packageApi";
-import AddOrder from "./AddOrderModel";
-import { useToast } from "../../utils/ToastContext";
 import ConfirmationModal from "../../components/ConfirmationModal";
+import "../../scss/style.scss";
+import { useToast } from "../../utils/ToastContext";
+import AddOrder from "./AddOrderModel";
 
 const OrderList = () => {
   const { showToast } = useToast();
@@ -549,7 +549,7 @@ const OrderList = () => {
   });
   const [sortConfig, setSortConfig] = useState({ key: null, direction: null });
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 5;
+  const itemsPerPage = 50;
   const [loading, setLoading] = useState(false);
 
   // Modals

@@ -353,8 +353,8 @@
 
 
 
-import React, { useState, useMemo, useEffect } from "react";
 import {
+  CButton,
   CCard,
   CCardBody,
   CCol,
@@ -362,6 +362,13 @@ import {
   CFormInput,
   CFormSelect,
   CFormSwitch,
+  CModal,
+  CModalBody,
+  CModalFooter,
+  CModalHeader,
+  CModalTitle,
+  CPagination,
+  CPaginationItem,
   CRow,
   CTable,
   CTableBody,
@@ -369,24 +376,17 @@ import {
   CTableHead,
   CTableHeaderCell,
   CTableRow,
-  CPagination,
-  CPaginationItem,
-  CButton,
-  CModal,
-  CModalHeader,
-  CModalTitle,
-  CModalBody,
-  CModalFooter,
 } from "@coreui/react";
-import "../../scss/style.scss";
+import { useEffect, useMemo, useState } from "react";
 import { FaEdit, FaTrash } from "react-icons/fa";
 import {
-  updateExerciseApi,
   deleteExerciseApi,
   getExerciseListApi,
+  updateExerciseApi,
 } from "../../api/exerciseApi";
-import { useToast } from "../../utils/ToastContext";
 import ConfirmationModal from "../../components/ConfirmationModal";
+import "../../scss/style.scss";
+import { useToast } from "../../utils/ToastContext";
 import AddExerciseModal from "./AddExerciseModal";
 
 const ExerciseList = () => {
@@ -409,7 +409,7 @@ const ExerciseList = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [exercises, setExercises] = useState([]);
   const [loading, setLoading] = useState(false);
-  const itemsPerPage = 5;
+  const itemsPerPage = 50;
 
   // Modals
   const [updateModalVisible, setUpdateModalVisible] = useState(false);

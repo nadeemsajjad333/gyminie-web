@@ -54,7 +54,7 @@ const ClassList = () => {
   const [trainers, setTrainers] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  const itemsPerPage = 5;
+  const itemsPerPage = 50;
 
   // Modal states
   const [updateModalVisible, setUpdateModalVisible] = useState(false);
