@@ -229,7 +229,7 @@ const BannerList = () => {
                                     </CTableRow>
                                 ) : (
                                     filteredBanners.map((banner) => (
-                                        <CTableRow key={banner.id}>
+                                        <CTableRow key={banner.id} align="middle">
                                             <CTableDataCell>
                                                 <CImage src={banner.image_url} rounded style={{ width: "200px", height: "66px", objectFit: "cover" }} />
                                             </CTableDataCell>

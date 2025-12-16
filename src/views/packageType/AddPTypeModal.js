@@ -1,15 +1,15 @@
-import React, { useState } from 'react'
 import {
   CButton,
-  CModal,
-  CModalHeader,
-  CModalTitle,
-  CModalBody,
-  CModalFooter,
   CForm,
   CFormInput,
   CFormSelect,
+  CModal,
+  CModalBody,
+  CModalFooter,
+  CModalHeader,
+  CModalTitle,
 } from '@coreui/react'
+import { useState } from 'react'
 import { FaTags } from 'react-icons/fa'
 import { addTypeApi } from '../../api/typeApi'
 import { useToast } from '../../utils/ToastContext'
@@ -68,6 +68,17 @@ const AddPackageTypeModal = () => {
               onChange={handleChange}
               required
             />
+
+            {/* Title Arabic*/}
+            <CFormInput
+              className="mb-3"
+              placeholder="Type Title (Arabic)"
+              name="title"
+              // value={formData.title}
+              // onChange={handleChange}
+              required
+            />
+
 
             {/* Status */}
             <CFormSelect

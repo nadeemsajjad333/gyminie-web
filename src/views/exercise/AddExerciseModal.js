@@ -1,17 +1,17 @@
-import React, { useEffect, useState } from 'react'
 import {
   CButton,
-  CModal,
-  CModalHeader,
-  CModalTitle,
-  CModalBody,
-  CModalFooter,
   CForm,
   CFormInput,
-  CFormTextarea,
   CFormSelect,
   CFormSwitch,
+  CFormTextarea,
+  CModal,
+  CModalBody,
+  CModalFooter,
+  CModalHeader,
+  CModalTitle,
 } from '@coreui/react'
+import { useEffect, useState } from 'react'
 import { FaDumbbell } from 'react-icons/fa'
 import { addExerciseApi } from '../../api/exerciseApi'
 import { getGroupListApi } from '../../api/groupApi'
@@ -140,10 +140,31 @@ const AddExerciseModal = () => {
               required
             />
 
+              {/* Name Arabic */}
+            <CFormInput
+              className="mb-3"
+              placeholder="Exercise Name (Arabic)"
+              name="name"
+              // value={formData.name}
+              // onChange={handleChange}
+              required
+            />
+
             {/* Description */}
             <CFormTextarea
               className="mb-3"
               placeholder="Description"
+              name="description"
+              value={formData.description}
+              onChange={handleChange}
+              rows={2}
+              required
+            />
+
+            {/* Description Arabic */}
+            <CFormTextarea
+              className="mb-3"
+              placeholder="Description (Arabic)"
               name="description"
               value={formData.description}
               onChange={handleChange}

@@ -10,6 +10,8 @@ import {
   CCol,
   CFormInput,
   CFormSelect,
+  CPagination,
+  CPaginationItem,
   CRow,
   CSpinner,
   CTable,
@@ -35,6 +37,10 @@ const LanguagesList = () => {
 
   const [editItem, setEditItem] = useState(null);
   const [editValues, setEditValues] = useState({ en: "", ar: "" });
+
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const ITEMS_PER_PAGE = 50;
 
   const fetchTranslations = async () => {
     setLoading(true);
@@ -72,14 +78,16 @@ const LanguagesList = () => {
     const moduleKey = e.target.value;
     if (!moduleKey) {
       setSelectedModule(null);
+      setCurrentPage(1); // Reset to first page
       return;
     }
-    const module = pages.find(p => p.module_key === moduleKey);
+    const module = pages.find((p) => p.module_key === moduleKey);
     setSelectedModule(module || null);
+    setCurrentPage(1); // Reset to first page
   };
 
   const getDisplayTranslations = () => {
-    return allTranslations.map(item => ({
+    return allTranslations.map((item) => ({
       id: item.id,
       fullKey: `${item.module.module_key}.${item.translation_key}`,
       key: item.translation_key,
@@ -87,12 +95,20 @@ const LanguagesList = () => {
       en: item.translation_en_value || "(empty)",
       ar: item.translation_ar_value || "(empty)",
       moduleName: item.module.name,
+      module_id: item.module_id,
     }));
   };
 
   const filteredTranslations = selectedModule
-    ? getDisplayTranslations().filter(t => t.moduleKey === selectedModule.module_key)
+    ? getDisplayTranslations().filter((t) => t.moduleKey === selectedModule.module_key)
     : getDisplayTranslations();
+
+  // Pagination calculations
+  const totalPages = Math.ceil(filteredTranslations.length / ITEMS_PER_PAGE);
+  const paginatedTranslations = filteredTranslations.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
 
   const handleSaveTranslation = (newData) => {
     fetchTranslations();
@@ -101,7 +117,7 @@ const LanguagesList = () => {
   };
 
   const handleUpdate = async (id) => {
-    const translation = allTranslations.find(t => t.id === id);
+    const translation = allTranslations.find((t) => t.id === id);
     if (!translation) return;
 
     try {
@@ -135,11 +151,13 @@ const LanguagesList = () => {
                 <small className="text-muted">Manage language strings per module</small>
               </div>
 
-
-
               <CCol className="d-flex justify-content-end">
-                <CButton disabled={!selectedModule} color="primary" variant="outline" onClick={() => setModalVisible(true)} >
-
+                <CButton
+                  disabled={!selectedModule}
+                  color="primary"
+                  variant="outline"
+                  onClick={() => setModalVisible(true)}
+                >
                   <CIcon icon={cilPlus} className="me-2" />
                   Add Translation
                 </CButton>
@@ -153,10 +171,7 @@ const LanguagesList = () => {
                   {loading ? (
                     <CSpinner color="primary" />
                   ) : (
-                    <CFormSelect
-                      value={selectedModule?.module_key || ""}
-                      onChange={handleModuleChange}
-                    >
+                    <CFormSelect value={selectedModule?.module_key || ""} onChange={handleModuleChange}>
                       <option value="">All Modules</option>
                       {pages.map((page) => (
                         <option key={page.id} value={page.module_key}>
@@ -194,90 +209,137 @@ const LanguagesList = () => {
                   <CIcon icon={cilLanguage} size="xxl" className="mb-3 opacity-50" />
                   <h5>No translations found</h5>
                   {selectedModule ? (
-                    <p>Click "Add Translation" to create the first key for <strong>{selectedModule.name}</strong></p>
+                    <p>
+                      Click "Add Translation" to create the first key for <strong>{selectedModule.name}</strong>
+                    </p>
                   ) : (
                     <p>No translations available yet.</p>
                   )}
                 </div>
               ) : (
-                <CTable hover responsive bordered>
-                  <CTableHead color="light">
-                    <CTableRow>
-                      <CTableHeaderCell width="30%">Module</CTableHeaderCell>
-                      <CTableHeaderCell width="25%">Key</CTableHeaderCell>
-                      <CTableHeaderCell width="20%">English (EN)</CTableHeaderCell>
-                      <CTableHeaderCell width="20%">Arabic (AR)</CTableHeaderCell>
-                      <CTableHeaderCell width="5%">Actions</CTableHeaderCell>
-                    </CTableRow>
-                  </CTableHead>
-                  <CTableBody>
-                    {filteredTranslations.map((t) => (
-                      <CTableRow key={t.id}>
-                        <CTableDataCell className="text-muted small">
-                          {t.moduleName}
-                        </CTableDataCell>
-                        <CTableDataCell>
-                          <code className="small bg-light px-2 py-1 rounded">
-                            {selectedModule ? t.key : t.fullKey}
-                          </code>
-                        </CTableDataCell>
-
-                        {editItem === t.id ? (
-                          <>
-                            <CTableDataCell>
-                              <CFormInput
-                                size="sm"
-                                defaultValue={t.en}
-                                onChange={(e) => setEditValues({ ...editValues, en: e.target.value })}
-                              />
-                            </CTableDataCell>
-                            <CTableDataCell>
-                              <CFormInput
-                                size="sm"
-                                defaultValue={t.ar}
-                                dir="rtl"
-                                className="text-end"
-                                onChange={(e) => setEditValues({ ...editValues, ar: e.target.value })}
-                              />
-                            </CTableDataCell>
-                            <CTableDataCell>
-                              <div className="d-flex gap-1">
-                                <CButton size="sm" color="success" onClick={() => handleUpdate(t.id)}>
-                                  Save
-                                </CButton>
-                                <CButton size="sm" color="secondary" onClick={() => setEditItem(null)}>
-                                  Cancel
-                                </CButton>
-                              </div>
-                            </CTableDataCell>
-                          </>
-                        ) : (
-                          <>
-                            <CTableDataCell className="fw-medium">
-                              {t.en}
-                            </CTableDataCell>
-                            <CTableDataCell dir="rtl" className="fw-medium text-end">
-                              {t.ar}
-                            </CTableDataCell>
-                            <CTableDataCell>
-                              <CButton
-                                size="sm"
-                                color="warning"
-                                onClick={() => {
-                                  const item = filteredTranslations.find(t => t.id === t.id);
-                                  setEditItem(t.id);
-                                  setEditValues({ en: t.en, ar: t.ar });
-                                }}
-                              >
-                                <CIcon icon={cilPencil} />
-                              </CButton>
-                            </CTableDataCell>
-                          </>
-                        )}
+                <>
+                  <CTable hover responsive bordered>
+                    <CTableHead color="light">
+                      <CTableRow>
+                        <CTableHeaderCell width="30%">Module</CTableHeaderCell>
+                        <CTableHeaderCell width="25%">Key</CTableHeaderCell>
+                        <CTableHeaderCell width="20%">English (EN)</CTableHeaderCell>
+                        <CTableHeaderCell width="20%">Arabic (AR)</CTableHeaderCell>
+                        <CTableHeaderCell width="5%">Actions</CTableHeaderCell>
                       </CTableRow>
-                    ))}
-                  </CTableBody>
-                </CTable>
+                    </CTableHead>
+                    <CTableBody>
+                      {paginatedTranslations.map((t) => (
+                        <CTableRow key={t.id}>
+                          <CTableDataCell className="text-muted small">{t.moduleName}</CTableDataCell>
+                          <CTableDataCell>
+                            <code className="small bg-light px-2 py-1 rounded">
+                              {selectedModule ? t.key : t.fullKey}
+                            </code>
+                          </CTableDataCell>
+
+                          {editItem === t.id ? (
+                            <>
+                              <CTableDataCell>
+                                <CFormInput
+                                  size="sm"
+                                  defaultValue={t.en}
+                                  onChange={(e) => setEditValues({ ...editValues, en: e.target.value })}
+                                />
+                              </CTableDataCell>
+                              <CTableDataCell>
+                                <CFormInput
+                                  size="sm"
+                                  defaultValue={t.ar}
+                                  dir="rtl"
+                                  className="text-end"
+                                  onChange={(e) => setEditValues({ ...editValues, ar: e.target.value })}
+                                />
+                              </CTableDataCell>
+                              <CTableDataCell>
+                                <div className="d-flex gap-1">
+                                  <CButton size="sm" color="success" onClick={() => handleUpdate(t.id)}>
+                                    Save
+                                  </CButton>
+                                  <CButton size="sm" color="secondary" onClick={() => setEditItem(null)}>
+                                    Cancel
+                                  </CButton>
+                                </div>
+                              </CTableDataCell>
+                            </>
+                          ) : (
+                            <>
+                              <CTableDataCell className="fw-medium">{t.en}</CTableDataCell>
+                              <CTableDataCell dir="rtl" className="fw-medium text-end">{t.ar}</CTableDataCell>
+                              <CTableDataCell>
+                                <CButton
+                                  size="sm"
+                                  color="warning"
+                                  onClick={() => {
+                                    setEditItem(t.id);
+                                    setEditValues({ en: t.en, ar: t.ar });
+                                  }}
+                                >
+                                  <CIcon icon={cilPencil} />
+                                </CButton>
+                              </CTableDataCell>
+                            </>
+                          )}
+                        </CTableRow>
+                      ))}
+                    </CTableBody>
+                  </CTable>
+
+                  {/* Pagination */}
+                
+                  {totalPages > 1 && (
+                    <div className="d-flex justify-content-end mt-3">
+                      <CPagination aria-label="Page navigation example">
+                        <CPaginationItem
+                          disabled={currentPage === 1}
+                          onClick={() => setCurrentPage(1)}
+                        >
+                          First
+                        </CPaginationItem>
+                        <CPaginationItem
+                          disabled={currentPage === 1}
+                          onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                        >
+                          Prev
+                        </CPaginationItem>
+
+                        {[...Array(totalPages)].map((_, idx) => {
+                          // Show only 5 page numbers around current page
+                          const pageNum = idx + 1;
+                          if (pageNum < currentPage - 2 || pageNum > currentPage + 2) return null;
+                          return (
+                            <CPaginationItem
+                              key={pageNum}
+                              active={currentPage === pageNum}
+                              onClick={() => setCurrentPage(pageNum)}
+                            >
+                              {pageNum}
+                            </CPaginationItem>
+                          );
+                        })}
+
+                        <CPaginationItem
+                          disabled={currentPage === totalPages}
+                          onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+                        >
+                          Next
+                        </CPaginationItem>
+                        <CPaginationItem
+                          disabled={currentPage === totalPages}
+                          onClick={() => setCurrentPage(totalPages)}
+                        >
+                          Last
+                        </CPaginationItem>
+                      </CPagination>
+                    </div>
+                  )}
+
+                </>
               )}
             </CCardBody>
           </CCard>
