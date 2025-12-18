@@ -586,6 +586,7 @@ import {
   CContainer,
   CFormInput,
   CFormSelect,
+  CFormTextarea,
   CModal,
   CModalBody,
   CModalFooter,
@@ -1046,77 +1047,92 @@ const TrainerList = () => {
         </CModalBody>
       </CModal>
 
-      <CModal
-        visible={updateModalVisible}
-        onClose={() => setUpdateModalVisible(false)}
-      >
-        <CModalHeader>
-          <CModalTitle>Update Trainer</CModalTitle>
-        </CModalHeader>
-        <CModalBody>
-          <CFormInput
-            className="mb-3"
-            value={updateForm.name || ""}
-            onChange={(e) => handleUpdateChange("name", e.target.value)}
-            label="Name"
-          />
-          <CFormInput
-            className="mb-3"
-            value={updateForm.email || ""}
-            onChange={(e) => handleUpdateChange("email", e.target.value)}
-            label="Email"
-          />
-          <CFormInput
-            className="mb-3"
-            value={updateForm.phone_number || ""}
-            onChange={(e) => handleUpdateChange("phone_number", e.target.value)}
-            label="Phone"
-          />
-          <CFormSelect
-            className="mb-3"
-            value={updateForm.specialization || ""}
-            onChange={(e) =>
-              handleUpdateChange("specialization", e.target.value)
-            }
-            label="Specialization"
-          >
-            {specializations
-              .filter((s) => s !== "All")
-              .map((spec, idx) => (
-                <option key={idx} value={spec}>
-                  {spec}
-                </option>
-              ))}
-          </CFormSelect>
-          <CFormInput
-            className="mb-3"
-            type="number"
-            value={updateForm.experience_years || ""}
-            onChange={(e) =>
-              handleUpdateChange("experience_years", e.target.value)
-            }
-            label="Experience (Years)"
-          />
-          <CFormInput
-            className="mb-3"
-            value={updateForm.bio || ""}
-            onChange={(e) => handleUpdateChange("bio", e.target.value)}
-            label="Bio"
-          />
-        </CModalBody>
-        <CModalFooter>
-          <CButton color="secondary" onClick={() => setUpdateModalVisible(false)}>
-            Cancel
-          </CButton>
-          <CButton
-            color="primary"
-            disabled={isUpdateDisabled}
-            onClick={handleUpdateSubmit}
-          >
-            Update
-          </CButton>
-        </CModalFooter>
-      </CModal>
+  <CModal
+  visible={updateModalVisible}
+  onClose={() => setUpdateModalVisible(false)}
+  size="lg"  // Optional: Make the modal larger for better space
+>
+  <CModalHeader>
+    <CModalTitle>Update Trainer</CModalTitle>
+  </CModalHeader>
+  <CModalBody>
+    <CFormInput
+      className="mb-3"
+      value={updateForm.name || ""}
+      onChange={(e) => handleUpdateChange("name", e.target.value)}
+      label="Name"
+    />
+    <CFormInput
+      className="mb-3"
+      value={updateForm.email || ""}
+      onChange={(e) => handleUpdateChange("email", e.target.value)}
+      label="Email"
+    />
+    <CFormInput
+      className="mb-3"
+      value={updateForm.phone_number || ""}
+      onChange={(e) => handleUpdateChange("phone_number", e.target.value)}
+      label="Phone"
+    />
+    <CFormSelect
+      className="mb-3"
+      value={updateForm.specialization || ""}
+      onChange={(e) =>
+        handleUpdateChange("specialization", e.target.value)
+      }
+      label="Specialization"
+    >
+      {specializations
+        .filter((s) => s !== "All")
+        .map((spec, idx) => (
+          <option key={idx} value={spec}>
+            {spec}
+          </option>
+        ))}
+    </CFormSelect>
+    <CFormInput
+      className="mb-3"
+      type="number"
+      value={updateForm.experience_years || ""}
+      onChange={(e) =>
+        handleUpdateChange("experience_years", e.target.value)
+      }
+      label="Experience (Years)"
+    />
+    
+    {/* Bio field as Textarea - Bigger field */}
+    <div className="mb-3">
+      <label className="form-label">Bio</label>
+      <CFormTextarea
+        value={updateForm.bio || ""}
+        onChange={(e) => handleUpdateChange("bio", e.target.value)}
+        rows={6}  // Increased height
+        placeholder="Enter trainer's bio or description..."
+        style={{ minHeight: "120px", resize: "vertical" }}
+      />
+      <small className="text-muted">
+        Characters: {updateForm.bio?.length || 0}
+        {updateForm.bio && (
+          <span className="ms-3">
+            Lines: {updateForm.bio.split('\n').length}
+          </span>
+        )}
+      </small>
+    </div>
+  </CModalBody>
+  <CModalFooter>
+    <CButton color="secondary" onClick={() => setUpdateModalVisible(false)}>
+      Cancel
+    </CButton>
+    <CButton
+      color="primary"
+      disabled={isUpdateDisabled}
+      onClick={handleUpdateSubmit}
+    >
+      Update
+    </CButton>
+  </CModalFooter>
+</CModal>
 
       <ConfirmationModal
         visible={deleteModalVisible}

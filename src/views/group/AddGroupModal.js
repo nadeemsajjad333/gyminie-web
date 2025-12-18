@@ -192,15 +192,7 @@ const AddGroupModal = () => {
               required
             />
 
-            {/* Group Title Arabic */}
-            <CFormInput
-              className="mb-3"
-              placeholder="Group Title (Arabic)"
-              name="title"
-              // value={formData.title}
-              // onChange={handleChange}
-              required
-            />
+
 
             {/* Type */}
             <CFormSelect

@@ -38,6 +38,7 @@ import { getClassesListApi } from "../../api/classesApi";
 import { getMemberListApi } from "../../api/memberApi";
 import { getOrderListApi } from "../../api/orderApi";
 import ConfirmationModal from "../../components/ConfirmationModal";
+import Loading from "../../components/Loading";
 import AddBooking from "./AddBookClassModel";
 
 const BookingList = () => {
@@ -55,6 +56,11 @@ const BookingList = () => {
     class: "",
     package: "",
     status: "",
+    trainer: "",
+    date: "",
+    start_time: "",
+    end_time: "",
+    duration: ""
   });
   const [appliedFilters, setAppliedFilters] = useState({ ...filters });
 
@@ -78,6 +84,8 @@ const BookingList = () => {
     setLoading(true);
     try {
       const res = await getBookingListApi();
+      console.log('resss', JSON.stringify(res))
+
       setBookings(res || []);
     } catch (err) {
       console.error(err);
@@ -129,14 +137,20 @@ const BookingList = () => {
       const memberName = members.find((m) => m.id === b.member_id)?.user?.name || "";
       const className = b.class?.name || "";
       const packageName = orders.find((o) => o.id === b.order_id)?.package || "";
+      const trainerName = b.class?.trainer?.user?.name || "";
 
       const matchMember = !appliedFilters.member || memberName.toLowerCase().includes(appliedFilters.member.toLowerCase());
       const matchBookingNo = !appliedFilters.booking_number || b.booking_number.includes(appliedFilters.booking_number);
       const matchClass = !appliedFilters.class || className.toLowerCase().includes(appliedFilters.class.toLowerCase());
       const matchPackage = !appliedFilters.package || packageName.toLowerCase().includes(appliedFilters.package.toLowerCase());
       const matchStatus = !appliedFilters.status || b.status === appliedFilters.status;
+      const matchTrainer = !appliedFilters.trainer || trainerName.toLowerCase().includes(appliedFilters.trainer.toLowerCase());
+      const matchDate = !appliedFilters.date || b.class?.date?.includes(appliedFilters.date);
+      const matchStartTime = !appliedFilters.start_time || b.class?.start_time?.includes(appliedFilters.start_time);
+      const matchEndTime = !appliedFilters.end_time || b.class?.end_time?.includes(appliedFilters.end_time);
+      const matchDuration = !appliedFilters.duration || (b.class?.duration?.toString().includes(appliedFilters.duration));
 
-      return matchMember && matchClass && matchPackage && matchStatus && matchBookingNo
+      return matchMember && matchClass && matchPackage && matchStatus && matchBookingNo && matchTrainer && matchDate && matchStartTime && matchEndTime && matchDuration;
     });
 
     if (sortConfig.key && sortConfig.direction) {
@@ -155,10 +169,36 @@ const BookingList = () => {
             valA = a.class?.name || "";
             valB = b.class?.name || "";
             break;
+          case "trainer":
+            valA = a.class?.trainer?.user?.name || "";
+            valB = b.class?.trainer?.user?.name || "";
+            break;
+          case "date":
+            valA = a.class?.date || "";
+            valB = b.class?.date || "";
+            break;
+          case "start_time":
+            valA = a.class?.start_time || "";
+            valB = b.class?.start_time || "";
+            break;
+          case "end_time":
+            valA = a.class?.end_time || "";
+            valB = b.class?.end_time || "";
+            break;
+          case "duration":
+            valA = a.class?.duration || 0;
+            valB = b.class?.duration || 0;
+            break;
           default:
             valA = a[sortConfig.key] || "";
             valB = b[sortConfig.key] || "";
         }
+
+        if (sortConfig.key === "duration") {
+          // Handle numeric comparison for duration
+          return sortConfig.direction === "asc" ? valA - valB : valB - valA;
+        }
+
         if (typeof valA === "string") valA = valA.toLowerCase();
         if (typeof valB === "string") valB = valB.toLowerCase();
         if (valA < valB) return sortConfig.direction === "asc" ? -1 : 1;
@@ -169,6 +209,7 @@ const BookingList = () => {
 
     return data;
   }, [bookings, members, orders, appliedFilters, sortConfig]);
+
   // Smart pagination numbers (e.g., 1 ... 48 49 50 51 52 ... 120)
   const getPageNumbers = (current, total) => {
     const delta = 2;
@@ -201,7 +242,7 @@ const BookingList = () => {
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
-  // console.log('paginatedData',JSON.stringify(paginatedData))
+  console.log('paginatedData', JSON.stringify(paginatedData))
   const getSortArrow = (key) => {
     if (sortConfig.key !== key) return "↕";
     return sortConfig.direction === "asc" ? "↑" : sortConfig.direction === "desc" ? "↓" : "↕";
@@ -219,7 +260,18 @@ const BookingList = () => {
   };
 
   const handleReset = () => {
-    const empty = { member: "", class: "", package: "", status: "", booking_number: "" };
+    const empty = {
+      member: "",
+      class: "",
+      package: "",
+      status: "",
+      booking_number: "",
+      trainer: "",
+      date: "",
+      start_time: "",
+      end_time: "",
+      duration: ""
+    };
     setFilters(empty);
     setAppliedFilters(empty);
     setCurrentPage(1);
@@ -279,7 +331,7 @@ const BookingList = () => {
       setBookings((prev) => {
         const updated = prev.filter((b) => b.id !== selectedBooking.id);
         const newTotalPages = Math.ceil(updated.length / itemsPerPage);
-        // 🔹 Adjust current page if it’s now out of range
+        // 🔹 Adjust current page if it's now out of range
         if (currentPage > newTotalPages) {
           setCurrentPage(newTotalPages || 1);
         }
@@ -293,13 +345,14 @@ const BookingList = () => {
       showToast("Failed to delete booking", "danger");
     }
   };
+
   return (
     <CContainer className="mt-4">
       {/* Filters */}
       <CCard className="mb-4 shadow-sm">
         <CCardBody>
           <CRow className="mb-3">
-            <CCol md={4}>
+            <CCol md={3}>
               <CFormInput
                 label="Booking Number"
                 placeholder="Booking Number"
@@ -308,7 +361,7 @@ const BookingList = () => {
                 onChange={handleFilterChange}
               />
             </CCol>
-            <CCol md={4}>
+            <CCol md={3}>
               <CFormInput
                 label="Member"
                 placeholder="Member"
@@ -317,7 +370,7 @@ const BookingList = () => {
                 onChange={handleFilterChange}
               />
             </CCol>
-            <CCol md={4}>
+            <CCol md={3}>
               <CFormInput
                 label="Class"
                 placeholder="Class"
@@ -326,9 +379,18 @@ const BookingList = () => {
                 onChange={handleFilterChange}
               />
             </CCol>
+            <CCol md={3}>
+              <CFormInput
+                label="Trainer"
+                placeholder="Trainer"
+                name="trainer"
+                value={filters.trainer}
+                onChange={handleFilterChange}
+              />
+            </CCol>
           </CRow>
           <CRow className="mb-3">
-            <CCol md={4}>
+            <CCol md={3}>
               <CFormInput
                 label="Package"
                 placeholder="Package"
@@ -337,7 +399,7 @@ const BookingList = () => {
                 onChange={handleFilterChange}
               />
             </CCol>
-            <CCol md={4}>
+            <CCol md={3}>
               <CFormSelect
                 label="Status"
                 name="status"
@@ -348,6 +410,44 @@ const BookingList = () => {
                 <option value="active">Active</option>
                 <option value="inactive">Inactive</option>
               </CFormSelect>
+            </CCol>
+            <CCol md={3}>
+              <CFormInput
+                type="date"
+                label="Date"
+                name="date"
+                value={filters.date}
+                onChange={handleFilterChange}
+              />
+            </CCol>
+            <CCol md={3}>
+              <CFormInput
+                label="Duration (mins)"
+                placeholder="Duration"
+                name="duration"
+                value={filters.duration}
+                onChange={handleFilterChange}
+              />
+            </CCol>
+          </CRow>
+          <CRow className="mb-3">
+            <CCol md={3}>
+              <CFormInput
+                type="time"
+                label="Start Time"
+                name="start_time"
+                value={filters.start_time}
+                onChange={handleFilterChange}
+              />
+            </CCol>
+            <CCol md={3}>
+              <CFormInput
+                type="time"
+                label="End Time"
+                name="end_time"
+                value={filters.end_time}
+                onChange={handleFilterChange}
+              />
             </CCol>
           </CRow>
           <CRow>
@@ -372,99 +472,108 @@ const BookingList = () => {
       {/* Table */}
       <CCard>
         <CCardBody>
-          <CTable hover responsive>
-            <CTableHead>
-              <CTableRow className="custom-table-header">
-                {["booking_number", "class", "member", "package", "status"].map((key) => (
-                  <CTableHeaderCell key={key} onClick={() => handleSort(key)} style={{ cursor: "pointer" }}>
-                    {key.charAt(0).toUpperCase() + key.slice(1)} {getSortArrow(key)}
-                  </CTableHeaderCell>
-                ))}
-                <CTableHeaderCell>Actions</CTableHeaderCell>
-              </CTableRow>
-            </CTableHead>
-            <CTableBody>
-              {paginatedData.length ? (
-                paginatedData.map((b) => {
-                  const memberName = members.find((m) => m.id === b.member_id)?.user?.name || "-";
-                  const packageName = orders.find((o) => o.id === b.order_id)?.package || "-";
-                  return (
-                    <CTableRow key={b.id}>
-                      <CTableDataCell>{b.booking_number}</CTableDataCell>
-                      <CTableDataCell>{b.class.name}</CTableDataCell>
-                      <CTableDataCell>{memberName}</CTableDataCell>
-                      <CTableDataCell>{packageName}</CTableDataCell>
-                      <CTableDataCell>{b.status}</CTableDataCell>
-                      <CTableDataCell>
-                        <FaEdit className="me-2 text-primary" onClick={() => handleOpenUpdateModal(b)} />
-                        <FaTrash className="text-danger" onClick={() => handleOpenDeleteModal(b)} />
-                      </CTableDataCell>
-                    </CTableRow>
-                  );
-                })
-              ) : (
-                <CTableRow>
-                  <CTableDataCell colSpan={6} className="text-center">
-                    No bookings found
-                  </CTableDataCell>
+          {loading ? (
+            <Loading text='Fetcing Bookings...' />
+
+          ) : (
+            <CTable hover responsive>
+              <CTableHead>
+                <CTableRow className="custom-table-header">
+                  {["booking_number", "class", "date", "start_time", "end_time", "duration (in minutes)", "trainer", "member", "package", "status"].map((key) => (
+                    <CTableHeaderCell key={key} onClick={() => handleSort(key)} style={{ cursor: "pointer" }}>
+                      {key.charAt(0).toUpperCase() + key.slice(1)} {getSortArrow(key)}
+                    </CTableHeaderCell>
+                  ))}
+                  <CTableHeaderCell>Actions</CTableHeaderCell>
                 </CTableRow>
-              )}
-            </CTableBody>
-          </CTable>
+              </CTableHead>
+              <CTableBody>
+                {paginatedData.length ? (
+                  paginatedData.map((b) => {
+                    const packageName = orders.find((o) => o.id === b.order_id)?.package || "-";
+                    return (
+                      <CTableRow key={b.id}>
+                        <CTableDataCell>{b.booking_number}</CTableDataCell>
+                        <CTableDataCell>{b.class?.name}</CTableDataCell>
+                        <CTableDataCell>{b.class?.date}</CTableDataCell>
+                        <CTableDataCell>{b.class?.start_time}</CTableDataCell>
+                        <CTableDataCell>{b.class?.end_time}</CTableDataCell>
+                        <CTableDataCell>{b.class?.duration}</CTableDataCell>
+                        <CTableDataCell>{b.class?.trainer?.user?.name}</CTableDataCell>
+                        <CTableDataCell>{b.member?.user?.name}</CTableDataCell>
+                        <CTableDataCell>{packageName}</CTableDataCell>
+                        <CTableDataCell>{b.status}</CTableDataCell>
+                        <CTableDataCell>
+                          <FaEdit className="me-2 text-primary" onClick={() => handleOpenUpdateModal(b)} />
+                          <FaTrash className="text-danger" onClick={() => handleOpenDeleteModal(b)} />
+                        </CTableDataCell>
+                      </CTableRow>
+                    );
+                  })
+                ) : (
+                  <CTableRow>
+                    <CTableDataCell colSpan={11} className="text-center">
+                      No bookings found
+                    </CTableDataCell>
+                  </CTableRow>
+                )}
+              </CTableBody>
+            </CTable>
+          )}
           {totalPages > 1 && (
             <div className="d-flex justify-content-end mt-4">
 
-            <CPagination aria-label="Page navigation">
-              {/* First */}
-              <CPaginationItem
-                disabled={currentPage === 1}
-                onClick={() => setCurrentPage(1)}
-                style={{ cursor: currentPage === 1 ? 'not-allowed' : 'pointer' }}
-              >
-                First
-              </CPaginationItem>
+              <CPagination aria-label="Page navigation">
+                {/* First */}
+                <CPaginationItem
+                  disabled={currentPage === 1}
+                  onClick={() => setCurrentPage(1)}
+                  style={{ cursor: currentPage === 1 ? 'not-allowed' : 'pointer' }}
+                >
+                  First
+                </CPaginationItem>
 
-              {/* Previous */}
-              <CPaginationItem
-                disabled={currentPage === 1}
-                onClick={() => setCurrentPage(currentPage - 1)}
-              >
-                Previous
-              </CPaginationItem>
+                {/* Previous */}
+                <CPaginationItem
+                  disabled={currentPage === 1}
+                  onClick={() => setCurrentPage(currentPage - 1)}
+                >
+                  Previous
+                </CPaginationItem>
 
-              {/* Page Numbers */}
-              {getPageNumbers(currentPage, totalPages).map((page, index) =>
-                page === '...' ? (
-                  <CPaginationItem key={`dots-${index}`} disabled>
-                    ...
-                  </CPaginationItem>
-                ) : (
-                  <CPaginationItem
-                    key={page}
-                    active={page === currentPage}
-                    onClick={() => setCurrentPage(page)}
-                  >
-                    {page}
-                  </CPaginationItem>
-                )
-              )}
+                {/* Page Numbers */}
+                {getPageNumbers(currentPage, totalPages).map((page, index) =>
+                  page === '...' ? (
+                    <CPaginationItem key={`dots-${index}`} disabled>
+                      ...
+                    </CPaginationItem>
+                  ) : (
+                    <CPaginationItem
+                      key={page}
+                      active={page === currentPage}
+                      onClick={() => setCurrentPage(page)}
+                    >
+                      {page}
+                    </CPaginationItem>
+                  )
+                )}
 
-              {/* Next */}
-              <CPaginationItem
-                disabled={currentPage === totalPages}
-                onClick={() => setCurrentPage(currentPage + 1)}
-              >
-                Next
-              </CPaginationItem>
+                {/* Next */}
+                <CPaginationItem
+                  disabled={currentPage === totalPages}
+                  onClick={() => setCurrentPage(currentPage + 1)}
+                >
+                  Next
+                </CPaginationItem>
 
-              {/* Last */}
-              <CPaginationItem
-                disabled={currentPage === totalPages}
-                onClick={() => setCurrentPage(totalPages)}
-              >
-                Last
-              </CPaginationItem>
-            </CPagination>
+                {/* Last */}
+                <CPaginationItem
+                  disabled={currentPage === totalPages}
+                  onClick={() => setCurrentPage(totalPages)}
+                >
+                  Last
+                </CPaginationItem>
+              </CPagination>
             </div>
           )}
         </CCardBody>

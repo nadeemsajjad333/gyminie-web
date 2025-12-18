@@ -69,15 +69,6 @@ const AddPackageTypeModal = () => {
               required
             />
 
-            {/* Title Arabic*/}
-            <CFormInput
-              className="mb-3"
-              placeholder="Type Title (Arabic)"
-              name="title"
-              // value={formData.title}
-              // onChange={handleChange}
-              required
-            />
 
 
             {/* Status */}

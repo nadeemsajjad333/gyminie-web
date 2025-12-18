@@ -140,15 +140,7 @@ const AddExerciseModal = () => {
               required
             />
 
-              {/* Name Arabic */}
-            <CFormInput
-              className="mb-3"
-              placeholder="Exercise Name (Arabic)"
-              name="name"
-              // value={formData.name}
-              // onChange={handleChange}
-              required
-            />
+             
 
             {/* Description */}
             <CFormTextarea
@@ -161,16 +153,7 @@ const AddExerciseModal = () => {
               required
             />
 
-            {/* Description Arabic */}
-            <CFormTextarea
-              className="mb-3"
-              placeholder="Description (Arabic)"
-              name="description"
-              value={formData.description}
-              onChange={handleChange}
-              rows={2}
-              required
-            />
+            
 
             {/* Visibility */}
             <CFormSelect

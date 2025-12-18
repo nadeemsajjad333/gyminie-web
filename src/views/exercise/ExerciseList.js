@@ -362,6 +362,7 @@ import {
   CFormInput,
   CFormSelect,
   CFormSwitch,
+  CFormTextarea,
   CModal,
   CModalBody,
   CModalFooter,
@@ -385,6 +386,7 @@ import {
   updateExerciseApi,
 } from "../../api/exerciseApi";
 import ConfirmationModal from "../../components/ConfirmationModal";
+import Loading from "../../components/Loading";
 import "../../scss/style.scss";
 import { useToast } from "../../utils/ToastContext";
 import AddExerciseModal from "./AddExerciseModal";
@@ -459,46 +461,53 @@ const ExerciseList = () => {
     setCurrentPage(1);
   };
 
-  const filteredData = useMemo(() => {
-    let data = [...exercises];
+const filteredData = useMemo(() => {
+  let data = [...exercises];
 
-    data = data.filter((exercise) => {
-      const matchName =
-        !appliedFilters.name ||
-        exercise.name.toLowerCase().includes(appliedFilters.name.toLowerCase());
+  const trimmedFilters = {
+    name: appliedFilters.name.trim().toLowerCase(),
+    group: appliedFilters.group.trim().toLowerCase(),
+    visibility: appliedFilters.visibility,
+    status: appliedFilters.status,
+  };
 
-      const matchGroup =
-        !appliedFilters.group ||
-        exercise.group?.title
-          ?.toLowerCase()
-          .includes(appliedFilters.group.toLowerCase());
+  data = data.filter((exercise) => {
+    const exerciseName = exercise.name?.toLowerCase() || "";
+    const exerciseGroup = exercise.group?.title?.toLowerCase() || "";
 
-      const matchVisibility =
-        !appliedFilters.visibility ||
-        exercise.visibility === appliedFilters.visibility;
+    const matchName =
+      !trimmedFilters.name || exerciseName.includes(trimmedFilters.name);
 
-      const matchStatus =
-        !appliedFilters.status ||
-        (appliedFilters.status === "active" && exercise.status === 1) ||
-        (appliedFilters.status === "inactive" && exercise.status === 0);
+    const matchGroup =
+      !trimmedFilters.group || exerciseGroup.includes(trimmedFilters.group);
 
-      return matchName && matchGroup && matchVisibility && matchStatus;
+    const matchVisibility =
+      !trimmedFilters.visibility ||
+      exercise.visibility === trimmedFilters.visibility;
+
+    const matchStatus =
+      !trimmedFilters.status ||
+      (trimmedFilters.status === "active" && exercise.status === 1) ||
+      (trimmedFilters.status === "inactive" && exercise.status === 0);
+
+    return matchName && matchGroup && matchVisibility && matchStatus;
+  });
+
+  // ... rest of sorting logic remains the same
+  if (sortConfig.key && sortConfig.direction) {
+    data.sort((a, b) => {
+      let valA = sortConfig.key === "group" ? a.group?.title : a[sortConfig.key];
+      let valB = sortConfig.key === "group" ? b.group?.title : b[sortConfig.key];
+      if (typeof valA === "string") valA = valA.toLowerCase();
+      if (typeof valB === "string") valB = valB.toLowerCase();
+      if (valA < valB) return sortConfig.direction === "asc" ? -1 : 1;
+      if (valA > valB) return sortConfig.direction === "asc" ? 1 : -1;
+      return 0;
     });
+  }
 
-    if (sortConfig.key && sortConfig.direction) {
-      data.sort((a, b) => {
-        let valA = sortConfig.key === "group" ? a.group?.title : a[sortConfig.key];
-        let valB = sortConfig.key === "group" ? b.group?.title : b[sortConfig.key];
-        if (typeof valA === "string") valA = valA.toLowerCase();
-        if (typeof valB === "string") valB = valB.toLowerCase();
-        if (valA < valB) return sortConfig.direction === "asc" ? -1 : 1;
-        if (valA > valB) return sortConfig.direction === "asc" ? 1 : -1;
-        return 0;
-      });
-    }
-
-    return data;
-  }, [exercises, appliedFilters, sortConfig]);
+  return data;
+}, [exercises, appliedFilters, sortConfig]);
 
   const totalPages = Math.ceil(filteredData.length / itemsPerPage);
   const paginatedData = filteredData.slice(
@@ -712,7 +721,11 @@ const ExerciseList = () => {
       {/* Table */}
       <CCard className="shadow-sm border-0">
         <CCardBody>
-          <CTable hover responsive align="middle" className="mb-4 border rounded">
+        {loading?(
+            <Loading text='Fetcing Exercises...' />
+
+        ):(
+            <CTable hover responsive align="middle" className="mb-4 border rounded">
             <CTableHead>
               <CTableRow className="custom-table-header">
                 {["name", "group", "visibility", "status", "amount", "points", "duration"].map(
@@ -768,6 +781,7 @@ const ExerciseList = () => {
               )}
             </CTableBody>
           </CTable>
+        )}
 
           {/* Pagination */}
           {totalPages > 1 && (
@@ -842,12 +856,17 @@ const ExerciseList = () => {
             onChange={(e) => handleUpdateChange("name", e.target.value)}
             label="Name"
           />
-          <CFormInput
-            className="mb-3"
-            value={updateForm.description}
-            onChange={(e) => handleUpdateChange("description", e.target.value)}
-            label="Description"
-          />
+          <CFormTextarea
+        value={updateForm.description || ""}
+        onChange={(e) => handleUpdateChange("description", e.target.value)}
+        rows={8}  // Increased height for description
+        placeholder="Enter detailed description..."
+        style={{ 
+          minHeight: "150px", 
+          resize: "vertical",
+          lineHeight: "1.5"
+        }}
+      />
           <CFormSelect
             className="mb-3"
             value={updateForm.visibility}

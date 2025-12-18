@@ -139,17 +139,7 @@ const AddPackages = ({ onClose, onSuccess }) => {
                 />
               </CInputGroup>
 
-              {/* Name Arabic*/}
-              <CInputGroup className="mb-3">
-                <CInputGroupText>Name (Arabic)</CInputGroupText>
-                <CFormInput
-                  placeholder="Package Name (Arabic)"
-                  name="name"
-                  // value={formData.name}
-                  // onChange={handleChange}
-                  required
-                />
-              </CInputGroup>
+             
 
               {/* Description */}
               <CInputGroup className="mb-3">
@@ -164,18 +154,7 @@ const AddPackages = ({ onClose, onSuccess }) => {
                 />
               </CInputGroup>
 
-               {/* Description Arabic */}
-              <CInputGroup className="mb-3">
-                <CInputGroupText>Description (Arabic)</CInputGroupText>
-                <CFormTextarea
-                  placeholder="Package Description (Arabic)"
-                  name="description"
-                  // value={formData.description}
-                  // onChange={handleChange}
-                  rows={3}
-                  required
-                />
-              </CInputGroup>
+             
 
               {/* Classes */}
               <CInputGroup className="mb-3">
@@ -233,6 +212,11 @@ const AddPackages = ({ onClose, onSuccess }) => {
                   required
                 />
               </CInputGroup>
+
+             
+
+
+              
 
               {/* Type */}
               <CInputGroup className="mb-3">

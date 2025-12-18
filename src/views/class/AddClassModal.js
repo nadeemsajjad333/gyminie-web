@@ -224,17 +224,7 @@ const AddClass = ({ onClose, onSuccess }) => {
                                 />
                             </CInputGroup>
 
-                             {/* Class Name (Arabic)*/}
-                            <CInputGroup className="mb-3">
-                                <CInputGroupText>Name (Arabic)</CInputGroupText>
-                                <CFormInput
-                                    placeholder="Class Name (Arabic)"
-                                    name="name"
-                                    // value={formData.name}
-                                    // onChange={handleChange}
-                                    required
-                                />
-                            </CInputGroup>
+                            
 
                             {/* Description */}
                             <CInputGroup className="mb-3">
@@ -249,19 +239,7 @@ const AddClass = ({ onClose, onSuccess }) => {
                                 />
                             </CInputGroup>
 
-                            {/* Description Arabic*/}
-                            <CInputGroup className="mb-3">
-                                <CInputGroupText>Description (Arabic)</CInputGroupText>
-                                <CFormTextarea
-                                    placeholder="Description (Arabic)"
-                                    name="description"
-                                    // value={formData.description}
-                                    // onChange={handleChange}
-                                    rows={2}
-                                    required
-                                />
-                            </CInputGroup>
-
+                            
                             {/* Date */}
                             <CInputGroup className="mb-3">
                                 <CInputGroupText>Date</CInputGroupText>
