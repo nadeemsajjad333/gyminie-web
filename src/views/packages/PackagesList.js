@@ -26,7 +26,6 @@ import {
   CTableHeaderCell,
   CTableRow,
 } from "@coreui/react";
-import Slider from "rc-slider";
 import "rc-slider/assets/index.css";
 import { useEffect, useMemo, useState } from "react";
 import { FaEdit, FaTrash } from "react-icons/fa";
@@ -50,7 +49,7 @@ const PackagesList = () => {
   const [types, setTypes] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 25;
-
+  console.log('packages', JSON.stringify(packages))
   // Sorting
   const [sortConfig, setSortConfig] = useState({ key: null, direction: null });
 
@@ -61,14 +60,14 @@ const PackagesList = () => {
     price: "",
     description: "",
     minClasses: 0,
-    maxClasses: 1500,
+    maxClasses: "",        // ← Now empty string, no upper limit by default
     minDuration: 0,
-    maxDuration: 365,
-    minClassesPerDay: 0,        // ← Add these
-    maxClassesPerDay: 10,       // ← Reasonable max (adjust if needed)
+    maxDuration: "",       // ← No hardcoded 2000 or 365
+    minClassesPerDay: 0,
+    maxClassesPerDay: "",  // ← No hardcoded 50 or 10
   });
   const [appliedFilters, setAppliedFilters] = useState({ ...filters });
-
+  const [expandedDescId, setExpandedDescId] = useState(null); // null or pkg.id
   // Modal states
   const [updateModalVisible, setUpdateModalVisible] = useState(false);
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
@@ -140,11 +139,11 @@ const PackagesList = () => {
       price: "",
       description: "",
       minClasses: 0,
-      maxClasses: 1500,
+      maxClasses: "",
       minDuration: 0,
-      maxDuration: 365,
+      maxDuration: "",
       minClassesPerDay: 0,
-      maxClassesPerDay: 10,
+      maxClassesPerDay: "",
     };
     setFilters(reset);
     setAppliedFilters(reset);
@@ -158,26 +157,29 @@ const PackagesList = () => {
     // Column filters
     data = data.filter((pkg) => {
       const nameMatch = pkg.name?.toLowerCase().includes(appliedFilters.name.toLowerCase());
-      const typeMatch = pkg.type?.title?.toLowerCase().includes(appliedFilters.type.toLowerCase());
+      const typeMatch = pkg.type?.title?.toLowerCase().includes(appliedFilters.type.toLowerCase()) || !appliedFilters.type;
       const priceMatch = appliedFilters.price
         ? pkg.price?.toString().includes(appliedFilters.price)
         : true;
-      const descMatch = pkg.description?.toLowerCase().includes(appliedFilters.description.toLowerCase());
+      const descMatch = pkg.description?.toLowerCase().includes(appliedFilters.description.toLowerCase()) || !appliedFilters.description;
 
       const classes = Number(pkg.total_classes) || 0;
       const duration = Number(pkg.duration) || 0;
       const classesPerDay = Number(pkg.classes_per_day) || 0;
-      return (
-        nameMatch &&
-        typeMatch &&
-        priceMatch &&
-        descMatch &&
+
+      const classesOk =
         classes >= appliedFilters.minClasses &&
-        classes <= appliedFilters.maxClasses &&
+        (appliedFilters.maxClasses === "" || classes <= appliedFilters.maxClasses);
+
+      const durationOk =
         duration >= appliedFilters.minDuration &&
-        duration <= appliedFilters.maxDuration &&
-        classesPerDay <= appliedFilters.maxClassesPerDay
-      );
+        (appliedFilters.maxDuration === "" || duration <= appliedFilters.maxDuration);
+
+      const classesPerDayOk =
+        classesPerDay >= appliedFilters.minClassesPerDay &&
+        (appliedFilters.maxClassesPerDay === "" || classesPerDay <= appliedFilters.maxClassesPerDay);
+
+      return nameMatch && typeMatch && priceMatch && descMatch && classesOk && durationOk && classesPerDayOk;
     });
 
     // Sorting
@@ -371,57 +373,73 @@ const PackagesList = () => {
             </CRow>
 
             <CRow className="mb-3">
-              <CCol md={6}>
+              <CCol md={4}>
                 <label className="form-label">Total Classes Range</label>
-                <Slider
-                  range
-                  min={0}
-                  max={1500}
-                  value={[filters.minClasses, filters.maxClasses]}
-                  onChange={(values) =>
-                    setFilters((f) => ({ ...f, minClasses: values[0], maxClasses: values[1] }))
-                  }
-                />
-                <div className="d-flex justify-content-between mt-1 small text-muted">
-                  <span>{filters.minClasses}</span>
-                  <span>{filters.maxClasses}</span>
-                </div>
+                <CRow>
+                  <CCol>
+                    <CFormInput
+                      type="number"
+                      placeholder="Min"
+                      value={filters.minClasses}
+                      onChange={(e) => setFilters((f) => ({ ...f, minClasses: Number(e.target.value) || 0 }))}
+                    />
+                  </CCol>
+                  <CCol>
+                    <CFormInput
+                      type="number"
+                      placeholder="Max (optional)"
+                      value={filters.maxClasses}
+                      onChange={(e) => setFilters((f) => ({ ...f, maxClasses: e.target.value === "" ? "" : Number(e.target.value) }))}
+                    />
+                  </CCol>
+                </CRow>
+
               </CCol>
-              <CCol md={6}>
+
+              <CCol md={4}>
                 <label className="form-label">Duration Range (days)</label>
-                <Slider
-                  range
-                  min={0}
-                  max={365}
-                  value={[filters.minDuration, filters.maxDuration]}
-                  onChange={(values) =>
-                    setFilters((f) => ({ ...f, minDuration: values[0], maxDuration: values[1] }))
-                  }
-                />
-                <div className="d-flex justify-content-between mt-1 small text-muted">
-                  <span>{filters.minDuration} days</span>
-                  <span>{filters.maxDuration} days</span>
-                </div>
+                <CRow>
+                  <CCol>
+                    <CFormInput
+                      type="number"
+                      placeholder="Min"
+                      value={filters.minDuration}
+                      onChange={(e) => setFilters((f) => ({ ...f, minDuration: Number(e.target.value) || 0 }))}
+                    />
+                  </CCol>
+                  <CCol>
+                    <CFormInput
+                      type="number"
+                      placeholder="Max (optional)"
+                      value={filters.maxDuration}
+                      onChange={(e) => setFilters((f) => ({ ...f, maxDuration: e.target.value === "" ? "" : Number(e.target.value) }))}
+                    />
+                  </CCol>
+                </CRow>
+
               </CCol>
-              <CCol md={6}>
+
+              <CCol md={4}>
                 <label className="form-label">Classes Per Day Range</label>
-                <Slider
-                  range
-                  min={0}
-                  max={10}
-                  value={[filters.minClassesPerDay, filters.maxClassesPerDay]}
-                  onChange={(values) =>
-                    setFilters((f) => ({
-                      ...f,
-                      minClassesPerDay: values[0],
-                      maxClassesPerDay: values[1],
-                    }))
-                  }
-                />
-                <div className="d-flex justify-content-between mt-1 small text-muted">
-                  <span>{filters.minClassesPerDay}</span>
-                  <span>{filters.maxClassesPerDay}</span>
-                </div>
+                <CRow>
+                  <CCol>
+                    <CFormInput
+                      type="number"
+                      placeholder="Min"
+                      value={filters.minClassesPerDay}
+                      onChange={(e) => setFilters((f) => ({ ...f, minClassesPerDay: Number(e.target.value) || 0 }))}
+                    />
+                  </CCol>
+                  <CCol>
+                    <CFormInput
+                      type="number"
+                      placeholder="Max (optional)"
+                      value={filters.maxClassesPerDay}
+                      onChange={(e) => setFilters((f) => ({ ...f, maxClassesPerDay: e.target.value === "" ? "" : Number(e.target.value) }))}
+                    />
+                  </CCol>
+                </CRow>
+
               </CCol>
             </CRow>
             <CRow className="mb-3">
@@ -489,7 +507,59 @@ const PackagesList = () => {
                       <CTableDataCell>{pkg.price}</CTableDataCell>
                       <CTableDataCell>{pkg.total_classes}</CTableDataCell>
                       <CTableDataCell>{pkg.classes_per_day}</CTableDataCell>
-                      <CTableDataCell>{pkg.description}</CTableDataCell>
+                      <CTableDataCell style={{ maxWidth: "300px", wordBreak: "break-word" }}>
+                        {pkg.description ? (
+                          <div>
+                            {expandedDescId === pkg.id ? (
+                              <>
+                                {/* Preserve line breaks in full view */}
+                                {pkg.description.split('\n').map((line, i) => (
+                                  <p key={i} style={{ margin: "0.25rem 0" }}>
+                                    {line || <br />}
+                                  </p>
+                                ))}
+                                <br />
+                                <a
+                                  href="#"
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    setExpandedDescId(null);
+                                  }}
+                                  className="text-primary"
+                                  style={{ fontSize: "0.9em", cursor: "pointer" }}
+                                >
+                                  See less
+                                </a>
+                              </>
+                            ) : (
+                              <>
+                                {/* Truncate if longer than 120 characters */}
+                                {pkg.description.length > 80
+                                  ? pkg.description.substring(0, 80) + "..."
+                                  : pkg.description}
+                                {pkg.description.length > 80 && (
+                                  <>
+                                    {" "}
+                                    <a
+                                      href="#"
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        setExpandedDescId(pkg.id);
+                                      }}
+                                      className="text-primary"
+                                      style={{ fontSize: "0.9em", cursor: "pointer" }}
+                                    >
+                                      See more
+                                    </a>
+                                  </>
+                                )}
+                              </>
+                            )}
+                          </div>
+                        ) : (
+                          <em className="text-muted">No description</em>
+                        )}
+                      </CTableDataCell>
                       <CTableDataCell>{pkg.duration} days</CTableDataCell>
                       <CTableDataCell>
                         <CFormSwitch

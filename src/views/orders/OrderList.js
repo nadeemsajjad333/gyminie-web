@@ -112,25 +112,25 @@ const OrderList = () => {
   // }, [showToast]);
 
   // Modify the useEffect to filter packages that have a type
-useEffect(() => {
-  const fetchData = async () => {
-    try {
-      const res1 = await getMemberListApi();
-      const res2 = await getPackageListApi();
-      
-      setMembers(res1.data);
-      
-      // Filter packages that have a type (type is not null/undefined)
-      const packagesWithType = res2.data.filter(pkg => pkg.type !== null && pkg.type !== undefined);
-      setPackages(packagesWithType);
-      
-    } catch (err) {
-      console.error(err);
-      showToast("Failed to fetch dropdown data");
-    }
-  };
-  fetchData();
-}, [showToast]);
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const res1 = await getMemberListApi();
+        const res2 = await getPackageListApi();
+
+        setMembers(res1.data);
+
+        // Filter packages that have a type (type is not null/undefined)
+        const packagesWithType = res2.data.filter(pkg => pkg.type !== null && pkg.type !== undefined);
+        setPackages(packagesWithType);
+
+      } catch (err) {
+        console.error(err);
+        showToast("Failed to fetch dropdown data");
+      }
+    };
+    fetchData();
+  }, [showToast]);
 
   // Sorting
   const handleSort = (key) => {

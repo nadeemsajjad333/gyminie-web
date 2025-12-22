@@ -48,7 +48,7 @@ const LanguagesList = () => {
       const res = await getAllTranslationsApi();
       const data = res.data || res || [];
       setAllTranslations(data);
-      showToast("Translations loaded successfully", "success");
+      // showToast("Translations loaded successfully", "success");
     } catch (err) {
       console.error(err);
       showToast("Failed to load translations", "danger");
