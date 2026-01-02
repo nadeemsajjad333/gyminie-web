@@ -14,7 +14,7 @@ import {
 } from "@coreui/react";
 import { useState } from "react";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { loginApi } from "../../../api/authApi";
 import logo from "../../../assets/images/gyminine-icon.jpg";
 import { setAuthData } from "../../../utils/auth";
@@ -35,7 +35,7 @@ const Login = () => {
       if (data?.user?.role === "Admin") {
         setAuthData(data.token, data.user);
         showToast("Login Successful!", "success");
-        navigate("/");
+        navigate("/dashboard");
       } else {
         showToast("Access denied. Admins only!", "danger");
       }
@@ -53,11 +53,13 @@ const Login = () => {
               <CCardBody className="p-5">
                 {/* Logo */}
                 <div className="text-center mb-4">
-                  <img
-                    src={logo} // Replace with your logo path
-                    alt="Logo"
-                    style={{ width: "80px", height: "80px" }}
-                  />
+                  <Link to="/">
+                    <img
+                      src={logo} // Replace with your logo path
+                      alt="Logo"
+                      style={{ width: "80px", height: "80px" }}
+                    />
+                  </Link>
                 </div>
 
                 <h2 className="text-center mb-2 fw-bold">Welcome Back</h2>
