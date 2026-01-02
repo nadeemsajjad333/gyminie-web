@@ -5,6 +5,7 @@ import {
   CContainer,
   CRow
 } from "@coreui/react";
+import { Link } from "react-router-dom";
 import logo from "../../../assets/images/gyminine-icon.jpg";
 
 const TermsConditions = () => {
@@ -19,11 +20,13 @@ const TermsConditions = () => {
               <CCardBody className="p-5">
                 {/* Logo */}
                 <div className="text-center mb-4">
-                  <img
-                    src={logo} // Replace with your logo path
-                    alt="Logo"
-                    style={{ width: "80px", height: "80px" }}
-                  />
+                  <Link to="/">
+                    <img
+                      src={logo} // Replace with your logo path
+                      alt="Logo"
+                      style={{ width: "80px", height: "80px" }}
+                    />
+                  </Link>
                 </div>
 
                 <h2 className="text-center mb-2 fw-bold">Terms &  Conditions</h2>

@@ -13,8 +13,8 @@ const Page404 = React.lazy(() => import('./views/pages/page404/Page404'));
 const Page500 = React.lazy(() => import('./views/pages/page500/Page500'));
 
 
-const PrivacyPolicy = React.lazy(() => import('./views/pages/privacy-policy/PrivacyPolicy'));
-const TermsConditions = React.lazy(() => import('./views/pages/terms-conditions/TermsConditions'));
+const PrivacyPolicy = React.lazy(() => import('./views/pages/privacy-policy/privacyPolicy'));
+const TermsConditions = React.lazy(() => import('./views/pages/terms-conditions/termsConditions'));
 
 const App = () => {
   return (
