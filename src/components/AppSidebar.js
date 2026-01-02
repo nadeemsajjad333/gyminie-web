@@ -1,21 +1,21 @@
-import React from 'react'
-import { useSelector, useDispatch } from 'react-redux'
 import {
   CCloseButton,
+  CImage,
   CSidebar,
   CSidebarBrand,
   CSidebarFooter,
   CSidebarHeader,
   CSidebarToggler,
-  CImage,
-} from '@coreui/react'
+} from '@coreui/react';
+import React from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 
-import { AppSidebarNav } from './AppSidebarNav'
-import { setUiState } from '../slice/uiSlice' // 🔹 Import the action
-import GyminineLogo from 'src/assets/images/gyminine-icon.jpg'
+import GyminineLogo from 'src/assets/images/gyminine-icon.jpg';
+import { setUiState } from '../slice/uiSlice'; // 🔹 Import the action
+import { AppSidebarNav } from './AppSidebarNav';
 
 // sidebar nav config
-import navigation from '../_nav'
+import navigation from '../_nav';
 
 const AppSidebar = () => {
   const dispatch = useDispatch()

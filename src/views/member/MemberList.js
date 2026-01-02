@@ -537,19 +537,24 @@
 
 
 // src/pages/members/MemberList.jsx
-import React, { useEffect, useState, useMemo } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
+import { cilUserFollow } from '@coreui/icons'
+import CIcon from '@coreui/icons-react'
 import {
-  fetchMembers,
-  updateMember,
-  deleteMember,
-} from '../../slice/memberSlice'
-import {
+  CButton,
   CCard,
   CCardBody,
   CCol,
   CContainer,
   CFormInput,
+  CFormSelect,
+  CFormSwitch,
+  CModal,
+  CModalBody,
+  CModalFooter,
+  CModalHeader,
+  CModalTitle,
+  CPagination,
+  CPaginationItem,
   CRow,
   CTable,
   CTableBody,
@@ -557,34 +562,29 @@ import {
   CTableHead,
   CTableHeaderCell,
   CTableRow,
-  CPagination,
-  CPaginationItem,
-  CButton,
-  CModal,
-  CModalHeader,
-  CModalTitle,
-  CModalBody,
-  CModalFooter,
-  CFormSelect,
-  CFormSwitch,
 } from '@coreui/react'
-import '../../scss/style.scss'
+import { useEffect, useMemo, useState } from 'react'
 import { FaEdit, FaTrash } from 'react-icons/fa'
-import AddMember from './AddMemberModal'
-import { useToast } from '../../utils/ToastContext'
-import CIcon from '@coreui/icons-react'
-import { cilUserFollow } from '@coreui/icons'
-import Loading from '../../components/Loading'
+import { useDispatch, useSelector } from 'react-redux'
 import ConfirmationModal from '../../components/ConfirmationModal'
+import Loading from '../../components/Loading'
+import '../../scss/style.scss'
+import {
+  deleteMember,
+  fetchMembers,
+  updateMember,
+} from '../../slice/memberSlice'
+import { useToast } from '../../utils/ToastContext'
+import AddMember from './AddMemberModal'
 
 const MemberList = () => {
   const dispatch = useDispatch()
   const { showToast } = useToast()
   const { items: members, loading } = useSelector((state) => state.members)
-
+  console.log('members', members.length)
   const [sortConfig, setSortConfig] = useState({ key: null, direction: null })
   const [currentPage, setCurrentPage] = useState(1)
-  const itemsPerPage = 5
+  const itemsPerPage = 25
 
   const [searchInputs, setSearchInputs] = useState({
     name: '',
@@ -607,11 +607,11 @@ const MemberList = () => {
   }, [dispatch])
 
   useEffect(() => {
-  const totalPages = Math.ceil(members.length / itemsPerPage)
-  if (currentPage > totalPages) {
-    setCurrentPage(totalPages || 1)
-  }
-}, [members, itemsPerPage, currentPage])
+    const totalPages = Math.ceil(members.length / itemsPerPage)
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages || 1)
+    }
+  }, [members, itemsPerPage, currentPage])
 
   const getMemberValue = (member, key) => {
     switch (key) {
@@ -620,7 +620,7 @@ const MemberList = () => {
       case 'email':
         return member.user?.email || ''
       case 'phone_number':
-        return member.phone_number || member.user?.phone_no || ''
+        return member.phone_number || member.user?.phone_number || ''
       default:
         return member[key] || ''
     }
@@ -648,7 +648,7 @@ const MemberList = () => {
             .includes(searchFields.date_of_birth.toLowerCase())) &&
         (!searchFields.phone_number ||
           member.phone_number?.toLowerCase().includes(searchFields.phone_number.toLowerCase()) ||
-          member.user?.phone_no
+          member.user?.phone_number
             ?.toLowerCase()
             .includes(searchFields.phone_number.toLowerCase())) &&
         (!searchFields.address ||
@@ -674,7 +674,7 @@ const MemberList = () => {
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   )
-
+  // console.log('paginatedData',JSON.stringify(paginatedData))
   const handleSearch = () => {
     setSearchFields(searchInputs);
     setCurrentPage(1);
@@ -715,15 +715,54 @@ const MemberList = () => {
   };
 
   const handleToggleStatus = async (member) => {
+    // console.log('membeeeer', JSON.stringify(member))
+
     try {
-      const updated = { ...member, status: member.status === 1 ? 0 : 1 }
-      dispatch(updateMember({ id: member.id, data: updated }))
+      const updated = { ...member, status: member?.user?.status === 'active' ? 'inactive' : 'active' }
+      dispatch(updateMember({ id: member?.user?.id, data: updated }))
       showToast('Status updated successfully', 'success')
     } catch {
       showToast('Failed to update status')
     }
   }
+  const getPageNumbers = (currentPage, totalPages) => {
+    const maxPagesToShow = 3;
+    const half = Math.floor(maxPagesToShow / 2);
 
+    let start = Math.max(1, currentPage - half);
+    let end = Math.min(totalPages, currentPage + half);
+
+    // Adjust if near the start or end
+    if (end - start + 1 < maxPagesToShow) {
+      if (start === 1) {
+        end = Math.min(totalPages, start + maxPagesToShow - 1);
+      } else if (end === totalPages) {
+        start = Math.max(1, end - maxPagesToShow + 1);
+      }
+    }
+
+    const pages = [];
+    for (let i = start; i <= end; i++) {
+      pages.push(i);
+    }
+
+    // Add ellipsis and first/last if needed
+    const result = [];
+
+    if (start > 1) {
+      result.push(1);
+      if (start > 2) result.push('...');
+    }
+
+    result.push(...pages);
+
+    if (end < totalPages) {
+      if (end < totalPages - 1) result.push('...');
+      result.push(totalPages);
+    }
+
+    return result;
+  };
   const handleOpenUpdateModal = (member) => {
     setSelectedMember(member);
     setUpdateForm({
@@ -731,7 +770,7 @@ const MemberList = () => {
       email: member.user?.email || "",
       date_of_birth: member.date_of_birth || "",
       gender: member.gender || "",
-      phone_number: member.user?.phone_no || "",
+      phone_number: member.user?.phone_number || "",
       address: member.address || "",
       height_cm: member.height_cm || 0,
       weight_kg: member.weight_kg || 0,
@@ -829,7 +868,7 @@ const MemberList = () => {
       <CCard className="shadow-sm border-0">
         <CCardBody>
           {loading ? (
-            <Loading text='Fetcing Members...'/>
+            <Loading text='Fetcing Members...' />
           ) : (
             <CTable hover responsive align="middle" className="table-modern">
               <CTableHead color="light">
@@ -866,14 +905,14 @@ const MemberList = () => {
                       <CTableDataCell>{member.gender}</CTableDataCell>
                       <CTableDataCell>{member.date_of_birth}</CTableDataCell>
                       <CTableDataCell>
-                        {member.user?.phone_no}
+                        {member.user?.phone_number}
                       </CTableDataCell>
                       <CTableDataCell>{member.address}</CTableDataCell>
                       <CTableDataCell>
                         <CFormSwitch
-                          checked={member.status === 1}
+                          checked={member?.user?.status === 'active'}
                           onChange={() => handleToggleStatus(member)}
-                          label={member.status === 1 ? "Active" : "Inactive"}
+                          label={member?.user.status === 'active' ? "Active" : member?.user?.status === 'deleted' ? 'Deleted' : "Inactive"}
                         />
                       </CTableDataCell>
                       <CTableDataCell className="text-center">
@@ -904,28 +943,50 @@ const MemberList = () => {
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="d-flex justify-content-end mt-3">
-              <CPagination>
+            <div className="d-flex justify-content-end mt-4">
+              <CPagination className="mb-0">
+                {/* First */}
+                <CPaginationItem
+                  disabled={currentPage === 1}
+                  onClick={() => setCurrentPage(1)}
+                >
+                  « First
+                </CPaginationItem>
+
+                {/* Previous */}
                 <CPaginationItem
                   disabled={currentPage === 1}
                   onClick={() => setCurrentPage((p) => p - 1)}
                 >
-                  &laquo;
+                  ‹ Prev
                 </CPaginationItem>
-                {Array.from({ length: totalPages }, (_, i) => (
+
+                {/* Page numbers */}
+                {getPageNumbers(currentPage, totalPages).map((page, index) => (
                   <CPaginationItem
-                    key={i}
-                    active={i + 1 === currentPage}
-                    onClick={() => setCurrentPage(i + 1)}
+                    key={index}
+                    active={page === currentPage}
+                    disabled={page === '...'}
+                    onClick={() => page !== '...' && setCurrentPage(page)}
                   >
-                    {i + 1}
+                    {page}
                   </CPaginationItem>
                 ))}
+
+                {/* Next */}
                 <CPaginationItem
                   disabled={currentPage === totalPages}
                   onClick={() => setCurrentPage((p) => p + 1)}
                 >
-                  &raquo;
+                  Next ›
+                </CPaginationItem>
+
+                {/* Last */}
+                <CPaginationItem
+                  disabled={currentPage === totalPages}
+                  onClick={() => setCurrentPage(totalPages)}
+                >
+                  Last »
                 </CPaginationItem>
               </CPagination>
             </div>

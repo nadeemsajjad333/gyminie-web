@@ -354,14 +354,22 @@
 // export default GroupList;
 
 
-import React, { useState, useMemo, useEffect } from "react";
 import {
+  CButton,
   CCard,
   CCardBody,
   CCol,
   CContainer,
   CFormInput,
   CFormSelect,
+  CFormSwitch,
+  CModal,
+  CModalBody,
+  CModalFooter,
+  CModalHeader,
+  CModalTitle,
+  CPagination,
+  CPaginationItem,
   CRow,
   CTable,
   CTableBody,
@@ -369,25 +377,17 @@ import {
   CTableHead,
   CTableHeaderCell,
   CTableRow,
-  CPagination,
-  CPaginationItem,
-  CButton,
-  CModal,
-  CModalHeader,
-  CModalTitle,
-  CModalBody,
-  CModalFooter,
-  CFormSwitch,
 } from "@coreui/react";
-import "../../scss/style.scss";
+import { useEffect, useMemo, useState } from "react";
 import { FaEdit, FaTrash } from "react-icons/fa";
 import {
-  updateGroupApi,
   deleteGroupApi,
   getGroupListApi,
+  updateGroupApi,
 } from "../../api/groupApi";
-import { useToast } from "../../utils/ToastContext";
 import ConfirmationModal from "../../components/ConfirmationModal";
+import "../../scss/style.scss";
+import { useToast } from "../../utils/ToastContext";
 import AddGroupModal from "./AddGroupModal";
 
 const GroupList = () => {
@@ -408,7 +408,7 @@ const GroupList = () => {
   const [sortConfig, setSortConfig] = useState({ key: null, direction: null });
   const [currentPage, setCurrentPage] = useState(1);
   const [groups, setGroups] = useState([]);
-  const itemsPerPage = 5;
+  const itemsPerPage = 25;
 
   // Modal states
   const [updateModalVisible, setUpdateModalVisible] = useState(false);
@@ -545,7 +545,33 @@ const GroupList = () => {
       return newForm;
     });
   };
+  // Smart Pagination with ellipsis (e.g., 1 ... 48 49 50 51 52 ... 120)
+  const getPageNumbers = (current, total) => {
+    const delta = 2;
+    const range = [];
+    const rangeWithDots = [];
 
+    for (let i = 1; i <= total; i++) {
+      if (i === 1 || i === total || (i >= current - delta && i <= current + delta)) {
+        range.push(i);
+      }
+    }
+
+    let prev = null;
+    for (let i of range) {
+      if (prev) {
+        if (i - prev === 2) {
+          rangeWithDots.push(prev + 1);
+        } else if (i - prev !== 1) {
+          rangeWithDots.push('...');
+        }
+      }
+      rangeWithDots.push(i);
+      prev = i;
+    }
+
+    return rangeWithDots;
+  };
   const handleUpdateSubmit = async () => {
     try {
       const payload = {
@@ -701,28 +727,51 @@ const GroupList = () => {
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="d-flex justify-content-end">
-              <CPagination>
+            <div className="d-flex justify-content-end mt-4">
+
+              <CPagination aria-label="Group pagination">
                 <CPaginationItem
                   disabled={currentPage === 1}
-                  onClick={() => setCurrentPage((p) => p - 1)}
+                  onClick={() => setCurrentPage(1)}
                 >
-                  &laquo;
+                  First
                 </CPaginationItem>
-                {Array.from({ length: totalPages }, (_, i) => (
-                  <CPaginationItem
-                    key={i}
-                    active={i + 1 === currentPage}
-                    onClick={() => setCurrentPage(i + 1)}
-                  >
-                    {i + 1}
-                  </CPaginationItem>
-                ))}
+
+                <CPaginationItem
+                  disabled={currentPage === 1}
+                  onClick={() => setCurrentPage(currentPage - 1)}
+                >
+                  Previous
+                </CPaginationItem>
+
+                {getPageNumbers(currentPage, totalPages).map((page, index) =>
+                  page === '...' ? (
+                    <CPaginationItem key={`dots-${index}`} disabled>
+                      ...
+                    </CPaginationItem>
+                  ) : (
+                    <CPaginationItem
+                      key={page}
+                      active={page === currentPage}
+                      onClick={() => setCurrentPage(page)}
+                    >
+                      {page}
+                    </CPaginationItem>
+                  )
+                )}
+
                 <CPaginationItem
                   disabled={currentPage === totalPages}
-                  onClick={() => setCurrentPage((p) => p + 1)}
+                  onClick={() => setCurrentPage(currentPage + 1)}
                 >
-                  &raquo;
+                  Next
+                </CPaginationItem>
+
+                <CPaginationItem
+                  disabled={currentPage === totalPages}
+                  onClick={() => setCurrentPage(totalPages)}
+                >
+                  Last
                 </CPaginationItem>
               </CPagination>
             </div>

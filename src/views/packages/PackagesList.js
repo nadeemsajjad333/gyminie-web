@@ -1,11 +1,22 @@
-import React, { useState, useMemo, useEffect } from "react";
+import { cibDropbox } from "@coreui/icons";
+import CIcon from "@coreui/icons-react";
 import {
+  CButton,
   CCard,
   CCardBody,
   CCol,
   CContainer,
   CForm,
   CFormInput,
+  CFormSelect,
+  CFormSwitch,
+  CModal,
+  CModalBody,
+  CModalFooter,
+  CModalHeader,
+  CModalTitle,
+  CPagination,
+  CPaginationItem,
   CRow,
   CTable,
   CTableBody,
@@ -13,33 +24,22 @@ import {
   CTableHead,
   CTableHeaderCell,
   CTableRow,
-  CPagination,
-  CPaginationItem,
-  CButton,
-  CModal,
-  CModalHeader,
-  CModalTitle,
-  CModalBody,
-  CModalFooter,
-  CFormSelect,
-  CFormSwitch,
 } from "@coreui/react";
-import CIcon from "@coreui/icons-react";
-import { cibDropbox } from "@coreui/icons";
-import "../../scss/style.scss";
+import Slider from "rc-slider";
+import "rc-slider/assets/index.css";
+import { useEffect, useMemo, useState } from "react";
 import { FaEdit, FaTrash } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
 import {
-  getPackageListApi,
   deletePackageApi,
+  getPackageListApi,
   updatePackageApi,
 } from "../../api/packageApi";
 import { getTypeListApi } from "../../api/typeApi";
-import Slider from "rc-slider";
-import "rc-slider/assets/index.css";
-import AddPackages from "./AddPackageModal";
-import { useToast } from "../../utils/ToastContext";
-import { useNavigate } from "react-router-dom";
 import ConfirmationModal from "../../components/ConfirmationModal";
+import "../../scss/style.scss";
+import { useToast } from "../../utils/ToastContext";
+import AddPackages from "./AddPackageModal";
 
 const PackagesList = () => {
   const { showToast } = useToast();
@@ -47,7 +47,7 @@ const PackagesList = () => {
   const [packages, setPackages] = useState([]);
   const [types, setTypes] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 5;
+  const itemsPerPage = 25;
 
   // Sorting
   const [sortConfig, setSortConfig] = useState({ key: null, direction: null });
@@ -176,10 +176,30 @@ const PackagesList = () => {
     // Sorting
     if (sortConfig.key && sortConfig.direction) {
       data.sort((a, b) => {
-        let valA = a[sortConfig.key];
-        let valB = b[sortConfig.key];
+        let valA, valB;
+
+        // Handle nested properties (e.g., "type.title")
+        if (sortConfig.key.includes(".")) {
+          const keys = sortConfig.key.split(".");
+          valA = a;
+          valB = b;
+          for (const k of keys) {
+            valA = valA?.[k];
+            valB = valB?.[k];
+          }
+        } else {
+          valA = a[sortConfig.key];
+          valB = b[sortConfig.key];
+        }
+
+        // Handle strings and numbers
         if (typeof valA === "string") valA = valA.toLowerCase();
         if (typeof valB === "string") valB = valB.toLowerCase();
+
+        // Handle null/undefined
+        if (valA == null) valA = "";
+        if (valB == null) valB = "";
+
         if (valA < valB) return sortConfig.direction === "asc" ? -1 : 1;
         if (valA > valB) return sortConfig.direction === "asc" ? 1 : -1;
         return 0;
@@ -188,12 +208,39 @@ const PackagesList = () => {
 
     return data;
   }, [packages, appliedFilters, sortConfig]);
+// Smart Pagination with ellipsis (e.g., 1 ... 48 49 50 51 52 ... 120)
+const getPageNumbers = (current, total) => {
+  const delta = 2;
+  const range = [];
+  const rangeWithDots = [];
 
+  for (let i = 1; i <= total; i++) {
+    if (i === 1 || i === total || (i >= current - delta && i <= current + delta)) {
+      range.push(i);
+    }
+  }
+
+  let prev = null;
+  for (let i of range) {
+    if (prev) {
+      if (i - prev === 2) {
+        rangeWithDots.push(prev + 1);
+      } else if (i - prev !== 1) {
+        rangeWithDots.push('...');
+      }
+    }
+    rangeWithDots.push(i);
+    prev = i;
+  }
+
+  return rangeWithDots;
+};
   const totalPages = Math.ceil(filteredData.length / itemsPerPage);
   const paginatedData = filteredData.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
+  // console.log('paginatedData',JSON.stringify(paginatedData))
 
   // Toggle status
   const handleToggleStatus = async (pkg) => {
@@ -382,7 +429,7 @@ const PackagesList = () => {
               <CTableRow className="custom-table-header">
                 {[
                   { key: "name", label: "Name" },
-                  { key: "type", label: "Package Type" },
+                  { key: "type.title", label: "Package Type" },
                   { key: "price", label: "Price" },
                   { key: "total_classes", label: "Total Classes" },
                   { key: "description", label: "Description" },
@@ -440,33 +487,56 @@ const PackagesList = () => {
           </CTable>
 
           {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="d-flex justify-content-end">
-              <CPagination>
-                <CPaginationItem
-                  disabled={currentPage === 1}
-                  onClick={() => setCurrentPage((p) => p - 1)}
-                >
-                  &laquo;
-                </CPaginationItem>
-                {Array.from({ length: totalPages }, (_, i) => (
-                  <CPaginationItem
-                    key={i}
-                    active={i + 1 === currentPage}
-                    onClick={() => setCurrentPage(i + 1)}
-                  >
-                    {i + 1}
-                  </CPaginationItem>
-                ))}
-                <CPaginationItem
-                  disabled={currentPage === totalPages}
-                  onClick={() => setCurrentPage((p) => p + 1)}
-                >
-                  &raquo;
-                </CPaginationItem>
-              </CPagination>
-            </div>
-          )}
+  {totalPages > 1 && (
+                <div className="d-flex justify-content-end mt-4">
+
+    <CPagination aria-label="Package pagination">
+      <CPaginationItem
+        disabled={currentPage === 1}
+        onClick={() => setCurrentPage(1)}
+      >
+        First
+      </CPaginationItem>
+
+      <CPaginationItem
+        disabled={currentPage === 1}
+        onClick={() => setCurrentPage(currentPage - 1)}
+      >
+        Previous
+      </CPaginationItem>
+
+      {getPageNumbers(currentPage, totalPages).map((page, index) =>
+        page === '...' ? (
+          <CPaginationItem key={`dots-${index}`} disabled>
+            ...
+          </CPaginationItem>
+        ) : (
+          <CPaginationItem
+            key={page}
+            active={page === currentPage}
+            onClick={() => setCurrentPage(page)}
+          >
+            {page}
+          </CPaginationItem>
+        )
+      )}
+
+      <CPaginationItem
+        disabled={currentPage === totalPages}
+        onClick={() => setCurrentPage(currentPage + 1)}
+      >
+        Next
+      </CPaginationItem>
+
+      <CPaginationItem
+        disabled={currentPage === totalPages}
+        onClick={() => setCurrentPage(totalPages)}
+      >
+        Last
+      </CPaginationItem>
+    </CPagination>
+    </div>
+  )}
         </CCardBody>
       </CCard>
 

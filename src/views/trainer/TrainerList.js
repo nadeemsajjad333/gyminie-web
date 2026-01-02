@@ -576,14 +576,23 @@
 
 
 
-import React, { useState, useMemo, useEffect, useCallback } from "react";
+import { cilUserFollow } from "@coreui/icons";
+import CIcon from "@coreui/icons-react";
 import {
+  CButton,
   CCard,
   CCardBody,
   CCol,
   CContainer,
   CFormInput,
   CFormSelect,
+  CModal,
+  CModalBody,
+  CModalFooter,
+  CModalHeader,
+  CModalTitle,
+  CPagination,
+  CPaginationItem,
   CRow,
   CTable,
   CTableBody,
@@ -591,26 +600,17 @@ import {
   CTableHead,
   CTableHeaderCell,
   CTableRow,
-  CPagination,
-  CPaginationItem,
-  CModal,
-  CModalHeader,
-  CModalTitle,
-  CModalBody,
-  CModalFooter,
-  CButton,
 } from "@coreui/react";
-import "../../scss/style.scss";
-import ConfirmationModal from "../../components/ConfirmationModal";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { FaEdit, FaTrash } from "react-icons/fa";
-import { useDispatch, useSelector} from "react-redux";
-import { fetchTrainers, deleteTrainer, updateTrainer } from "../../slice/trainerSlice"; 
-import AddTrainer from "./AddTrainerModal";
-import { useToast } from "../../utils/ToastContext";
+import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import CIcon from "@coreui/icons-react";
-import { cilUserFollow } from "@coreui/icons";
+import ConfirmationModal from "../../components/ConfirmationModal";
 import Loading from "../../components/Loading";
+import "../../scss/style.scss";
+import { deleteTrainer, fetchTrainers, updateTrainer } from "../../slice/trainerSlice";
+import { useToast } from "../../utils/ToastContext";
+import AddTrainer from "./AddTrainerModal";
 
 const TrainerList = () => {
   const { showToast } = useToast();
@@ -640,6 +640,7 @@ const TrainerList = () => {
     experience_years: "",
     bio: "",
   });
+  // console.log(filters.phone_number)
   const [appliedFilters, setAppliedFilters] = useState({ ...filters });
 
   // Sorting State
@@ -653,7 +654,7 @@ const TrainerList = () => {
   const [updateForm, setUpdateForm] = useState({});
   const [isUpdateDisabled, setIsUpdateDisabled] = useState(true);
 
-  const itemsPerPage = 5;
+  const itemsPerPage = 25;
 
   // Fetch trainers
   const getTrainers = useCallback(async () => {
@@ -679,7 +680,7 @@ const TrainerList = () => {
       case "email":
         return trainer.user?.email?.toLowerCase() || "";
       case "phone_number":
-        return trainer.phone_number || "";
+        return trainer.user.phone_number || "";
       case "specialization":
         return trainer.specialization || "";
       case "experience_years":
@@ -718,7 +719,7 @@ const TrainerList = () => {
             ?.toLowerCase()
             .includes(email.trim().toLowerCase())) &&
         (!phone_number ||
-          trainer.phone_number?.toLowerCase().includes(phone_number.trim().toLowerCase())) &&
+          trainer.user.phone_number?.toLowerCase().includes(phone_number.trim().toLowerCase())) &&
         (specialization === "All" ||
           trainer.specialization === specialization) &&
         (!experience_years ||
@@ -746,6 +747,7 @@ const TrainerList = () => {
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
+  // console.log('trainer data',JSON.stringify(paginatedData))
 
   // Search/Reset Handlers
   const handleSearch = () => {
@@ -783,7 +785,7 @@ const TrainerList = () => {
       experience_years: trainer.experience_years || "",
       name: trainer.user?.name || "",
       email: trainer.user?.email || "",
-      phone_number: trainer.phone_number || "",
+      phone_number: trainer.user.phone_number || "",
       user_id: trainer.user_id,
     });
     setIsUpdateDisabled(true);
@@ -973,7 +975,7 @@ const TrainerList = () => {
                   <CTableRow key={trainer.id}>
                     <CTableDataCell>{trainer.user.name}</CTableDataCell>
                     <CTableDataCell>{trainer.user.email}</CTableDataCell>
-                    <CTableDataCell>{trainer.phone_number}</CTableDataCell>
+                    <CTableDataCell>{trainer.user.phone_number}</CTableDataCell>
                     <CTableDataCell>{trainer.specialization}</CTableDataCell>
                     <CTableDataCell>{trainer.experience_years}</CTableDataCell>
                     <CTableDataCell>{trainer.bio}</CTableDataCell>

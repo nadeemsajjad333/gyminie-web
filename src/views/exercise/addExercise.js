@@ -183,7 +183,8 @@
 
 // export default AddExercise
 
-import React, { useState } from 'react'
+import { cilFire, cilList, cilNotes } from '@coreui/icons'
+import CIcon from '@coreui/icons-react'
 import {
   CButton,
   CCard,
@@ -192,14 +193,13 @@ import {
   CCol,
   CForm,
   CFormInput,
-  CFormTextarea,
   CFormSelect,
+  CFormTextarea,
   CInputGroup,
   CInputGroupText,
   CRow,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilFire, cilNotes, cilList } from '@coreui/icons'
+import { useState } from 'react'
 import { addExerciseApi } from '../../api/exerciseApi'
 import { useToast } from '../../utils/ToastContext'
 
@@ -222,7 +222,7 @@ const AddExercise = () => {
     try {
       const res = await addExerciseApi(formData)
       showToast(res.message || 'Exercise added successfully', 'success')
-      console.log(JSON.stringify(res))
+      // console.log(JSON.stringify(res))
       // Reset form after submit
       setFormData({
         name: '',

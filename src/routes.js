@@ -1,53 +1,85 @@
-import React from 'react'
+import LanguagesList from './views/Languages/LanguagesList'
+import PromotionNotifications from './views/promotions/PromotionNotification'
 
-const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
-const Scheduler = React.lazy(() => import('./views/scheduler/schedulerView'))
-const AddTrainer = React.lazy(() => import('./views/trainer/addTrainer'))
-const TrainerList = React.lazy(() => import('./views/trainer/TrainerWrapper'))
-const AddMember = React.lazy(() => import('./views/member/addMember'))
-const MemberList = React.lazy(() => import('./views/member/MemberWrapper'))
-const AddPackages = React.lazy(() => import('./views/packages/addPackages'))
-const PackagesList = React.lazy(() => import('./views/packages/PackagesWrapper'))
-const AddOrder = React.lazy(() => import('./views/orders/addOrder'))
-const OrderList = React.lazy(() => import('./views/orders/OrderWrapper'))
-const AddExercise = React.lazy(() => import('./views/exercise/addExercise'))
-const ExerciseList = React.lazy(() => import('./views/exercise/ExerciseWrapper'))
-const AddClass = React.lazy(() => import('./views/class/addClass'))
-const ClassList = React.lazy(() => import('./views/class/ClassWrapper'))
-const AddGroup = React.lazy(() => import('./views/group/addGroup'))
-const GroupList = React.lazy(() => import('./views/group/GroupWrapper'))
-const PackageTypeList = React.lazy(() => import('./views/packageType/PTypeWrapper'))
-const BookingList = React.lazy(() => import('./views/bookClasses/BookClassWrapper'))
+// Direct imports – no React.lazy
+import BannerList from './views/banner/BannerList'
+import BookingList from './views/bookClasses/BookClassWrapper'
+import AddClass from './views/class/addClass'
+import ClassList from './views/class/ClassWrapper'
+import Dashboard from './views/dashboard/Dashboard'
+import AddExercise from './views/exercise/addExercise'
+import ExerciseList from './views/exercise/ExerciseWrapper'
+import AddGroup from './views/group/addGroup'
+import GroupList from './views/group/GroupWrapper'
+import LanguagesPages from './views/Languages/LanguagesPages'
+import AddMember from './views/member/addMember'
+import MemberList from './views/member/MemberWrapper'
+import AddOrder from './views/orders/addOrder'
+import OrderList from './views/orders/OrderWrapper'
+import AddPackages from './views/packages/addPackages'
+import PackagesList from './views/packages/PackagesWrapper'
+import PackageTypeList from './views/packageType/PTypeWrapper'
+import Scheduler from './views/scheduler/schedulerView'
+import AddTrainer from './views/trainer/addTrainer'
+import TrainerList from './views/trainer/TrainerWrapper'
 
 const routes = [
   { path: '/', exact: true, name: 'Home' },
   { path: '/dashboard', name: 'Dashboard', element: Dashboard },
-  { path: '/scheduler', name: 'Scheduler', element: Scheduler }, 
-  { path: '/trainer', name: 'Trainer', element: TrainerList},
-  { path: '/trainer/trainerlist', name: 'TrainerList', element: TrainerList},
-  { path: '/trainer/addtrainer', name: 'AddTrainer', element: AddTrainer},
-  { path: '/member', name: 'member', element: MemberList},
-  { path: '/member/memberlist', name: 'MemberList', element: MemberList},
-  { path: '/member/addmember', name: 'AddMember', element: AddMember},
-  { path: '/package', name: 'package', element: PackagesList},
-  { path: '/package/packageslist', name: 'PackagesList', element: PackagesList},
-  { path: '/package/addpackage', name: 'AddPackages', element: AddPackages},
-  { path: '/order', name: 'order', element: OrderList},
-  { path: '/order/orderlist', name: 'OrderList', element: OrderList},
-  { path: '/order/addorder', name: 'AddOrder', element: AddOrder},
-  { path: '/exercise', name: 'exercise', element: ExerciseList},
-  { path: '/exercise/exerciselist', name: 'ExerciseList', element: ExerciseList},
-  { path: '/exercise/addexercise', name: 'AddExercise', element: AddExercise},
-  { path: '/class', name: 'class', element: ClassList},
-  { path: '/class/classlist', name: 'ClassList', element: ClassList},
-  { path: '/class/addClass', name: 'AddClass', element: AddClass},
-  { path: '/group', name: 'group', element: GroupList},
-  { path: '/group/grouplist', name: 'GroupList', element: GroupList},
-  { path: '/group/addGroup', name: 'AddGroup', element: AddGroup},
-  { path: '/ptype', name: 'ptype', element: PackageTypeList},
-  { path: '/ptype/ptypelist', name: 'PTypeList', element: PackageTypeList},
-  { path: '/booking', name: 'booking', element: BookingList},
-  { path: '/booking/bookinglist', name: 'BookingList', element: BookingList},
+  { path: '/scheduler', name: 'Scheduler', element: Scheduler },
+
+  // Trainer
+  { path: '/trainer', name: 'Trainer', element: TrainerList },
+  { path: '/trainer/trainerlist', name: 'Trainer List', element: TrainerList },
+  { path: '/trainer/addtrainer', name: 'Add Trainer', element: AddTrainer },
+
+  // Member
+  { path: '/member', name: 'Member', element: MemberList },
+  { path: '/member/memberlist', name: 'Member List', element: MemberList },
+  { path: '/member/addmember', name: 'Add Member', element: AddMember },
+
+  // Packages
+  { path: '/package', name: 'Package', element: PackagesList },
+  { path: '/package/packageslist', name: 'Packages List', element: PackagesList },
+  { path: '/package/addpackage', name: 'Add Package', element: AddPackages },
+
+  // Orders
+  { path: '/order', name: 'Order', element: OrderList },
+  { path: '/order/orderlist', name: 'Order List', element: OrderList },
+  { path: '/order/addorder', name: 'Add Order', element: AddOrder },
+
+  // Exercise
+  { path: '/exercise', name: 'Exercise', element: ExerciseList },
+  { path: '/exercise/exerciselist', name: 'Exercise List', element: ExerciseList },
+  { path: '/exercise/addexercise', name: 'Add Exercise', element: AddExercise },
+
+  // Class
+  { path: '/class', name: 'Class', element: ClassList },
+  { path: '/class/classlist', name: 'Class List', element: ClassList },
+  { path: '/class/addClass', name: 'Add Class', element: AddClass },
+
+  // Group
+  { path: '/group', name: 'Group', element: GroupList },
+  { path: '/group/grouplist', name: 'Group List', element: GroupList },
+  { path: '/group/addGroup', name: 'Add Group', element: AddGroup },
+
+  // Package Type
+  { path: '/ptype', name: 'Package Type', element: PackageTypeList },
+  { path: '/ptype/ptypelist', name: 'Package Type List', element: PackageTypeList },
+
+  // Booking
+  { path: '/booking', name: 'Booking', element: BookingList },
+  { path: '/booking/bookinglist', name: 'Booking List', element: BookingList },
+
+  // Banner
+  { path: '/banner/bannerlist', name: 'Banner List', element: BannerList },
+
+  // Languages
+  { path: '/languages', name: 'Languages', element: LanguagesList },
+
+  // Promotion Notifications (new)
+  { path: '/settings/notifications', name: 'Promotion Notifications', element: PromotionNotifications },
+  { path: '/settings/languagespages', name: 'Language Pages', element: LanguagesPages },
 ]
 
 export default routes

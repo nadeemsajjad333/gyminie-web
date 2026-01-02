@@ -1,4 +1,5 @@
-import React, { useState } from 'react'
+import { cilLockLocked, cilUser } from "@coreui/icons";
+import CIcon from "@coreui/icons-react";
 import {
   CButton,
   CCard,
@@ -10,40 +11,38 @@ import {
   CInputGroup,
   CInputGroupText,
   CRow,
-} from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilLockLocked, cilUser, cilLowVision, cilEyedropper } from '@coreui/icons'
-import { FaEye, FaEyeSlash } from 'react-icons/fa'
-import { useNavigate } from 'react-router-dom'
-import { setAuthData } from '../../../utils/auth'
-import { loginApi } from '../../../api/authApi'
-import { useToast } from '../../../utils/ToastContext'
-import logo from '../../../assets/images/gyminine-icon.jpg'
-
+} from "@coreui/react";
+import { useState } from "react";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { Link, useNavigate } from "react-router-dom";
+import { loginApi } from "../../../api/authApi";
+import logo from "../../../assets/images/gyminine-icon.jpg";
+import { setAuthData } from "../../../utils/auth";
+import { useToast } from "../../../utils/ToastContext";
 
 const Login = () => {
-  const navigate = useNavigate()
-  const { showToast } = useToast()
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
+  const navigate = useNavigate();
+  const { showToast } = useToast();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleLogin = async (e) => {
-    e.preventDefault()
+    e.preventDefault();
 
     try {
-      const data = await loginApi(email, password)
-      if (data?.user?.role === 'Admin') {
-        setAuthData(data.token, data.user)
-        showToast('Login Successful!', 'success')
-        navigate('/')
+      const data = await loginApi(email, password);
+      if (data?.user?.role === "Admin") {
+        setAuthData(data.token, data.user);
+        showToast("Login Successful!", "success");
+        navigate("/dashboard");
       } else {
-        showToast('Access denied. Admins only!', 'danger')
+        showToast("Access denied. Admins only!", "danger");
       }
     } catch (err) {
-      showToast(err.message || 'Login failed', 'danger')
+      showToast(err.message || "Login failed", "danger");
     }
-  }
+  };
 
   return (
     <div className="bg-light min-vh-100 d-flex flex-row align-items-center">
@@ -54,11 +53,13 @@ const Login = () => {
               <CCardBody className="p-5">
                 {/* Logo */}
                 <div className="text-center mb-4">
-                  <img
-                    src={logo} // Replace with your logo path
-                    alt="Logo"
-                    style={{ width: '80px', height: '80px' }}
-                  />
+                  <Link to="/">
+                    <img
+                      src={logo} // Replace with your logo path
+                      alt="Logo"
+                      style={{ width: "80px", height: "80px" }}
+                    />
+                  </Link>
                 </div>
 
                 <h2 className="text-center mb-2 fw-bold">Welcome Back</h2>
@@ -85,17 +86,13 @@ const Login = () => {
                       <CIcon icon={cilLockLocked} />
                     </CInputGroupText>
                     <CFormInput
-                      type={showPassword ? 'text' : 'password'}
+                      type={showPassword ? "text" : "password"}
                       placeholder="Password"
                       autoComplete="current-password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                     />
-                    <CInputGroupText
-                      role="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="bg-white"
-                    >
+                    <CInputGroupText role="button" onClick={() => setShowPassword(!showPassword)} className="bg-white">
                       {showPassword ? <FaEyeSlash /> : <FaEye />}
                     </CInputGroupText>
                   </CInputGroup>
@@ -115,7 +112,7 @@ const Login = () => {
         </CRow>
       </CContainer>
     </div>
-  )
-}
+  );
+};
 
-export default Login
+export default Login;

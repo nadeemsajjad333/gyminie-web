@@ -1,16 +1,18 @@
-import React from 'react'
-import CIcon from '@coreui/icons-react'
 import {
+  cibDropbox,
+  cilApplications,
+  cilBasket,
+  cilCalendar,
+  cilGroup,
+  cilImage,
+  cilList,
+  cilSettings,
   cilSpeedometer,
   cilUser,
-  cilUserFollow,
-  cibDropbox,
-  cilBasket,
-  cilGroup,
-  cilList,
-  cilApplications,
-  cilCalendar
+  cilUserFollow
 } from '@coreui/icons'
+
+import CIcon from '@coreui/icons-react'
 import { CNavGroup, CNavItem, CNavTitle } from '@coreui/react'
 
 const _nav = [
@@ -26,20 +28,16 @@ const _nav = [
     to: '/scheduler',
     icon: <CIcon icon={cilCalendar} customClassName="nav-icon" />,
   },
-  {
-    component: CNavTitle,
-    name: 'Management',
-  },
+
+  // ─────────────────────────────────────
+  { component: CNavTitle, name: 'Management' },
+  // ─────────────────────────────────────
   {
     component: CNavGroup,
     name: 'Trainers',
     icon: <CIcon icon={cilUser} customClassName="nav-icon" />,
     items: [
-      {
-        component: CNavItem,
-        name: 'Trainer List',
-        to: '/trainer/trainerlist',
-      },
+      { component: CNavItem, name: 'Trainer List', to: '/trainer/trainerlist' },
     ],
   },
   {
@@ -47,68 +45,44 @@ const _nav = [
     name: 'Members',
     icon: <CIcon icon={cilUserFollow} customClassName="nav-icon" />,
     items: [
-      {
-        component: CNavItem,
-        name: 'Member List',
-        to: '/member/memberlist',
-      },
+      { component: CNavItem, name: 'Member List', to: '/member/memberlist' },
     ],
   },
 
-  {
-    component: CNavTitle,
-    name: 'Products',
-  },
+  // ─────────────────────────────────────
+  { component: CNavTitle, name: 'Products' },
+  // ─────────────────────────────────────
   {
     component: CNavGroup,
     name: 'Packages',
     icon: <CIcon icon={cibDropbox} customClassName="nav-icon" />,
     items: [
-      {
-        component: CNavItem,
-        name: 'Package List',
-        to: '/package/packageslist',
-      },
-      {
-        component: CNavItem,
-        name: 'Package Type',
-        to: '/ptype/ptypelist',
-      },
+      { component: CNavItem, name: 'Package List', to: '/package/packageslist' },
+      { component: CNavItem, name: 'Package Type', to: '/ptype/ptypelist' },
     ],
   },
   {
     component: CNavGroup,
     name: 'Orders',
     icon: <CIcon icon={cilBasket} customClassName="nav-icon" />,
-    items: [
-      {
-        component: CNavItem,
-        name: 'Order List',
-        to: '/order/orderlist',
-      },
-    ],
+    items: [{ component: CNavItem, name: 'Order List', to: '/order/orderlist' }],
   },
   {
     component: CNavGroup,
     name: 'Booking',
     icon: <CIcon icon={cilBasket} customClassName="nav-icon" />,
-    items: [
-      {
-        component: CNavItem,
-        name: 'Booking List',
-        to: '/booking/bookinglist',
-      },
-    ],
+    items: [{ component: CNavItem, name: 'Booking List', to: '/booking/bookinglist' }],
   },
 
-  {
-    component: CNavTitle,
-    name: 'Workouts',
-  },
+
+
+  // ─────────────────────────────────────
+  { component: CNavTitle, name: 'Workouts' },
+  // ─────────────────────────────────────
   {
     component: CNavItem,
     name: 'Exercises',
-    to: '/exercise/exerciseList',
+    to: '/exercise/exerciselist',
     icon: <CIcon icon={cilApplications} customClassName="nav-icon" />,
   },
   {
@@ -124,6 +98,44 @@ const _nav = [
     icon: <CIcon icon={cilGroup} customClassName="nav-icon" />,
   },
 
+
+    // ─────────────────────────────────────
+  { component: CNavTitle, name: 'Admin' },
+  // ─────────────────────────────────────
+  {
+    component: CNavGroup,
+    name: 'Banners',
+    icon: <CIcon icon={cilImage} customClassName="nav-icon" />,
+    items: [
+      {
+        component: CNavItem,
+        name: 'Banner List',
+        to: '/banner/bannerlist',
+      },
+    ],
+  },
+  {
+    component: CNavGroup,
+    name: 'Settings',
+    icon: <CIcon icon={cilSettings} customClassName="nav-icon" />,
+    items: [
+      {
+        component: CNavItem,
+        name: 'Translations',
+        to: '/languages',
+      },
+      // {
+      //   component: CNavItem,
+      //   name: 'Promotion Notifications',
+      //   to: '/settings/notifications',
+      // },
+       {
+        component: CNavItem,
+        name: 'Translation Pages',
+        to: '/settings/languagespages',
+      },
+    ],
+  },
 ]
 
 export default _nav

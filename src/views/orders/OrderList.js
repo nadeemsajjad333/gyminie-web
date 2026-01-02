@@ -484,42 +484,42 @@
 // export default OrderList;
 
 
-import React, { useState, useMemo, useEffect } from "react";
+import { cilBasket } from "@coreui/icons";
+import CIcon from "@coreui/icons-react";
 import {
+  CButton,
   CCard,
   CCardBody,
   CCol,
   CContainer,
   CForm,
   CFormInput,
+  CFormSelect,
   CInputGroup,
   CInputGroupText,
+  CModal,
+  CModalBody,
+  CModalHeader,
+  CModalTitle,
+  CPagination,
+  CPaginationItem,
   CRow,
   CTable,
   CTableBody,
   CTableDataCell,
   CTableHead,
   CTableHeaderCell,
-  CTableRow,
-  CPagination,
-  CPaginationItem,
-  CButton,
-  CModal,
-  CModalHeader,
-  CModalTitle,
-  CModalBody,
-  CFormSelect
+  CTableRow
 } from "@coreui/react";
-import CIcon from "@coreui/icons-react";
-import { cilBasket } from "@coreui/icons";
-import "../../scss/style.scss";
-import { FaEdit, FaTrash, FaFilePdf } from "react-icons/fa";
-import { deleteOrderApi, getOrderListApi, updateOrderApi } from "../../api/orderApi";
+import { useEffect, useMemo, useState } from "react";
+import { FaEdit, FaFilePdf, FaTrash } from "react-icons/fa";
 import { getMemberListApi } from "../../api/memberApi";
+import { deleteOrderApi, getOrderListApi, updateOrderApi } from "../../api/orderApi";
 import { getPackageListApi } from "../../api/packageApi";
-import AddOrder from "./AddOrderModel";
-import { useToast } from "../../utils/ToastContext";
 import ConfirmationModal from "../../components/ConfirmationModal";
+import "../../scss/style.scss";
+import { useToast } from "../../utils/ToastContext";
+import AddOrder from "./AddOrderModel";
 
 const OrderList = () => {
   const { showToast } = useToast();
@@ -549,7 +549,7 @@ const OrderList = () => {
   });
   const [sortConfig, setSortConfig] = useState({ key: null, direction: null });
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 5;
+  const itemsPerPage = 25;
   const [loading, setLoading] = useState(false);
 
   // Modals
@@ -618,6 +618,34 @@ const OrderList = () => {
   const handleSearch = () => {
     setAppliedFilters({ ...filters });
     setCurrentPage(1);
+  };
+
+  // Smart Pagination with ellipsis
+  const getPageNumbers = (current, total) => {
+    const delta = 2;
+    const range = [];
+    const rangeWithDots = [];
+
+    for (let i = 1; i <= total; i++) {
+      if (i === 1 || i === total || (i >= current - delta && i <= current + delta)) {
+        range.push(i);
+      }
+    }
+
+    let prev = null;
+    for (let i of range) {
+      if (prev) {
+        if (i - prev === 2) {
+          rangeWithDots.push(prev + 1);
+        } else if (i - prev !== 1) {
+          rangeWithDots.push('...');
+        }
+      }
+      rangeWithDots.push(i);
+      prev = i;
+    }
+
+    return rangeWithDots;
   };
 
   // Reset clears both filters and appliedFilters
@@ -886,7 +914,7 @@ const OrderList = () => {
         <CCardBody>
           <CTable hover responsive align="middle" className="mb-4 border rounded">
             <CTableHead>
-              <CTableRow className="custom-table-header"> 
+              <CTableRow className="custom-table-header">
                 {["member", "package", "price", "status", "payment_status", "start_date", "end_date"].map((key) => (
                   <CTableHeaderCell
                     key={key}
@@ -939,29 +967,53 @@ const OrderList = () => {
           </CTable>
 
           {/* Pagination */}
+          {/* Pagination */}
           {totalPages > 1 && (
-            <div className="d-flex justify-content-end">
-              <CPagination>
+            <div className="d-flex justify-content-end mt-4">
+
+              <CPagination aria-label="Order pagination">
                 <CPaginationItem
                   disabled={currentPage === 1}
-                  onClick={() => setCurrentPage((p) => p - 1)}
+                  onClick={() => setCurrentPage(1)}
                 >
-                  &laquo;
+                  First
                 </CPaginationItem>
-                {Array.from({ length: totalPages }, (_, i) => (
-                  <CPaginationItem
-                    key={i}
-                    active={i + 1 === currentPage}
-                    onClick={() => setCurrentPage(i + 1)}
-                  >
-                    {i + 1}
-                  </CPaginationItem>
-                ))}
+
+                <CPaginationItem
+                  disabled={currentPage === 1}
+                  onClick={() => setCurrentPage(currentPage - 1)}
+                >
+                  Previous
+                </CPaginationItem>
+
+                {getPageNumbers(currentPage, totalPages).map((page, index) =>
+                  page === '...' ? (
+                    <CPaginationItem key={`dots-${index}`} disabled>
+                      ...
+                    </CPaginationItem>
+                  ) : (
+                    <CPaginationItem
+                      key={page}
+                      active={page === currentPage}
+                      onClick={() => setCurrentPage(page)}
+                    >
+                      {page}
+                    </CPaginationItem>
+                  )
+                )}
+
                 <CPaginationItem
                   disabled={currentPage === totalPages}
-                  onClick={() => setCurrentPage((p) => p + 1)}
+                  onClick={() => setCurrentPage(currentPage + 1)}
                 >
-                  &raquo;
+                  Next
+                </CPaginationItem>
+
+                <CPaginationItem
+                  disabled={currentPage === totalPages}
+                  onClick={() => setCurrentPage(totalPages)}
+                >
+                  Last
                 </CPaginationItem>
               </CPagination>
             </div>

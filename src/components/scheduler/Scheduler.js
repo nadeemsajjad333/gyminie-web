@@ -1,17 +1,17 @@
-import React, { useState, useEffect } from 'react'
-import FullCalendar from '@fullcalendar/react'
-import dayGridPlugin from '@fullcalendar/daygrid'
-import timeGridPlugin from '@fullcalendar/timegrid'
-import interactionPlugin from '@fullcalendar/interaction'
 import { CCard, CCardBody, CCardHeader, CModal, CModalBody, CModalHeader, CModalTitle } from '@coreui/react'
-import {
-  CategorySelectModal,
-  AddEventModal,
-  ClassDetailsModal
-} from './SchedulerModals'
-import AddClass from '../../views/class/AddClassModal'
+import dayGridPlugin from '@fullcalendar/daygrid'
+import interactionPlugin from '@fullcalendar/interaction'
+import FullCalendar from '@fullcalendar/react'
+import timeGridPlugin from '@fullcalendar/timegrid'
+import { useEffect, useState } from 'react'
 import { getClassesListApi } from '../../api/classesApi'
 import "../../scss/Scheduler.css"
+import AddClass from '../../views/class/AddClassModal'
+import {
+  AddEventModal,
+  CategorySelectModal,
+  ClassDetailsModal
+} from './SchedulerModals'
 
 const Scheduler = () => {
   const [events, setEvents] = useState([])
@@ -106,6 +106,7 @@ const Scheduler = () => {
             nowIndicator
             plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
             initialView="dayGridMonth"
+            
             headerToolbar={{
               left: 'prev,next today',
               center: 'title',

@@ -1,4 +1,5 @@
-import React, { useState } from 'react'
+import { cilEnvelopeClosed, cilHome, cilPhone, cilUser } from '@coreui/icons'
+import CIcon from '@coreui/icons-react'
 import {
   CButton,
   CCard,
@@ -7,14 +8,13 @@ import {
   CCol,
   CForm,
   CFormInput,
-  CFormTextarea,
   CFormSelect,
+  CFormTextarea,
   CInputGroup,
   CInputGroupText,
   CRow,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilUser, cilPhone, cilEnvelopeClosed, cilHome, cilBirthdayCake, cilWeightlifitng } from '@coreui/icons'
+import { useState } from 'react'
 import { addMemberApi } from '../../api/memberApi'
 import { useToast } from '../../utils/ToastContext'
 
@@ -42,7 +42,7 @@ const AddMember = () => {
     try {
       const res = await addMemberApi(formData)
       showToast(res.message, 'success'); // "Member added successfully"
-      console.log(JSON.stringify(res))
+      // console.log(JSON.stringify(res))
     } catch (err) {
       console.error(err)
       showToast('Error adding member')

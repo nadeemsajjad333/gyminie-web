@@ -59,7 +59,7 @@ export const getClassbyIdApi = async (ClassId) => {
 export const deleteClassApi = async (ClassId) => {
   try {
     const response = await api.delete(`/admin/gym-classes/${ClassId}`);
-    console.log(response)
+    // console.log(response)
     return response.data; 
   } catch (error) {
     throw error.response?.data || { message: 'Failed to delete class.' };
@@ -68,7 +68,7 @@ export const deleteClassApi = async (ClassId) => {
 
 export const updateClassApi = async (ClassId, classData) => {
   try {
-    const response = await api.put(`/admin/gym-classes/${ClassId}`, classData);
+    const response = await api.patch(`/admin/gym-classes/update/${ClassId}`, classData);
     return response.data; 
   } catch (error) {
     throw error.response?.data || { message: 'Failed to update class' };

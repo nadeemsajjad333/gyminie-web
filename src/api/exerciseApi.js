@@ -49,7 +49,7 @@ export const getExerciseListApi = async () => {
 export const deleteExerciseApi = async (ExerciseId) => {
   try {
     const response = await api.delete(`/admin/exercises/${ExerciseId}`);
-    console.log(response)
+    // console.log(response)
     return response.data; 
   } catch (error) {
     throw error.response?.data || { message: 'Failed to delete Exercise.' };

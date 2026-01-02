@@ -54,7 +54,7 @@ export const getGroupbyIdApi = async (GroupId) => {
 export const deleteGroupApi = async (GroupId) => {
   try {
     const response = await api.delete(`/admin/groups/${GroupId}`);
-    console.log(response)
+    // console.log(response)
     return response.data; 
   } catch (error) {
     throw error.response?.data || { message: 'Failed to delete Exercise.' };
