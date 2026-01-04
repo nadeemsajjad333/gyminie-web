@@ -1,0 +1,1 @@
+import{y as r}from"./index-DCQpt74g.js";const t=async e=>{try{return(await r.post("/admin/member/add",e)).data}catch(a){throw a.response?.data||{message:"Failed to add member."}}},o=async()=>{try{return(await r.get("/admin/member")).data}catch(e){throw e.response?.data||{message:"Failed to fetch members"}}};export{t as a,o as g};
