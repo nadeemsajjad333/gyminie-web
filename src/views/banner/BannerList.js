@@ -31,7 +31,7 @@ import { FaEdit } from "react-icons/fa";
 import { addBannerApi, deleteBannerApi, getBannerListApi, updateBannerApi } from "../../api/bannerApi";
 import { useToast } from "../../utils/ToastContext";
 
-const BASE_URL = "https://dev-api.gyminine.com/storage/";
+const BASE_URL = import.meta.env.VITE_STORAGE_URL
 
 const BannerList = () => {
     const { showToast } = useToast();

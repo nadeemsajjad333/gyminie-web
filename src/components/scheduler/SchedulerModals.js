@@ -12,7 +12,7 @@ import {
 } from '@coreui/react';
 import { FaCalendarAlt, FaChalkboardTeacher } from 'react-icons/fa';
 
-const BASE_URL = "https://dev-api.gyminine.com/storage/";
+const BASE_URL = import.meta.env.VITE_STORAGE_URL
 export const CategorySelectModal = ({ visible, onClose, onSelect }) => {
   return (
     <CModal visible={visible} onClose={onClose}>
