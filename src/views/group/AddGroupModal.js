@@ -121,18 +121,18 @@
 
 // export default AddGroupModal
 
-import React, { useState } from 'react'
 import {
   CButton,
-  CModal,
-  CModalHeader,
-  CModalTitle,
-  CModalBody,
-  CModalFooter,
   CForm,
   CFormInput,
   CFormSelect,
+  CModal,
+  CModalBody,
+  CModalFooter,
+  CModalHeader,
+  CModalTitle,
 } from '@coreui/react'
+import { useState } from 'react'
 import { FaUsers } from "react-icons/fa"
 import { addGroupApi } from '../../api/groupApi'
 import { useToast } from '../../utils/ToastContext'
@@ -191,6 +191,8 @@ const AddGroupModal = () => {
               onChange={handleChange}
               required
             />
+
+
 
             {/* Type */}
             <CFormSelect

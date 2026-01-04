@@ -224,6 +224,8 @@ const AddClass = ({ onClose, onSuccess }) => {
                                 />
                             </CInputGroup>
 
+                            
+
                             {/* Description */}
                             <CInputGroup className="mb-3">
                                 <CInputGroupText>Description</CInputGroupText>
@@ -237,6 +239,7 @@ const AddClass = ({ onClose, onSuccess }) => {
                                 />
                             </CInputGroup>
 
+                            
                             {/* Date */}
                             <CInputGroup className="mb-3">
                                 <CInputGroupText>Date</CInputGroupText>

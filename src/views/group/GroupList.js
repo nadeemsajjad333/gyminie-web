@@ -386,6 +386,7 @@ import {
   updateGroupApi,
 } from "../../api/groupApi";
 import ConfirmationModal from "../../components/ConfirmationModal";
+import Loading from "../../components/Loading";
 import "../../scss/style.scss";
 import { useToast } from "../../utils/ToastContext";
 import AddGroupModal from "./AddGroupModal";
@@ -675,7 +676,11 @@ const GroupList = () => {
       {/* Table */}
       <CCard className="shadow-sm border-0">
         <CCardBody>
-          <CTable hover responsive align="middle" className="mb-4 border rounded">
+        {loading?(
+            <Loading text='Fetcing Groups...' />
+
+        ):(
+            <CTable hover responsive align="middle" className="mb-4 border rounded">
             <CTableHead>
               <CTableRow className="custom-table-header">
                 {["title", "type", "status"].map((key) => (
@@ -724,6 +729,7 @@ const GroupList = () => {
               )}
             </CTableBody>
           </CTable>
+        )}
 
           {/* Pagination */}
           {totalPages > 1 && (

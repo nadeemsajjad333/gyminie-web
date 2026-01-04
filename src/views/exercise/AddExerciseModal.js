@@ -1,17 +1,17 @@
-import React, { useEffect, useState } from 'react'
 import {
   CButton,
-  CModal,
-  CModalHeader,
-  CModalTitle,
-  CModalBody,
-  CModalFooter,
   CForm,
   CFormInput,
-  CFormTextarea,
   CFormSelect,
   CFormSwitch,
+  CFormTextarea,
+  CModal,
+  CModalBody,
+  CModalFooter,
+  CModalHeader,
+  CModalTitle,
 } from '@coreui/react'
+import { useEffect, useState } from 'react'
 import { FaDumbbell } from 'react-icons/fa'
 import { addExerciseApi } from '../../api/exerciseApi'
 import { getGroupListApi } from '../../api/groupApi'
@@ -140,6 +140,8 @@ const AddExerciseModal = () => {
               required
             />
 
+             
+
             {/* Description */}
             <CFormTextarea
               className="mb-3"
@@ -150,6 +152,8 @@ const AddExerciseModal = () => {
               rows={2}
               required
             />
+
+            
 
             {/* Visibility */}
             <CFormSelect

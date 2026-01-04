@@ -10,6 +10,7 @@ import {
   CFormInput,
   CFormSelect,
   CFormSwitch,
+  CFormTextarea,
   CModal,
   CModalBody,
   CModalFooter,
@@ -25,7 +26,6 @@ import {
   CTableHeaderCell,
   CTableRow,
 } from "@coreui/react";
-import Slider from "rc-slider";
 import "rc-slider/assets/index.css";
 import { useEffect, useMemo, useState } from "react";
 import { FaEdit, FaTrash } from "react-icons/fa";
@@ -37,6 +37,7 @@ import {
 } from "../../api/packageApi";
 import { getTypeListApi } from "../../api/typeApi";
 import ConfirmationModal from "../../components/ConfirmationModal";
+import Loading from "../../components/Loading";
 import "../../scss/style.scss";
 import { useToast } from "../../utils/ToastContext";
 import AddPackages from "./AddPackageModal";
@@ -48,7 +49,7 @@ const PackagesList = () => {
   const [types, setTypes] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 25;
-
+  console.log('packages', JSON.stringify(packages))
   // Sorting
   const [sortConfig, setSortConfig] = useState({ key: null, direction: null });
 
@@ -59,12 +60,14 @@ const PackagesList = () => {
     price: "",
     description: "",
     minClasses: 0,
-    maxClasses: 1500,
+    maxClasses: "",        // ← Now empty string, no upper limit by default
     minDuration: 0,
-    maxDuration: 365,
+    maxDuration: "",       // ← No hardcoded 2000 or 365
+    minClassesPerDay: 0,
+    maxClassesPerDay: "",  // ← No hardcoded 50 or 10
   });
   const [appliedFilters, setAppliedFilters] = useState({ ...filters });
-
+  const [expandedDescId, setExpandedDescId] = useState(null); // null or pkg.id
   // Modal states
   const [updateModalVisible, setUpdateModalVisible] = useState(false);
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
@@ -136,9 +139,11 @@ const PackagesList = () => {
       price: "",
       description: "",
       minClasses: 0,
-      maxClasses: 1500,
+      maxClasses: "",
       minDuration: 0,
-      maxDuration: 365,
+      maxDuration: "",
+      minClassesPerDay: 0,
+      maxClassesPerDay: "",
     };
     setFilters(reset);
     setAppliedFilters(reset);
@@ -152,25 +157,29 @@ const PackagesList = () => {
     // Column filters
     data = data.filter((pkg) => {
       const nameMatch = pkg.name?.toLowerCase().includes(appliedFilters.name.toLowerCase());
-      const typeMatch = pkg.type?.title?.toLowerCase().includes(appliedFilters.type.toLowerCase());
+      const typeMatch = pkg.type?.title?.toLowerCase().includes(appliedFilters.type.toLowerCase()) || !appliedFilters.type;
       const priceMatch = appliedFilters.price
         ? pkg.price?.toString().includes(appliedFilters.price)
         : true;
-      const descMatch = pkg.description?.toLowerCase().includes(appliedFilters.description.toLowerCase());
+      const descMatch = pkg.description?.toLowerCase().includes(appliedFilters.description.toLowerCase()) || !appliedFilters.description;
 
       const classes = Number(pkg.total_classes) || 0;
       const duration = Number(pkg.duration) || 0;
+      const classesPerDay = Number(pkg.classes_per_day) || 0;
 
-      return (
-        nameMatch &&
-        typeMatch &&
-        priceMatch &&
-        descMatch &&
+      const classesOk =
         classes >= appliedFilters.minClasses &&
-        classes <= appliedFilters.maxClasses &&
+        (appliedFilters.maxClasses === "" || classes <= appliedFilters.maxClasses);
+
+      const durationOk =
         duration >= appliedFilters.minDuration &&
-        duration <= appliedFilters.maxDuration
-      );
+        (appliedFilters.maxDuration === "" || duration <= appliedFilters.maxDuration);
+
+      const classesPerDayOk =
+        classesPerDay >= appliedFilters.minClassesPerDay &&
+        (appliedFilters.maxClassesPerDay === "" || classesPerDay <= appliedFilters.maxClassesPerDay);
+
+      return nameMatch && typeMatch && priceMatch && descMatch && classesOk && durationOk && classesPerDayOk;
     });
 
     // Sorting
@@ -208,39 +217,39 @@ const PackagesList = () => {
 
     return data;
   }, [packages, appliedFilters, sortConfig]);
-// Smart Pagination with ellipsis (e.g., 1 ... 48 49 50 51 52 ... 120)
-const getPageNumbers = (current, total) => {
-  const delta = 2;
-  const range = [];
-  const rangeWithDots = [];
+  // Smart Pagination with ellipsis (e.g., 1 ... 48 49 50 51 52 ... 120)
+  const getPageNumbers = (current, total) => {
+    const delta = 2;
+    const range = [];
+    const rangeWithDots = [];
 
-  for (let i = 1; i <= total; i++) {
-    if (i === 1 || i === total || (i >= current - delta && i <= current + delta)) {
-      range.push(i);
-    }
-  }
-
-  let prev = null;
-  for (let i of range) {
-    if (prev) {
-      if (i - prev === 2) {
-        rangeWithDots.push(prev + 1);
-      } else if (i - prev !== 1) {
-        rangeWithDots.push('...');
+    for (let i = 1; i <= total; i++) {
+      if (i === 1 || i === total || (i >= current - delta && i <= current + delta)) {
+        range.push(i);
       }
     }
-    rangeWithDots.push(i);
-    prev = i;
-  }
 
-  return rangeWithDots;
-};
+    let prev = null;
+    for (let i of range) {
+      if (prev) {
+        if (i - prev === 2) {
+          rangeWithDots.push(prev + 1);
+        } else if (i - prev !== 1) {
+          rangeWithDots.push('...');
+        }
+      }
+      rangeWithDots.push(i);
+      prev = i;
+    }
+
+    return rangeWithDots;
+  };
   const totalPages = Math.ceil(filteredData.length / itemsPerPage);
   const paginatedData = filteredData.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
-  // console.log('paginatedData',JSON.stringify(paginatedData))
+  console.log('paginatedData', JSON.stringify(paginatedData))
 
   // Toggle status
   const handleToggleStatus = async (pkg) => {
@@ -364,37 +373,73 @@ const getPageNumbers = (current, total) => {
             </CRow>
 
             <CRow className="mb-3">
-              <CCol md={6}>
+              <CCol md={4}>
                 <label className="form-label">Total Classes Range</label>
-                <Slider
-                  range
-                  min={0}
-                  max={1500}
-                  value={[filters.minClasses, filters.maxClasses]}
-                  onChange={(values) =>
-                    setFilters((f) => ({ ...f, minClasses: values[0], maxClasses: values[1] }))
-                  }
-                />
-                <div className="d-flex justify-content-between mt-1 small text-muted">
-                  <span>{filters.minClasses}</span>
-                  <span>{filters.maxClasses}</span>
-                </div>
+                <CRow>
+                  <CCol>
+                    <CFormInput
+                      type="number"
+                      placeholder="Min"
+                      value={filters.minClasses}
+                      onChange={(e) => setFilters((f) => ({ ...f, minClasses: Number(e.target.value) || 0 }))}
+                    />
+                  </CCol>
+                  <CCol>
+                    <CFormInput
+                      type="number"
+                      placeholder="Max (optional)"
+                      value={filters.maxClasses}
+                      onChange={(e) => setFilters((f) => ({ ...f, maxClasses: e.target.value === "" ? "" : Number(e.target.value) }))}
+                    />
+                  </CCol>
+                </CRow>
+
               </CCol>
-              <CCol md={6}>
+
+              <CCol md={4}>
                 <label className="form-label">Duration Range (days)</label>
-                <Slider
-                  range
-                  min={0}
-                  max={365}
-                  value={[filters.minDuration, filters.maxDuration]}
-                  onChange={(values) =>
-                    setFilters((f) => ({ ...f, minDuration: values[0], maxDuration: values[1] }))
-                  }
-                />
-                <div className="d-flex justify-content-between mt-1 small text-muted">
-                  <span>{filters.minDuration} days</span>
-                  <span>{filters.maxDuration} days</span>
-                </div>
+                <CRow>
+                  <CCol>
+                    <CFormInput
+                      type="number"
+                      placeholder="Min"
+                      value={filters.minDuration}
+                      onChange={(e) => setFilters((f) => ({ ...f, minDuration: Number(e.target.value) || 0 }))}
+                    />
+                  </CCol>
+                  <CCol>
+                    <CFormInput
+                      type="number"
+                      placeholder="Max (optional)"
+                      value={filters.maxDuration}
+                      onChange={(e) => setFilters((f) => ({ ...f, maxDuration: e.target.value === "" ? "" : Number(e.target.value) }))}
+                    />
+                  </CCol>
+                </CRow>
+
+              </CCol>
+
+              <CCol md={4}>
+                <label className="form-label">Classes Per Day Range</label>
+                <CRow>
+                  <CCol>
+                    <CFormInput
+                      type="number"
+                      placeholder="Min"
+                      value={filters.minClassesPerDay}
+                      onChange={(e) => setFilters((f) => ({ ...f, minClassesPerDay: Number(e.target.value) || 0 }))}
+                    />
+                  </CCol>
+                  <CCol>
+                    <CFormInput
+                      type="number"
+                      placeholder="Max (optional)"
+                      value={filters.maxClassesPerDay}
+                      onChange={(e) => setFilters((f) => ({ ...f, maxClassesPerDay: e.target.value === "" ? "" : Number(e.target.value) }))}
+                    />
+                  </CCol>
+                </CRow>
+
               </CCol>
             </CRow>
             <CRow className="mb-3">
@@ -417,126 +462,186 @@ const getPageNumbers = (current, total) => {
                 </CButton>
               </CCol>
             </CRow>
+
           </CForm>
         </CCardBody>
       </CCard>
-      
+
       {/* Table */}
       <CCard className="shadow-sm border-0">
         <CCardBody>
-          <CTable hover responsive align="middle" className="mb-4 border rounded">
-            <CTableHead>
-              <CTableRow className="custom-table-header">
-                {[
-                  { key: "name", label: "Name" },
-                  { key: "type.title", label: "Package Type" },
-                  { key: "price", label: "Price" },
-                  { key: "total_classes", label: "Total Classes" },
-                  { key: "description", label: "Description" },
-                  { key: "duration", label: "Duration" },
-                ].map((col) => (
-                  <CTableHeaderCell
-                    key={col.key}
-                    style={{ cursor: "pointer" }}
-                    onClick={() => handleSort(col.key)}
-                  >
-                    {col.label} {getSortArrow(col.key)}
-                  </CTableHeaderCell>
-                ))}
-                <CTableHeaderCell>Status</CTableHeaderCell>
-                <CTableHeaderCell>Actions</CTableHeaderCell>
-              </CTableRow>
-            </CTableHead>
-            <CTableBody>
-              {paginatedData.length > 0 ? (
-                paginatedData.map((pkg) => (
-                  <CTableRow key={pkg.id}>
-                    <CTableDataCell>{pkg.name}</CTableDataCell>
-                    <CTableDataCell>{pkg.type?.title}</CTableDataCell>
-                    <CTableDataCell>{pkg.price}</CTableDataCell>
-                    <CTableDataCell>{pkg.total_classes}</CTableDataCell>
-                    <CTableDataCell>{pkg.description}</CTableDataCell>
-                    <CTableDataCell>{pkg.duration} days</CTableDataCell>
-                    <CTableDataCell>
-                      <CFormSwitch
-                        checked={pkg.status === 1}
-                        onChange={() => handleToggleStatus(pkg)}
-                        label={pkg.status === 1 ? "Active" : "Inactive"}
-                      />
-                    </CTableDataCell>
-                    <CTableDataCell>
-                      <FaEdit
-                        className="action-icons edit me-2"
-                        onClick={() => handleOpenUpdateModal(pkg)}
-                      />
-                      <FaTrash
-                        className="action-icons delete"
-                        onClick={() => handleOpenDeleteModal(pkg)}
-                      />
+          {loading ? (
+            <Loading text='Fetcing Packages...' />
+
+          ) : (
+            <CTable hover responsive align="middle" className="mb-4 border rounded">
+              <CTableHead>
+                <CTableRow className="custom-table-header">
+                  {[
+                    { key: "name", label: "Name" },
+                    { key: "type.title", label: "Package Type" },
+                    { key: "price", label: "Price" },
+                    { key: "total_classes", label: "Total Classes" },
+                    { key: "classes_per_day", label: "Classes Per Day" },
+                    { key: "description", label: "Description" },
+                    { key: "duration", label: "Duration" },
+                  ].map((col) => (
+                    <CTableHeaderCell
+                      key={col.key}
+                      style={{ cursor: "pointer" }}
+                      onClick={() => handleSort(col.key)}
+                    >
+                      {col.label} {getSortArrow(col.key)}
+                    </CTableHeaderCell>
+                  ))}
+                  <CTableHeaderCell>Status</CTableHeaderCell>
+                  <CTableHeaderCell>Actions</CTableHeaderCell>
+                </CTableRow>
+              </CTableHead>
+              <CTableBody>
+                {paginatedData.length > 0 ? (
+                  paginatedData.map((pkg) => (
+                    <CTableRow key={pkg.id}>
+                      <CTableDataCell>{pkg.name}</CTableDataCell>
+                      <CTableDataCell>{pkg.type?.title}</CTableDataCell>
+                      <CTableDataCell>{pkg.price}</CTableDataCell>
+                      <CTableDataCell>{pkg.total_classes}</CTableDataCell>
+                      <CTableDataCell>{pkg.classes_per_day}</CTableDataCell>
+                      <CTableDataCell style={{ maxWidth: "300px", wordBreak: "break-word" }}>
+                        {pkg.description ? (
+                          <div>
+                            {expandedDescId === pkg.id ? (
+                              <>
+                                {/* Preserve line breaks in full view */}
+                                {pkg.description.split('\n').map((line, i) => (
+                                  <p key={i} style={{ margin: "0.25rem 0" }}>
+                                    {line || <br />}
+                                  </p>
+                                ))}
+                                <br />
+                                <a
+                                  href="#"
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    setExpandedDescId(null);
+                                  }}
+                                  className="text-primary"
+                                  style={{ fontSize: "0.9em", cursor: "pointer" }}
+                                >
+                                  See less
+                                </a>
+                              </>
+                            ) : (
+                              <>
+                                {/* Truncate if longer than 120 characters */}
+                                {pkg.description.length > 80
+                                  ? pkg.description.substring(0, 80) + "..."
+                                  : pkg.description}
+                                {pkg.description.length > 80 && (
+                                  <>
+                                    {" "}
+                                    <a
+                                      href="#"
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        setExpandedDescId(pkg.id);
+                                      }}
+                                      className="text-primary"
+                                      style={{ fontSize: "0.9em", cursor: "pointer" }}
+                                    >
+                                      See more
+                                    </a>
+                                  </>
+                                )}
+                              </>
+                            )}
+                          </div>
+                        ) : (
+                          <em className="text-muted">No description</em>
+                        )}
+                      </CTableDataCell>
+                      <CTableDataCell>{pkg.duration} days</CTableDataCell>
+                      <CTableDataCell>
+                        <CFormSwitch
+                          checked={pkg.status === 1}
+                          onChange={() => handleToggleStatus(pkg)}
+                          label={pkg.status === 1 ? "Active" : "Inactive"}
+                        />
+                      </CTableDataCell>
+                      <CTableDataCell>
+                        <FaEdit
+                          className="action-icons edit me-2"
+                          onClick={() => handleOpenUpdateModal(pkg)}
+                        />
+                        <FaTrash
+                          className="action-icons delete"
+                          onClick={() => handleOpenDeleteModal(pkg)}
+                        />
+                      </CTableDataCell>
+                    </CTableRow>
+                  ))
+                ) : (
+                  <CTableRow>
+                    <CTableDataCell colSpan={8} className="text-center text-muted">
+                      No packages found.
                     </CTableDataCell>
                   </CTableRow>
-                ))
-              ) : (
-                <CTableRow>
-                  <CTableDataCell colSpan={8} className="text-center text-muted">
-                    No packages found.
-                  </CTableDataCell>
-                </CTableRow>
-              )}
-            </CTableBody>
-          </CTable>
+                )}
+              </CTableBody>
+            </CTable>
+          )}
 
           {/* Pagination */}
-  {totalPages > 1 && (
-                <div className="d-flex justify-content-end mt-4">
+          {totalPages > 1 && (
+            <div className="d-flex justify-content-end mt-4">
 
-    <CPagination aria-label="Package pagination">
-      <CPaginationItem
-        disabled={currentPage === 1}
-        onClick={() => setCurrentPage(1)}
-      >
-        First
-      </CPaginationItem>
+              <CPagination aria-label="Package pagination">
+                <CPaginationItem
+                  disabled={currentPage === 1}
+                  onClick={() => setCurrentPage(1)}
+                >
+                  First
+                </CPaginationItem>
 
-      <CPaginationItem
-        disabled={currentPage === 1}
-        onClick={() => setCurrentPage(currentPage - 1)}
-      >
-        Previous
-      </CPaginationItem>
+                <CPaginationItem
+                  disabled={currentPage === 1}
+                  onClick={() => setCurrentPage(currentPage - 1)}
+                >
+                  Previous
+                </CPaginationItem>
 
-      {getPageNumbers(currentPage, totalPages).map((page, index) =>
-        page === '...' ? (
-          <CPaginationItem key={`dots-${index}`} disabled>
-            ...
-          </CPaginationItem>
-        ) : (
-          <CPaginationItem
-            key={page}
-            active={page === currentPage}
-            onClick={() => setCurrentPage(page)}
-          >
-            {page}
-          </CPaginationItem>
-        )
-      )}
+                {getPageNumbers(currentPage, totalPages).map((page, index) =>
+                  page === '...' ? (
+                    <CPaginationItem key={`dots-${index}`} disabled>
+                      ...
+                    </CPaginationItem>
+                  ) : (
+                    <CPaginationItem
+                      key={page}
+                      active={page === currentPage}
+                      onClick={() => setCurrentPage(page)}
+                    >
+                      {page}
+                    </CPaginationItem>
+                  )
+                )}
 
-      <CPaginationItem
-        disabled={currentPage === totalPages}
-        onClick={() => setCurrentPage(currentPage + 1)}
-      >
-        Next
-      </CPaginationItem>
+                <CPaginationItem
+                  disabled={currentPage === totalPages}
+                  onClick={() => setCurrentPage(currentPage + 1)}
+                >
+                  Next
+                </CPaginationItem>
 
-      <CPaginationItem
-        disabled={currentPage === totalPages}
-        onClick={() => setCurrentPage(totalPages)}
-      >
-        Last
-      </CPaginationItem>
-    </CPagination>
-    </div>
-  )}
+                <CPaginationItem
+                  disabled={currentPage === totalPages}
+                  onClick={() => setCurrentPage(totalPages)}
+                >
+                  Last
+                </CPaginationItem>
+              </CPagination>
+            </div>
+          )}
         </CCardBody>
       </CCard>
 
@@ -576,11 +681,13 @@ const getPageNumbers = (current, total) => {
             onChange={(e) => handleUpdateChange("name", e.target.value)}
             label="Name"
           />
-          <CFormInput
-            className="mb-3"
+
+          <CFormTextarea
             value={updateForm.description || ""}
             onChange={(e) => handleUpdateChange("description", e.target.value)}
-            label="Description"
+            rows={6}
+            placeholder="Enter Description"
+            style={{ minHeight: "120px", resize: "vertical" }}
           />
           <CFormInput
             className="mb-3"

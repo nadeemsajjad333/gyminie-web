@@ -1,38 +1,40 @@
 import { cilUserFollow } from "@coreui/icons";
 import CIcon from "@coreui/icons-react";
 import {
-    CButton,
-    CCard,
-    CCardBody,
-    CCol,
-    CContainer,
-    CFormInput,
-    CFormSelect,
-    CModal,
-    CModalBody,
-    CModalFooter,
-    CModalHeader,
-    CModalTitle,
-    CPagination,
-    CPaginationItem,
-    CRow,
-    CTable,
-    CTableBody,
-    CTableDataCell,
-    CTableHead,
-    CTableHeaderCell,
-    CTableRow,
+  CButton,
+  CCard,
+  CCardBody,
+  CCol,
+  CContainer,
+  CFormInput,
+  CFormSelect,
+  CFormTextarea,
+  CModal,
+  CModalBody,
+  CModalFooter,
+  CModalHeader,
+  CModalTitle,
+  CPagination,
+  CPaginationItem,
+  CRow,
+  CTable,
+  CTableBody,
+  CTableDataCell,
+  CTableHead,
+  CTableHeaderCell,
+  CTableRow,
 } from "@coreui/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FaEdit, FaTrash } from "react-icons/fa";
 import {
-    deleteClassApi,
-    getClassesListApi,
-    updateClassApi,
+  deleteClassApi,
+  getClassesListApi,
+  updateClassApi,
 } from "../../api/classesApi";
 import { getExerciseListApi } from "../../api/exerciseApi";
 import { getTrainerListApi } from "../../api/trainerApi";
 import ConfirmationModal from "../../components/ConfirmationModal";
+import Loading from "../../components/Loading";
 import "../../scss/style.scss";
 import { useToast } from "../../utils/ToastContext";
 import AddClass from "./AddClassModal";
@@ -82,14 +84,14 @@ const ClassList = () => {
   // Calculate end time based on start time and duration
   const calculateEndTime = (startTime, duration) => {
     if (!startTime || !duration) return "";
-    
+
     try {
       const [hours, minutes] = startTime.split(":").map(Number);
       const totalMinutes = hours * 60 + minutes + Number(duration);
-      
+
       const endHours = Math.floor(totalMinutes / 60);
       const endMinutes = totalMinutes % 60;
-      
+
       return `${endHours.toString().padStart(2, "0")}:${endMinutes
         .toString()
         .padStart(2, "0")}`;
@@ -104,17 +106,17 @@ const ClassList = () => {
     const errors = {};
     const today = getTodayDate();
     const currentTime = getCurrentTime();
-    
+
     // Check if date is in the past
     if (date && date < today) {
       errors.date = "Cannot select a past date";
     }
-    
+
     // Check if start time is in the past for today's date
     if (date === today && startTime && startTime < currentTime) {
       errors.startTime = "Cannot select a past time for today";
     }
-    
+
     // Check if start time is reasonable (e.g., between 5 AM and 10 PM)
     if (startTime) {
       const [hours] = startTime.split(":").map(Number);
@@ -122,28 +124,28 @@ const ClassList = () => {
         errors.startTime = "Start time should be between 05:00 and 22:00";
       }
     }
-    
+
     return errors;
   };
 
   // Update end time when start time or duration changes
   const handleTimeChange = (field, value) => {
     const newForm = { ...updateForm, [field]: value };
-    
+
     // Recalculate end time if either start_time or duration changes
     if (field === "start_time" || field === "duration") {
       const startTime = field === "start_time" ? value : newForm.start_time;
       const duration = field === "duration" ? value : newForm.duration;
-      
+
       if (startTime && duration) {
         newForm.end_time = calculateEndTime(startTime, duration);
       }
     }
-    
+
     // Validate time constraints
     const errors = validateTimeConstraints(newForm.date, newForm.start_time);
     setTimeErrors(errors);
-    
+
     setUpdateForm(newForm);
     setIsUpdateDisabled(false);
   };
@@ -151,23 +153,23 @@ const ClassList = () => {
   // Validate all fields before submission
   const validateUpdateForm = () => {
     const { exercise_id, trainer_id, date, start_time, duration, slots } = updateForm;
-    
+
     // Check required fields
     if (!exercise_id || !trainer_id || !date || !start_time || !duration || !slots) {
       return false;
     }
-    
+
     // Check time constraints
     const errors = validateTimeConstraints(date, start_time);
     if (Object.keys(errors).length > 0) {
       return false;
     }
-    
+
     // Check positive values
     if (duration <= 0 || slots <= 0) {
       return false;
     }
-    
+
     return true;
   };
 
@@ -291,13 +293,13 @@ const ClassList = () => {
   // Open Update Modal
   const handleOpenUpdateModal = (cls) => {
     setSelectedClass(cls);
-    
+
     // Calculate end time if not provided
     let endTime = cls.end_time?.slice(0, 5);
     if (!endTime && cls.start_time && cls.duration) {
       endTime = calculateEndTime(cls.start_time?.slice(0, 5), cls.duration);
     }
-    
+
     const initialForm = {
       exercise_id: cls.exercise_id || "",
       trainer_id: cls.trainer_id || "",
@@ -310,13 +312,13 @@ const ClassList = () => {
       end_time: endTime || "",
       image: cls.image,
     };
-    
+
     setUpdateForm(initialForm);
-    
+
     // Validate the existing data
     const errors = validateTimeConstraints(cls.date, cls.start_time?.slice(0, 5));
     setTimeErrors(errors);
-    
+
     setIsUpdateDisabled(true);
     setUpdateModalVisible(true);
   };
@@ -477,72 +479,77 @@ const ClassList = () => {
       {/* Table */}
       <CCard className="shadow-sm border-0">
         <CCardBody>
-          <CTable
-            hover
-            responsive
-            align="middle"
-            className="mb-4 border rounded"
-          >
-            <CTableHead>
-              <CTableRow className="custom-table-header">
-                {["name", "date", "start_time", "duration", "slots"].map(
-                  (key) => (
-                    <CTableHeaderCell
-                      key={key}
-                      style={{ cursor: "pointer" }}
-                      onClick={() => handleSort(key)}
+          {loading ? (
+            <Loading text='Fetcing Classes...' />
+
+          ) : (
+            <CTable
+              hover
+              responsive
+              align="middle"
+              className="mb-4 border rounded"
+            >
+              <CTableHead>
+                <CTableRow className="custom-table-header">
+                  {["name", "date", "start_time", "duration", "slots"].map(
+                    (key) => (
+                      <CTableHeaderCell
+                        key={key}
+                        style={{ cursor: "pointer" }}
+                        onClick={() => handleSort(key)}
+                      >
+                        {key.charAt(0).toUpperCase() + key.slice(1)}{" "}
+                        {getSortArrow(key)}
+                      </CTableHeaderCell>
+                    )
+                  )}
+                  <CTableHeaderCell>Trainer</CTableHeaderCell>
+                  <CTableHeaderCell>Exercise</CTableHeaderCell>
+                  <CTableHeaderCell>Actions</CTableHeaderCell>
+                </CTableRow>
+              </CTableHead>
+              <CTableBody>
+                {paginatedData.length > 0 ? (
+                  paginatedData.map((cls) => (
+                    <CTableRow key={cls.id}>
+                      <CTableDataCell>{cls.name}</CTableDataCell>
+                      <CTableDataCell>{cls.date}</CTableDataCell>
+                      <CTableDataCell>
+                        {cls.start_time?.slice(0, 5)}
+                      </CTableDataCell>
+                      <CTableDataCell>{cls.duration} mins</CTableDataCell>
+                      <CTableDataCell>{cls.slots}</CTableDataCell>
+                      <CTableDataCell>
+                        {cls.trainer?.user?.name || "N/A"}
+                      </CTableDataCell>
+                      <CTableDataCell>
+                        {cls.exercise?.name || "N/A"}
+                      </CTableDataCell>
+                      <CTableDataCell>
+                        <FaEdit
+                          className="action-icons edit me-2"
+                          onClick={() => handleOpenUpdateModal(cls)}
+                        />
+                        <FaTrash
+                          className="action-icons delete"
+                          onClick={() => handleOpenDeleteModal(cls)}
+                        />
+                      </CTableDataCell>
+                    </CTableRow>
+                  ))
+                ) : (
+                  <CTableRow>
+                    <CTableDataCell
+                      colSpan={8}
+                      className="text-center text-muted"
                     >
-                      {key.charAt(0).toUpperCase() + key.slice(1)}{" "}
-                      {getSortArrow(key)}
-                    </CTableHeaderCell>
-                  )
-                )}
-                <CTableHeaderCell>Trainer</CTableHeaderCell>
-                <CTableHeaderCell>Exercise</CTableHeaderCell>
-                <CTableHeaderCell>Actions</CTableHeaderCell>
-              </CTableRow>
-            </CTableHead>
-            <CTableBody>
-              {paginatedData.length > 0 ? (
-                paginatedData.map((cls) => (
-                  <CTableRow key={cls.id}>
-                    <CTableDataCell>{cls.name}</CTableDataCell>
-                    <CTableDataCell>{cls.date}</CTableDataCell>
-                    <CTableDataCell>
-                      {cls.start_time?.slice(0, 5)}
-                    </CTableDataCell>
-                    <CTableDataCell>{cls.duration} mins</CTableDataCell>
-                    <CTableDataCell>{cls.slots}</CTableDataCell>
-                    <CTableDataCell>
-                      {cls.trainer?.user?.name || "N/A"}
-                    </CTableDataCell>
-                    <CTableDataCell>
-                      {cls.exercise?.name || "N/A"}
-                    </CTableDataCell>
-                    <CTableDataCell>
-                      <FaEdit
-                        className="action-icons edit me-2"
-                        onClick={() => handleOpenUpdateModal(cls)}
-                      />
-                      <FaTrash
-                        className="action-icons delete"
-                        onClick={() => handleOpenDeleteModal(cls)}
-                      />
+                      No classes found.
                     </CTableDataCell>
                   </CTableRow>
-                ))
-              ) : (
-                <CTableRow>
-                  <CTableDataCell
-                    colSpan={8}
-                    className="text-center text-muted"
-                  >
-                    No classes found.
-                  </CTableDataCell>
-                </CTableRow>
-              )}
-            </CTableBody>
-          </CTable>
+                )}
+              </CTableBody>
+            </CTable>
+          )}
 
           {/* Pagination */}
           {totalPages > 1 && (
@@ -655,11 +662,13 @@ const ClassList = () => {
 
           <div className="mb-3">
             <label className="form-label">Description</label>
-            <CFormInput
+            <CFormTextarea
               value={updateForm.description || ""}
               onChange={(e) => handleUpdateChange("description", e.target.value)}
               placeholder="Enter class description"
+              rows={5}
             />
+
           </div>
 
           <div className="mb-3">
@@ -668,7 +677,7 @@ const ClassList = () => {
               type="date"
               value={updateForm.date || ""}
               onChange={(e) => handleUpdateChange("date", e.target.value)}
-              min={getTodayDate()} // Prevent selecting past dates
+              min={getTodayDate()}
               required
               className={timeErrors.date ? "border-danger" : ""}
             />

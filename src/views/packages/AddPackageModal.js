@@ -139,6 +139,8 @@ const AddPackages = ({ onClose, onSuccess }) => {
                 />
               </CInputGroup>
 
+             
+
               {/* Description */}
               <CInputGroup className="mb-3">
                 <CInputGroupText>Description</CInputGroupText>
@@ -151,6 +153,8 @@ const AddPackages = ({ onClose, onSuccess }) => {
                   required
                 />
               </CInputGroup>
+
+             
 
               {/* Classes */}
               <CInputGroup className="mb-3">
@@ -208,6 +212,11 @@ const AddPackages = ({ onClose, onSuccess }) => {
                   required
                 />
               </CInputGroup>
+
+             
+
+
+              
 
               {/* Type */}
               <CInputGroup className="mb-3">

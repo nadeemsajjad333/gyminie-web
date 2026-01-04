@@ -30,6 +30,7 @@ import {
   updateTypeApi,
 } from "../../api/typeApi";
 import ConfirmationModal from "../../components/ConfirmationModal";
+import Loading from "../../components/Loading";
 import "../../scss/style.scss";
 import { useToast } from "../../utils/ToastContext";
 import AddGroupModal from "./AddPTypeModal";
@@ -200,25 +201,53 @@ const PackageTypeList = () => {
     <CContainer className="mt-4">
       {/* Search */}
       <CRow className="mb-4">
-        <CCol md={6}>
-          <CFormInput
-            placeholder="Search by title or status..."
-            value={searchTerm}
-            onChange={(e) => {
-              setSearchTerm(e.target.value);
-              setCurrentPage(1);
-            }}
-          />
-        </CCol>
-        <CCol className="d-flex justify-content-end">
-          <AddGroupModal refreshList={setTypes} />
-        </CCol>
-      </CRow>
+  <CCol md={6}>
+    <div style={{ position: "relative" }}>
+      <CFormInput
+        placeholder="Search by title or status..."
+        value={searchTerm}
+        onChange={(e) => {
+          setSearchTerm(e.target.value);
+          setCurrentPage(1);
+        }}
+      />
+
+      {searchTerm.length > 0 && (
+        <span
+          onClick={() => {
+            setSearchTerm("");
+            setCurrentPage(1);
+          }}
+          style={{
+            position: "absolute",
+            right: "12px",
+            top: "50%",
+            transform: "translateY(-50%)",
+            cursor: "pointer",
+            fontSize: "16px",
+            color: "#6c757d",
+          }}
+        >
+          ✕
+        </span>
+      )}
+    </div>
+  </CCol>
+
+  <CCol className="d-flex justify-content-end">
+    <AddGroupModal refreshList={setTypes} />
+  </CCol>
+</CRow>
+
 
       {/* Table */}
       <CCard className="shadow-sm border-0">
         <CCardBody>
-          <CTable
+          {loading?(
+            <Loading text='Fetcing Package Types...' />
+
+          ):(
+            <CTable
             hover
             responsive
             align="middle"
@@ -275,6 +304,7 @@ const PackageTypeList = () => {
               )}
             </CTableBody>
           </CTable>
+          )}
 
           {/* Pagination */}
           {totalPages > 1 && (
