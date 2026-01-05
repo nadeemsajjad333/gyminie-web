@@ -1,9 +1,9 @@
 import {
-    CCard,
-    CCardBody,
-    CCol,
-    CContainer,
-    CRow
+  CCard,
+  CCardBody,
+  CCol,
+  CContainer,
+  CRow
 } from "@coreui/react";
 import { Link } from "react-router-dom";
 import logo from "../../../assets/images/gyminine-icon.jpg";
@@ -31,11 +31,11 @@ const Frontend = () => {
                 <h2 className="text-center mb-2 fw-bold">Gyminine</h2>
                 <p className="text-center text-muted mb-8">Coming Soon!</p>
                 <p className="text-center text-muted m-0">
-                    <Link to="/login" className="text-muted hover:text-primary">Login</Link>
-                    <span className="mx-2">|</span>
-                    <Link to="/terms-conditions" className="text-muted hover:text-primary">Terms & Conditions</Link>
-                    <span className="mx-2">|</span>
-                    <Link to="/privacy-policy" className="text-muted">Privacy Policy</Link>
+                  <Link to="/login" className="text-muted hover:text-primary">Login</Link>
+                  <span className="mx-2">|</span>
+                  <Link to="/terms-conditions" className="text-muted hover:text-primary">Terms & Conditions</Link>
+                  <span className="mx-2">|</span>
+                  <Link to="/privacy-policy" className="text-muted">Privacy Policy</Link>
                 </p>
               </CCardBody>
             </CCard>

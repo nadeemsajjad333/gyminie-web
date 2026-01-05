@@ -38,6 +38,15 @@ export const getAllTranslationsApi = async () => {
   }
 };
 
+export const getAllTranslationsApiNoToke = async () => {
+  try {
+    const response = await api.get('/admin/get-language-translation');
+    return response.data; 
+  } catch (error) {
+    throw error.response?.data || { message: 'Failed to fetch Translation' };
+  }
+};
+
 export const updateTranslationApi = async (id, translationData) => {
   try {
     const response = await api.put(`/admin/language-translations/${id}`, translationData);
