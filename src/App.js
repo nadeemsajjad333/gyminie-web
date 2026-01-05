@@ -4,6 +4,7 @@ import { HashRouter, Route, Routes } from 'react-router-dom';
 import PageTitle from './components/PageTitle';
 import ProtectedRoute from './protected_routes';
 import './scss/style.scss';
+import ContactUs from './views/pages/contact-us/contactUs';
 
 const DefaultLayout = React.lazy(() => import('./layout/DefaultLayout'));
 const Frontend = React.lazy(() => import('./views/pages/frontend/Frontend'));
@@ -90,12 +91,23 @@ const App = () => {
               </>
             }
           />
+
+
           <Route
             path="/privacy-policy"
             element={
               <>
                 <PageTitle title="Privacy Policy | Gyminine" />
                 <PrivacyPolicy />
+              </>
+            }
+          />
+          <Route
+            path="/contact-us"
+            element={
+              <>
+                <PageTitle title="Contact Us | Gyminine" />
+                <ContactUs />
               </>
             }
           />

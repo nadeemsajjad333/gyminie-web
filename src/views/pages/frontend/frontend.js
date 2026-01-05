@@ -36,6 +36,9 @@ const Frontend = () => {
                   <Link to="/terms-conditions" className="text-muted hover:text-primary">Terms & Conditions</Link>
                   <span className="mx-2">|</span>
                   <Link to="/privacy-policy" className="text-muted">Privacy Policy</Link>
+
+                      <span className="mx-2">|</span>
+                  <Link to="/contact-us" className="text-muted">Contact us</Link>
                 </p>
               </CCardBody>
             </CCard>
