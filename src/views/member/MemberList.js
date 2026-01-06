@@ -547,7 +547,6 @@ import {
   CContainer,
   CFormInput,
   CFormSelect,
-  CFormSwitch,
   CModal,
   CModalBody,
   CModalFooter,
@@ -561,7 +560,7 @@ import {
   CTableDataCell,
   CTableHead,
   CTableHeaderCell,
-  CTableRow,
+  CTableRow
 } from '@coreui/react'
 import { useEffect, useMemo, useState } from 'react'
 import { FaEdit, FaTrash } from 'react-icons/fa'
@@ -599,6 +598,7 @@ const MemberList = () => {
   const [updateModalVisible, setUpdateModalVisible] = useState(false)
   const [deleteModalVisible, setDeleteModalVisible] = useState(false)
   const [selectedMember, setSelectedMember] = useState(null)
+  console.log('selected member', JSON.stringify(selectedMember))
   const [updateForm, setUpdateForm] = useState({})
   const [isUpdateDisabled, setIsUpdateDisabled] = useState(true)
 
@@ -774,6 +774,7 @@ const MemberList = () => {
       address: member.address || "",
       height_cm: member.height_cm || 0,
       weight_kg: member.weight_kg || 0,
+      status: member?.user?.status || "active",
     });
     setIsUpdateDisabled(true);
     setUpdateModalVisible(true);
@@ -909,11 +910,8 @@ const MemberList = () => {
                       </CTableDataCell>
                       <CTableDataCell>{member.address}</CTableDataCell>
                       <CTableDataCell>
-                        <CFormSwitch
-                          checked={member?.user?.status === 'active'}
-                          onChange={() => handleToggleStatus(member)}
-                          label={member?.user.status === 'active' ? "Active" : member?.user?.status === 'deleted' ? 'Deleted' : "Inactive"}
-                        />
+                        <CTableDataCell>{member?.user?.status}</CTableDataCell>
+
                       </CTableDataCell>
                       <CTableDataCell className="text-center">
                         <FaEdit
@@ -1066,6 +1064,17 @@ const MemberList = () => {
             onChange={(e) => handleUpdateChange("address", e.target.value)}
             label="Address"
           />
+
+          {/* Add Status Dropdown */}
+          <CFormSelect
+            className="mb-3"
+            value={updateForm.status || ""}
+            onChange={(e) => handleUpdateChange("status", e.target.value)}
+            label="Status"
+          >
+            <option value="active">Active</option>
+            <option value="deleted">Deleted</option>
+          </CFormSelect>
           <CFormInput
             className="mb-3"
             type="number"
