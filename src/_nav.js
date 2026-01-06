@@ -135,6 +135,18 @@ const _nav = [
         name: 'Add Terms',
         to: '/settings/addtermandcondition',
       },
+       {
+        component: CNavItem,
+        name: 'Add Privacy Policy',
+        to: '/settings/addprivacypolicy',
+      },
+       {
+        component: CNavItem,
+        name: 'Add Support',
+        to: '/settings/addsupport',
+      },
+
+      
     ],
   },
 ]
