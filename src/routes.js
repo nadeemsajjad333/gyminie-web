@@ -20,6 +20,7 @@ import AddPackages from './views/packages/addPackages'
 import PackagesList from './views/packages/PackagesWrapper'
 import PackageTypeList from './views/packageType/PTypeWrapper'
 import Scheduler from './views/scheduler/schedulerView'
+import AddTermCondition from './views/supportpages/addTermandConditions'
 import AddTrainer from './views/trainer/addTrainer'
 import TrainerList from './views/trainer/TrainerWrapper'
 
@@ -80,6 +81,7 @@ const routes = [
   // Promotion Notifications (new)
   { path: '/settings/notifications', name: 'Promotion Notifications', element: PromotionNotifications },
   { path: '/settings/languagespages', name: 'Language Pages', element: LanguagesPages },
+   { path: '/settings/addtermandcondition', name: 'Add Term Pages', element: AddTermCondition },
 ]
 
 export default routes
