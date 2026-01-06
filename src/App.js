@@ -41,8 +41,8 @@ const App = () => {
             path="/frontend"
             element={
               <>
-              <PageTitle title="Home | Gyminine" />
-              <Frontend />
+                <PageTitle title="Home | Gyminine" />
+                <Frontend />
               </>
             }
           />
@@ -50,8 +50,8 @@ const App = () => {
             path="/login"
             element={
               <>
-              <PageTitle title="Login | Gyminine" />
-              <Login />
+                <PageTitle title="Login | Gyminine" />
+                <Login />
               </>
             }
           />
@@ -59,8 +59,8 @@ const App = () => {
             path="/register"
             element={
               <>
-              <PageTitle title="Register | Gyminine" />
-              <Register />
+                <PageTitle title="Register | Gyminine" />
+                <Register />
               </>
             }
           />
@@ -68,8 +68,8 @@ const App = () => {
             path="/404"
             element={
               <>
-              <PageTitle title="Not Found | Gyminine" />
-              <Page404 />
+                <PageTitle title="Not Found | Gyminine" />
+                <Page404 />
               </>
             }
           />
@@ -77,8 +77,8 @@ const App = () => {
             path="/500"
             element={
               <>
-              <PageTitle title="Internal Error | Gyminine" />
-              <Page500 />
+                <PageTitle title="Internal Error | Gyminine" />
+                <Page500 />
               </>
             }
           />
