@@ -28,22 +28,36 @@ export const getPrivacyApi = async () => {
   return data;               // array, 0-1 items
 };
 /* ---------- SUPPORT PAGE ---------- */
-export const AddSupportApi = async (pageData) => {
-  const { data } = await api.post('/admin/pages', pageData);
+
+export const addSupportFAQApi = async (faqData) => {
+  const { data } = await api.post('/admin/pages/supports', faqData);
   return data;
 };
 
-export const UpdateSupportApi = async (id, pageData) => {
-  const { data } = await api.put(`/admin/pages/${id}`, pageData);
+// Get all FAQ entries (for admin list)
+
+
+export const getSupportFAQListApi = async () => {
+  try {
+    const response = await api.get('/admin/pages');
+    return response.data; 
+  } catch (error) {
+    throw error.response?.data || { message: 'Failed to fetch Group' };
+  }
+};
+
+
+// Update existing FAQ
+export const updateSupportFAQApi = async (id, faqData) => {
+  const { data } = await api.put(`/admin/pages/supports/${id}`, faqData);
   return data;
 };
 
-export const getSupportApi = async () => {
-  const { data } = await api.get('/admin/pages?type=support');
-  return data; // array, 0-1 items
+// Delete FAQ
+export const deleteSupportFAQApi = async (id) => {
+  const { data } = await api.post(`/admin/pages/supports/${id}`);
+  return data;
 };
-
-
 /* ---------- With out Token  ---------- */
 
 
