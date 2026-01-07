@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
 import {
-    AddSupportApi,
-    UpdateSupportApi,
-    getSupportApi,
+  AddSupportApi,
+  UpdateSupportApi,
+  getSupportApi,
 } from "../../api/supportpagesapi";
 
 const AddSupport = () => {
@@ -61,11 +61,9 @@ const AddSupport = () => {
     try {
       let result;
       if (existingId) {
-        // UPDATE
         result = await UpdateSupportApi(existingId, pageData);
         setMessage("Support page updated successfully!");
       } else {
-        // CREATE
         result = await AddSupportApi(pageData);
         if (result.id) setExistingId(result.id);
         setMessage("Support page created successfully!");
@@ -79,29 +77,34 @@ const AddSupport = () => {
     }
   };
 
-  /* ---------- QUILL CONFIG ---------- */
+  /* ---------- QUILL CONFIG - MATCHING TERMS & CONDITIONS ---------- */
   const modules = {
     toolbar: [
-      [{ header: [1, 2, 3, false] }],
-      ["bold", "italic", "underline", "strike"],
-      [{ list: "ordered" }, { list: "bullet" }],
-      [{ indent: "-1" }, { indent: "+1" }],
-      ["link"],
-      [{ align: [] }],
-      ["clean"],
+      [{ header: [1, 2, 3, 4, 5, 6, false] }],             // Headings up to h6
+      [{ size: ["small", false, "large", "huge"] }],       // Font size
+      ["bold", "italic", "underline", "strike"],           // Basic formatting
+      [{ color: [] }, { background: [] }],                 // Text & background color
+      [{ script: "sub" }, { script: "super" }],             // Subscript / Superscript
+      [{ list: "ordered" }, { list: "bullet" }],           // Lists
+      [{ indent: "-1" }, { indent: "+1" }],                 // Indent
+      [{ align: [] }],                                     // Text alignment
+      ["clean"],                                           // Remove formatting
     ],
   };
 
   const formats = [
     "header",
+    "size",
     "bold",
     "italic",
     "underline",
     "strike",
+    "color",
+    "background",
+    "script",
     "list",
     "bullet",
     "indent",
-    "link",
     "align",
   ];
 
@@ -176,7 +179,7 @@ const AddSupport = () => {
           onChange={setContent}
           modules={modules}
           formats={formats}
-          style={{ height: "400px" }}
+          style={{ height: "450px" }}  
         />
       </div>
 

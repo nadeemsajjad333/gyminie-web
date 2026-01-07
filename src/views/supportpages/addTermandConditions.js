@@ -10,12 +10,11 @@ import {
 const AddTermCondition = () => {
     const [heading, setHeading] = useState("Terms & Conditions");
     const [content, setContent] = useState("");
-    const [existingId, setExistingId] = useState(null); // Track ID for update
+    const [existingId, setExistingId] = useState(null);
     const [loading, setLoading] = useState(false);
     const [fetchLoading, setFetchLoading] = useState(true);
     const [message, setMessage] = useState("");
 
-    // Fetch existing Terms on mount
     useEffect(() => {
         const fetchTerms = async () => {
             try {
@@ -24,7 +23,7 @@ const AddTermCondition = () => {
 
                 if (data && Array.isArray(data) && data.length > 0) {
                     const termsPage = data[0];
-                    setExistingId(termsPage.id); // Save ID for update
+                    setExistingId(termsPage.id);
                     setHeading(termsPage.heading || "Terms & Conditions");
                     setContent(termsPage.content || "");
                     setMessage("Existing Terms & Conditions loaded. You can now edit it.");
@@ -60,13 +59,10 @@ const AddTermCondition = () => {
         try {
             let result;
             if (existingId) {
-                // Update existing
                 result = await UpdateTermConditionApi(existingId, pageData);
                 setMessage("Terms & Conditions updated successfully!");
             } else {
-                // Create new
                 result = await AddTermConditionApi(pageData);
-                // Optionally update ID if backend returns it
                 if (result.id) {
                     setExistingId(result.id);
                 }
@@ -81,28 +77,35 @@ const AddTermCondition = () => {
         }
     };
 
+    // Cleaned toolbar - only keeping the options you're currently using
     const modules = {
         toolbar: [
-            [{ header: [1, 2, 3, false] }],
-            ["bold", "italic", "underline", "strike"],
-            [{ list: "ordered" }, { list: "bullet" }],
-            [{ indent: "-1" }, { indent: "+1" }],
-            ["link"],
-            [{ align: [] }],
-            ["clean"],
+            [{ header: [1, 2, 3, 4, 5, 6, false] }],             // Headings
+            [{ size: ["small", false, "large", "huge"] }],       // Font size
+            ["bold", "italic", "underline", "strike"],           // Basic formatting
+            [{ color: [] }, { background: [] }],                 // Text & background color
+            [{ script: "sub" }, { script: "super" }],             // Subscript / Superscript
+            [{ list: "ordered" }, { list: "bullet" }],           // Lists
+            [{ indent: "-1" }, { indent: "+1" }],                 // Indent
+            [{ align: [] }],                                     // Alignment
+            ["clean"],                                           // Remove formatting
         ],
     };
 
+    // Only include formats that match the toolbar options above
     const formats = [
         "header",
+        "size",
         "bold",
         "italic",
         "underline",
         "strike",
+        "color",
+        "background",
+        "script",
         "list",
         "bullet",
         "indent",
-        "link",
         "align",
     ];
 
@@ -169,7 +172,7 @@ const AddTermCondition = () => {
                     onChange={setContent}
                     modules={modules}
                     formats={formats}
-                    style={{ height: "400px" }}
+                    style={{ height: "450px" }}
                 />
             </div>
 
