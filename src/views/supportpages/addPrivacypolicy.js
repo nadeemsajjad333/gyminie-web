@@ -21,7 +21,7 @@ const AddPrivacyPolicy = () => {
             try {
                 setFetchLoading(true);
                 const data = await getPrivacyApi();
-
+console.log('data',JSON.stringify(data))
                 if (data && Array.isArray(data) && data.length > 0) {
                     const page = data[0];
                     setExistingId(page.id);

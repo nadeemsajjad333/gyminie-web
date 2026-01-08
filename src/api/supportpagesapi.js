@@ -30,7 +30,7 @@ export const getPrivacyApi = async () => {
 /* ---------- SUPPORT PAGE ---------- */
 
 export const addSupportFAQApi = async (faqData) => {
-  const { data } = await api.post('/admin/pages/supports', faqData);
+  const { data } = await api.post('/admin/support-pages/supports', faqData);
   return data;
 };
 
@@ -39,7 +39,7 @@ export const addSupportFAQApi = async (faqData) => {
 
 export const getSupportFAQListApi = async () => {
   try {
-    const response = await api.get('/admin/pages');
+    const response = await api.get('/admin/support-pages');
     return response.data; 
   } catch (error) {
     throw error.response?.data || { message: 'Failed to fetch Group' };
@@ -49,13 +49,13 @@ export const getSupportFAQListApi = async () => {
 
 // Update existing FAQ
 export const updateSupportFAQApi = async (id, faqData) => {
-  const { data } = await api.put(`/admin/pages/supports/${id}`, faqData);
+  const { data } = await api.put(`/admin/support-pages/supports/${id}`, faqData);
   return data;
 };
 
 // Delete FAQ
 export const deleteSupportFAQApi = async (id) => {
-  const { data } = await api.post(`/admin/pages/supports/${id}`);
+  const { data } = await api.post(`/admin/support-pages/supports/${id}`);
   return data;
 };
 /* ---------- With out Token  ---------- */
