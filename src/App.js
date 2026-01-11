@@ -5,6 +5,7 @@ import PageTitle from './components/PageTitle';
 import ProtectedRoute from './protected_routes';
 import './scss/style.scss';
 import ContactUs from './views/pages/contact-us/contactUs';
+import UserQrCodeData from './views/pages/qrCode/UserQrCodeData';
 
 const DefaultLayout = React.lazy(() => import('./layout/DefaultLayout'));
 const Frontend = React.lazy(() => import('./views/pages/frontend/Frontend'));
@@ -111,6 +112,7 @@ const App = () => {
               </>
             }
           />
+          <Route path="/qr-detail" element={<UserQrCodeData />} />
           {/* <Route path="*" element={<DefaultLayout />} /> */}
 
           {/* Protected Routes */}

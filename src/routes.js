@@ -19,6 +19,7 @@ import OrderList from './views/orders/OrderWrapper'
 import AddPackages from './views/packages/addPackages'
 import PackagesList from './views/packages/PackagesWrapper'
 import PackageTypeList from './views/packageType/PTypeWrapper'
+import UserQrCodeData from './views/pages/qrCode/UserQrCodeData'
 import Scheduler from './views/scheduler/schedulerView'
 import AddPrivacyPolicy from './views/supportpages/addPrivacypolicy'
 import AddSupport from './views/supportpages/addsupport'
@@ -87,6 +88,12 @@ const routes = [
   { path: '/settings/addprivacypolicy', name: 'Add Privacy | Gyminine Gym ', element: AddPrivacyPolicy },
 
   { path: '/settings/addsupport', name: 'Add Support | Gyminine Gym', element: AddSupport },
+
+  {
+    path: '/qr-detail',
+    name: 'QR Scan Details | Gyminine Gym',
+    element: UserQrCodeData,
+  },
 ]
 
 export default routes
