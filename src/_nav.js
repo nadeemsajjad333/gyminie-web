@@ -124,16 +124,29 @@ const _nav = [
         name: 'Translations',
         to: '/languages',
       },
-      // {
-      //   component: CNavItem,
-      //   name: 'Promotion Notifications',
-      //   to: '/settings/notifications',
-      // },
+     
        {
         component: CNavItem,
         name: 'Translation Pages',
         to: '/settings/languagespages',
       },
+       {
+        component: CNavItem,
+        name: 'Add Terms',
+        to: '/settings/addtermandcondition',
+      },
+       {
+        component: CNavItem,
+        name: 'Add Privacy Policy',
+        to: '/settings/addprivacypolicy',
+      },
+       {
+        component: CNavItem,
+        name: 'Add Support',
+        to: '/settings/addsupport',
+      },
+
+      
     ],
   },
 ]

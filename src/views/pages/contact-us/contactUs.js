@@ -1,9 +1,9 @@
 import {
-    CCard,
-    CCardBody,
-    CCol,
-    CContainer,
-    CRow
+  CCard,
+  CCardBody,
+  CCol,
+  CContainer,
+  CRow
 } from "@coreui/react";
 import { Link } from "react-router-dom";
 import logo from "../../../assets/images/gyminine-icon.jpg";
@@ -21,7 +21,7 @@ const ContactUs = () => {
               style={{ width: 40, height: 40 }}
               className="me-2 rounded-circle"
             />
-            <span className="fw-bold text-dark fs-5">Gyminine</span>
+            <span className="fw-bold text-dark fs-5">Gyminine Gym</span>
           </Link>
         </CContainer>
       </div>

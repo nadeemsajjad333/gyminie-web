@@ -5,6 +5,7 @@ import PageTitle from './components/PageTitle';
 import ProtectedRoute from './protected_routes';
 import './scss/style.scss';
 import ContactUs from './views/pages/contact-us/contactUs';
+import UserQrCodeData from './views/pages/qrCode/UserQrCodeData';
 
 const DefaultLayout = React.lazy(() => import('./layout/DefaultLayout'));
 const Frontend = React.lazy(() => import('./views/pages/frontend/Frontend'));
@@ -32,7 +33,7 @@ const App = () => {
             index
             element={
               <>
-                <PageTitle title="Home | Gyminine" />
+                <PageTitle title="Home | Gyminine Gym" />
                 <Frontend />
               </>
             }
@@ -41,7 +42,7 @@ const App = () => {
             path="/frontend"
             element={
               <>
-                <PageTitle title="Home | Gyminine" />
+                <PageTitle title="Home | Gyminine Gym" />
                 <Frontend />
               </>
             }
@@ -50,7 +51,7 @@ const App = () => {
             path="/login"
             element={
               <>
-                <PageTitle title="Login | Gyminine" />
+                <PageTitle title="Login | Gyminine Gym" />
                 <Login />
               </>
             }
@@ -59,7 +60,7 @@ const App = () => {
             path="/register"
             element={
               <>
-                <PageTitle title="Register | Gyminine" />
+                <PageTitle title="Register | Gyminine Gym" />
                 <Register />
               </>
             }
@@ -68,7 +69,7 @@ const App = () => {
             path="/404"
             element={
               <>
-                <PageTitle title="Not Found | Gyminine" />
+                <PageTitle title="Not Found | Gyminine Gym" />
                 <Page404 />
               </>
             }
@@ -77,7 +78,7 @@ const App = () => {
             path="/500"
             element={
               <>
-                <PageTitle title="Internal Error | Gyminine" />
+                <PageTitle title="Internal Error | Gyminine Gym" />
                 <Page500 />
               </>
             }
@@ -86,7 +87,7 @@ const App = () => {
             path="/terms-conditions"
             element={
               <>
-                <PageTitle title="Terms & Conditions | Gyminine" />
+                <PageTitle title="Terms & Conditions | Gyminine Gym" />
                 <TermsConditions />
               </>
             }
@@ -97,7 +98,7 @@ const App = () => {
             path="/privacy-policy"
             element={
               <>
-                <PageTitle title="Privacy Policy | Gyminine" />
+                <PageTitle title="Privacy Policy | Gyminine Gym" />
                 <PrivacyPolicy />
               </>
             }
@@ -106,11 +107,12 @@ const App = () => {
             path="/contact-us"
             element={
               <>
-                <PageTitle title="Contact Us | Gyminine" />
+                <PageTitle title="Contact Us | Gyminine Gym" />
                 <ContactUs />
               </>
             }
           />
+          <Route path="/qr-detail" element={<UserQrCodeData />} />
           {/* <Route path="*" element={<DefaultLayout />} /> */}
 
           {/* Protected Routes */}
