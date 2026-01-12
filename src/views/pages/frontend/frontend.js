@@ -7,11 +7,12 @@ import {
 } from "@coreui/react";
 import { Link } from "react-router-dom";
 import logo from "../../../assets/images/gyminine-icon.jpg";
+import { getAuthToken } from "../../../utils/auth";
 
 
 const Frontend = () => {
-
-
+  const token = getAuthToken();
+console.log('token front end',token)
   return (
     <div className="bg-light min-vh-100 d-flex flex-row align-items-center">
       <CContainer>
