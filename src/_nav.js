@@ -33,20 +33,16 @@ const _nav = [
   { component: CNavTitle, name: 'Management' },
   // ─────────────────────────────────────
   {
-    component: CNavGroup,
+    component: CNavItem,
     name: 'Trainers',
+    to: '/trainer/trainerlist',
     icon: <CIcon icon={cilUser} customClassName="nav-icon" />,
-    items: [
-      { component: CNavItem, name: 'Trainer List', to: '/trainer/trainerlist' },
-    ],
   },
   {
-    component: CNavGroup,
+    component: CNavItem,
     name: 'Members',
+    to: '/member/memberlist',
     icon: <CIcon icon={cilUserFollow} customClassName="nav-icon" />,
-    items: [
-      { component: CNavItem, name: 'Member List', to: '/member/memberlist' },
-    ],
   },
 
   // ─────────────────────────────────────
@@ -62,19 +58,17 @@ const _nav = [
     ],
   },
   {
-    component: CNavGroup,
+    component: CNavItem,
     name: 'Orders',
+    to: '/order/orderlist',
     icon: <CIcon icon={cilBasket} customClassName="nav-icon" />,
-    items: [{ component: CNavItem, name: 'Order List', to: '/order/orderlist' }],
   },
   {
-    component: CNavGroup,
+    component: CNavItem,
     name: 'Booking',
+    to: '/booking/bookinglist',
     icon: <CIcon icon={cilBasket} customClassName="nav-icon" />,
-    items: [{ component: CNavItem, name: 'Booking List', to: '/booking/bookinglist' }],
   },
-
-
 
   // ─────────────────────────────────────
   { component: CNavTitle, name: 'Workouts' },
@@ -98,21 +92,14 @@ const _nav = [
     icon: <CIcon icon={cilGroup} customClassName="nav-icon" />,
   },
 
-
-    // ─────────────────────────────────────
+  // ─────────────────────────────────────
   { component: CNavTitle, name: 'Admin' },
   // ─────────────────────────────────────
   {
-    component: CNavGroup,
+    component: CNavItem,
     name: 'Banners',
+    to: '/banner/bannerlist',
     icon: <CIcon icon={cilImage} customClassName="nav-icon" />,
-    items: [
-      {
-        component: CNavItem,
-        name: 'Banner List',
-        to: '/banner/bannerlist',
-      },
-    ],
   },
   {
     component: CNavGroup,
@@ -124,29 +111,26 @@ const _nav = [
         name: 'Translations',
         to: '/languages',
       },
-     
-       {
+      {
         component: CNavItem,
         name: 'Translation Pages',
         to: '/settings/languagespages',
       },
-       {
+      {
         component: CNavItem,
         name: 'Add Terms',
         to: '/settings/addtermandcondition',
       },
-       {
+      {
         component: CNavItem,
         name: 'Add Privacy Policy',
         to: '/settings/addprivacypolicy',
       },
-       {
+      {
         component: CNavItem,
         name: 'Add Support',
         to: '/settings/addsupport',
       },
-
-      
     ],
   },
 ]

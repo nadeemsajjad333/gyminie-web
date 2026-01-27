@@ -488,14 +488,14 @@ const PackagesList = () => {
                   ].map((col) => (
                     <CTableHeaderCell
                       key={col.key}
-                      style={{ cursor: "pointer" }}
+                      style={{ cursor: "pointer", whiteSpace: "nowrap" }} // ✅ prevent wrap
                       onClick={() => handleSort(col.key)}
                     >
-                      {col.label} {getSortArrow(col.key)}
+                      {col.label} <span className="ms-1">{getSortArrow(col.key)}</span>
                     </CTableHeaderCell>
                   ))}
-                  <CTableHeaderCell>Status</CTableHeaderCell>
-                  <CTableHeaderCell>Actions</CTableHeaderCell>
+                  <CTableHeaderCell style={{ whiteSpace: "nowrap" }}>Status</CTableHeaderCell>
+                  <CTableHeaderCell style={{ whiteSpace: "nowrap" }}>Actions</CTableHeaderCell>
                 </CTableRow>
               </CTableHead>
               <CTableBody>

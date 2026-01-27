@@ -480,11 +480,16 @@ const BookingList = () => {
               <CTableHead>
                 <CTableRow className="custom-table-header">
                   {["booking_number", "class", "date", "start_time", "end_time", "duration (in minutes)", "trainer", "member", "package", "status"].map((key) => (
-                    <CTableHeaderCell key={key} onClick={() => handleSort(key)} style={{ cursor: "pointer" }}>
-                      {key.charAt(0).toUpperCase() + key.slice(1)} {getSortArrow(key)}
+                    <CTableHeaderCell
+                      key={key}
+                      onClick={() => handleSort(key)}
+                      style={{ cursor: "pointer", whiteSpace: "nowrap" }} // ✅ prevent wrapping
+                    >
+                      {key.charAt(0).toUpperCase() + key.slice(1)}{" "}
+                      <span className="ms-1">{getSortArrow(key)}</span>
                     </CTableHeaderCell>
                   ))}
-                  <CTableHeaderCell>Actions</CTableHeaderCell>
+                  <CTableHeaderCell style={{ whiteSpace: "nowrap" }}>Actions</CTableHeaderCell>
                 </CTableRow>
               </CTableHead>
               <CTableBody>

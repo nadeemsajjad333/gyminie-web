@@ -13,6 +13,7 @@ import AddGroup from './views/group/addGroup'
 import GroupList from './views/group/GroupWrapper'
 import LanguagesPages from './views/Languages/LanguagesPages'
 import AddMember from './views/member/addMember'
+import MemberDetail from './views/member/MemberDetail'
 import MemberList from './views/member/MemberWrapper'
 import AddOrder from './views/orders/addOrder'
 import OrderList from './views/orders/OrderWrapper'
@@ -41,6 +42,7 @@ const routes = [
   { path: '/member', name: 'Member | Gyminine Gym', element: MemberList },
   { path: '/member/memberlist', name: 'Member List | Gyminine Gym', element: MemberList },
   { path: '/member/addmember', name: 'Add Member | Gyminine Gym', element: AddMember },
+  { path: '/member/memberdetail/:id', name: 'Member Detail | Gyminine Gym', element: MemberDetail },
 
   // Packages
   { path: '/package', name: 'Package | Gyminine Gym', element: PackagesList },

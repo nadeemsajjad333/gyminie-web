@@ -1,6 +1,4 @@
-
-
-
+// src/pages/orders/OrderList.jsx
 import { cilBasket } from "@coreui/icons";
 import CIcon from "@coreui/icons-react";
 import {
@@ -30,6 +28,7 @@ import {
 } from "@coreui/react";
 import { useEffect, useMemo, useState } from "react";
 import { FaEdit, FaFilePdf, FaTrash } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
 import { getMemberListApi } from "../../api/memberApi";
 import { deleteOrderApi, getOrderListApi, updateOrderApi } from "../../api/orderApi";
 import { getPackageListApi } from "../../api/packageApi";
@@ -41,12 +40,14 @@ import AddOrder from "./AddOrderModel";
 
 const OrderList = () => {
   const { showToast } = useToast();
+  const navigate = useNavigate();
 
   const [members, setMembers] = useState([]);
   const [packages, setPackages] = useState([]);
   const [orders, setOrders] = useState([]);
 
   const [filters, setFilters] = useState({
+    id: "",
     member: "",
     package: "",
     status: "",
@@ -55,16 +56,9 @@ const OrderList = () => {
     start_date: "",
     end_date: "",
   });
-  // Add new state for applied filters
-  const [appliedFilters, setAppliedFilters] = useState({
-    member: "",
-    package: "",
-    status: "",
-    price: "",
-    payment_status: "",
-    start_date: "",
-    end_date: "",
-  });
+
+  const [appliedFilters, setAppliedFilters] = useState({ ...filters });
+
   const [sortConfig, setSortConfig] = useState({ key: null, direction: null });
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 25;
@@ -86,6 +80,7 @@ const OrderList = () => {
       setOrders(res.data);
     } catch (err) {
       console.error("Error fetching orders:", err);
+      showToast("Failed to load orders", "danger");
     } finally {
       setLoading(false);
     }
@@ -96,22 +91,6 @@ const OrderList = () => {
   }, []);
 
   // Fetch members & packages
-  // useEffect(() => {
-  //   const fetchData = async () => {
-  //     try {
-  //       const res1 = await getMemberListApi();
-  //       const res2 = await getPackageListApi();
-  //       setMembers(res1.data);
-  //       setPackages(res2.data);
-  //     } catch (err) {
-  //       console.error(err);
-  //       showToast("Failed to fetch dropdown data");
-  //     }
-  //   };
-  //   fetchData();
-  // }, [showToast]);
-
-  // Modify the useEffect to filter packages that have a type
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -120,13 +99,12 @@ const OrderList = () => {
 
         setMembers(res1.data);
 
-        // Filter packages that have a type (type is not null/undefined)
+        // Filter packages that have a type
         const packagesWithType = res2.data.filter(pkg => pkg.type !== null && pkg.type !== undefined);
         setPackages(packagesWithType);
-
       } catch (err) {
         console.error(err);
-        showToast("Failed to fetch dropdown data");
+        showToast("Failed to fetch dropdown data", "danger");
       }
     };
     fetchData();
@@ -153,20 +131,33 @@ const OrderList = () => {
         : "↕";
   };
 
-  // Update handleSearch to apply filters only when Search is clicked
   const handleSearch = () => {
     setAppliedFilters({ ...filters });
     setCurrentPage(1);
   };
 
-  // Smart Pagination with ellipsis
-  const getPageNumbers = (current, total) => {
+  const handleReset = () => {
+    const emptyFilters = {
+      id: "",
+      member: "",
+      package: "",
+      status: "",
+      price: "",
+      payment_status: "",
+      start_date: "",
+      end_date: "",
+    };
+    setFilters(emptyFilters);
+    setAppliedFilters(emptyFilters);
+    setCurrentPage(1);
+  };
+  const getPageNumbers = (currentPage, totalPages) => {
     const delta = 2;
     const range = [];
     const rangeWithDots = [];
 
-    for (let i = 1; i <= total; i++) {
-      if (i === 1 || i === total || (i >= current - delta && i <= current + delta)) {
+    for (let i = 1; i <= totalPages; i++) {
+      if (i === 1 || i === totalPages || (i >= currentPage - delta && i <= currentPage + delta)) {
         range.push(i);
       }
     }
@@ -186,28 +177,14 @@ const OrderList = () => {
 
     return rangeWithDots;
   };
-
-  // Reset clears both filters and appliedFilters
-  const handleReset = () => {
-    const emptyFilters = {
-      member: "",
-      package: "",
-      status: "",
-      price: "",
-      payment_status: "",
-      start_date: "",
-      end_date: "",
-    };
-    setFilters(emptyFilters);
-    setAppliedFilters(emptyFilters);
-    setCurrentPage(1);
-  };
-
-  // Use appliedFilters instead of filters for filtering
   const filteredData = useMemo(() => {
     let data = [...orders];
 
     data = data.filter((order) => {
+      const matchId =
+        !appliedFilters.id ||
+        String(order.id || "").toLowerCase().includes(appliedFilters.id.toLowerCase());
+
       const matchMember =
         !appliedFilters.member ||
         order.member?.toLowerCase().includes(appliedFilters.member.toLowerCase());
@@ -218,7 +195,7 @@ const OrderList = () => {
 
       const matchPrice =
         !appliedFilters.price ||
-        order.price?.includes(appliedFilters.price);
+        String(order.price || "").includes(appliedFilters.price);
 
       const matchStatus =
         !appliedFilters.status ||
@@ -237,13 +214,14 @@ const OrderList = () => {
         order.end_date?.includes(appliedFilters.end_date);
 
       return (
+        matchId &&
         matchMember &&
         matchPackage &&
+        matchPrice &&
         matchStatus &&
         matchPaymentStatus &&
         matchStartDate &&
-        matchEndDate &&
-        matchPrice
+        matchEndDate
       );
     });
 
@@ -268,13 +246,16 @@ const OrderList = () => {
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
-
+// console.log('paginatedData',JSON.stringify(paginatedData))
   const handleFilterChange = (e) => {
     const { name, value } = e.target;
     setFilters((prev) => ({ ...prev, [name]: value }));
   };
 
-  // Update Modal Handlers
+  const handleOrderClick = (order) => {
+    navigate(`/member/memberdetail/${order.user_id}`);  // Navigate to member detail page
+  };
+
   const handleOpenUpdateModal = (order) => {
     setSelectedOrder(order);
     setUpdateForm({
@@ -316,7 +297,7 @@ const OrderList = () => {
       setUpdateModalVisible(false);
     } catch (err) {
       console.error("Error updating order:", err);
-      showToast("Failed to update order");
+      showToast("Failed to update order", "danger");
     }
   };
 
@@ -333,6 +314,7 @@ const OrderList = () => {
       setDeleteModalVisible(false);
     } catch (err) {
       console.error("Error deleting order:", err);
+      showToast("Failed to delete order", "danger");
     }
   };
 
@@ -342,8 +324,16 @@ const OrderList = () => {
       <CCard className="mb-4 shadow-sm">
         <CCardBody>
           <CForm>
-            <CRow className="mb-3">
-              {/* Member filter */}
+            <CRow className="g-3 mb-3">
+              <CCol md={2}>
+                <CFormInput
+                  label="Order ID"
+                  placeholder="Search ID"
+                  name="id"
+                  value={filters.id}
+                  onChange={handleFilterChange}
+                />
+              </CCol>
               <CCol md={3}>
                 <CFormInput
                   label="Member"
@@ -353,8 +343,6 @@ const OrderList = () => {
                   onChange={handleFilterChange}
                 />
               </CCol>
-
-              {/* Package filter */}
               <CCol md={3}>
                 <CFormInput
                   label="Package"
@@ -364,9 +352,7 @@ const OrderList = () => {
                   onChange={handleFilterChange}
                 />
               </CCol>
-
-              {/* Price filter */}
-              <CCol md={3}>
+              <CCol md={2}>
                 <CFormInput
                   label="Price"
                   type="number"
@@ -376,8 +362,7 @@ const OrderList = () => {
                   onChange={handleFilterChange}
                 />
               </CCol>
-              {/* Status dropdown */}
-              <CCol md={3}>
+              <CCol md={2}>
                 <CFormSelect
                   label="Status"
                   name="status"
@@ -390,22 +375,20 @@ const OrderList = () => {
                 </CFormSelect>
               </CCol>
             </CRow>
-            <CRow className="mb-3">
-              {/* Payment Status dropdown */}
-              <CCol md={3}>
+
+            <CRow className="g-3 mb-3">
+              <CCol md={2}>
                 <CFormSelect
                   label="Payment Status"
                   name="payment_status"
                   value={filters.payment_status}
                   onChange={handleFilterChange}
                 >
-                  <option value="">All Payment Status</option>
+                  <option value="">All Payment</option>
                   <option value="paid">Paid</option>
                   <option value="unpaid">Unpaid</option>
                 </CFormSelect>
               </CCol>
-
-              {/* Start Date */}
               <CCol md={3}>
                 <CFormInput
                   label="Start Date"
@@ -415,8 +398,6 @@ const OrderList = () => {
                   onChange={handleFilterChange}
                 />
               </CCol>
-
-              {/* End Date */}
               <CCol md={3}>
                 <CFormInput
                   label="End Date"
@@ -426,19 +407,20 @@ const OrderList = () => {
                   onChange={handleFilterChange}
                 />
               </CCol>
-            </CRow>
 
-            <CRow className="mb-3">
-              <CCol>
-                <CButton color="primary" className="me-2" onClick={handleSearch}>
+              <CCol md={4} className="d-flex align-items-end gap-2">
+                <CButton color="primary" onClick={handleSearch}>
                   Search
                 </CButton>
-                <CButton color="secondary" className="me-2" onClick={handleReset}>
+                <CButton color="secondary" onClick={handleReset}>
                   Reset
                 </CButton>
-              </CCol>
-              <CCol className="d-flex justify-content-end">
-                <CButton color="primary" variant="outline" onClick={() => setAddModalVisible(true)}>
+                <CButton
+                  color="primary"
+                  variant="outline"
+                  className="ms-auto"
+                  onClick={() => setAddModalVisible(true)}
+                >
                   <CIcon icon={cilBasket} className="me-2" />
                   Add Order
                 </CButton>
@@ -452,20 +434,26 @@ const OrderList = () => {
       <CCard className="shadow-sm border-0">
         <CCardBody>
           {loading ? (
-            <Loading text='Fetcing Orders...' />
-
+            <Loading text="Fetching Orders..." />
           ) : (
             <CTable hover responsive align="middle" className="mb-4 border rounded">
               <CTableHead>
                 <CTableRow className="custom-table-header">
+                  <CTableHeaderCell
+                    style={{ cursor: "pointer", minWidth: "90px", whiteSpace: "nowrap" }}
+                    onClick={() => handleSort("id")}
+                  >
+                    ID {getSortArrow("id")}
+                  </CTableHeaderCell>
+
                   {["member", "package", "price", "status", "payment_status", "start_date", "end_date"].map((key) => (
                     <CTableHeaderCell
-                      key={key}
-                      style={{ cursor: "pointer" }}
+                      style={{ cursor: "pointer", whiteSpace: "nowrap" }}
                       onClick={() => handleSort(key)}
                     >
                       {key.charAt(0).toUpperCase() + key.slice(1)} {getSortArrow(key)}
                     </CTableHeaderCell>
+
                   ))}
                   <CTableHeaderCell>Invoice</CTableHeaderCell>
                   <CTableHeaderCell>Actions</CTableHeaderCell>
@@ -475,6 +463,14 @@ const OrderList = () => {
                 {paginatedData.length > 0 ? (
                   paginatedData.map((order) => (
                     <CTableRow key={order.id}>
+                      <CTableDataCell
+                        className="fw-bold text-primary cursor-pointer"
+                        style={{ cursor: "pointer" }}
+                        onClick={() => handleOrderClick(order)}
+                        title={`View order details #${order.id}`}
+                      >
+                        #{order.id}
+                      </CTableDataCell>
                       <CTableDataCell>{order.member}</CTableDataCell>
                       <CTableDataCell>{order.package}</CTableDataCell>
                       <CTableDataCell>{order.price}</CTableDataCell>
@@ -483,17 +479,25 @@ const OrderList = () => {
                       <CTableDataCell>{order.start_date}</CTableDataCell>
                       <CTableDataCell>{order.end_date}</CTableDataCell>
                       <CTableDataCell>
-                        <a href={order.invoice} target="_blank" rel="noopener noreferrer">
-                          <FaFilePdf style={{ color: "red", cursor: "pointer" }} />
-                        </a>
+                        {order.invoice ? (
+                          <a
+                            href={order.invoice}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <FaFilePdf style={{ color: "red", fontSize: "1.3rem" }} />
+                          </a>
+                        ) : (
+                          "-"
+                        )}
                       </CTableDataCell>
                       <CTableDataCell>
                         <FaEdit
-                          className="action-icons edit me-2"
+                          className="action-icons edit me-2 text-primary cursor-pointer"
                           onClick={() => handleOpenUpdateModal(order)}
                         />
                         <FaTrash
-                          className="action-icons delete"
+                          className="action-icons delete text-danger cursor-pointer"
                           onClick={() => handleOpenDeleteModal(order)}
                         />
                       </CTableDataCell>
@@ -501,7 +505,7 @@ const OrderList = () => {
                   ))
                 ) : (
                   <CTableRow>
-                    <CTableDataCell colSpan={10} className="text-center text-muted">
+                    <CTableDataCell colSpan={10} className="text-center text-muted py-4">
                       No orders found.
                     </CTableDataCell>
                   </CTableRow>
@@ -511,10 +515,8 @@ const OrderList = () => {
           )}
 
           {/* Pagination */}
-          {/* Pagination */}
           {totalPages > 1 && (
             <div className="d-flex justify-content-end mt-4">
-
               <CPagination aria-label="Order pagination">
                 <CPaginationItem
                   disabled={currentPage === 1}
@@ -531,7 +533,7 @@ const OrderList = () => {
                 </CPaginationItem>
 
                 {getPageNumbers(currentPage, totalPages).map((page, index) =>
-                  page === '...' ? (
+                  page === "..." ? (
                     <CPaginationItem key={`dots-${index}`} disabled>
                       ...
                     </CPaginationItem>
@@ -598,11 +600,12 @@ const OrderList = () => {
                 <option value="">Select Member</option>
                 {members?.map((m) => (
                   <option key={m.id} value={m.id}>
-                    {m.user.name}
+                    {m.user?.name || m.name}
                   </option>
                 ))}
               </CFormSelect>
             </CInputGroup>
+
             <CInputGroup className="mb-3">
               <CInputGroupText>Package</CInputGroupText>
               <CFormSelect
@@ -619,6 +622,7 @@ const OrderList = () => {
                 ))}
               </CFormSelect>
             </CInputGroup>
+
             <CInputGroup className="mb-3">
               <CInputGroupText>Start Date</CInputGroupText>
               <CFormInput
@@ -629,6 +633,7 @@ const OrderList = () => {
                 required
               />
             </CInputGroup>
+
             <CInputGroup className="mb-3">
               <CInputGroupText>Status</CInputGroupText>
               <CFormSelect
@@ -641,6 +646,7 @@ const OrderList = () => {
                 <option value="active">Active</option>
               </CFormSelect>
             </CInputGroup>
+
             <CInputGroup className="mb-3">
               <CInputGroupText>Payment</CInputGroupText>
               <CFormSelect
@@ -653,6 +659,7 @@ const OrderList = () => {
                 <option value="paid">Paid</option>
               </CFormSelect>
             </CInputGroup>
+
             <div className="d-grid">
               <CButton color="primary" type="submit" disabled={isUpdateDisabled}>
                 Update Order

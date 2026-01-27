@@ -123,10 +123,29 @@
 
 
 
-const Dashboard =()=>{
-  return(
-    <div></div>
-  )
+import { CSpinner } from '@coreui/react'
+import { useEffect, useState } from 'react'
+
+const Dashboard = () => {
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    // simulate short loading delay
+    const timer = setTimeout(() => setLoading(false), 1000) // 1 second
+    return () => clearTimeout(timer)
+  }, [])
+
+  if (loading) {
+    // only show spinner, blank page
+    return (
+      <div className="d-flex justify-content-center align-items-center vh-100">
+        <CSpinner color="primary" style={{ width: '3rem', height: '3rem' }} />
+      </div>
+    )
+  }
+
+  // after loading, show blank page for now
+  return <div></div>
 }
 
 export default Dashboard
