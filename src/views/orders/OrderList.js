@@ -38,6 +38,22 @@ import "../../scss/style.scss";
 import { useToast } from "../../utils/ToastContext";
 import AddOrder from "./AddOrderModel";
 
+// ─── DEBOUNCE HOOK ───────────────────────────────────────────────
+function useDebounce(value, delay = 400) {
+  const [debouncedValue, setDebouncedValue] = useState(value);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(value);
+    }, delay);
+
+    return () => clearTimeout(handler);
+  }, [value, delay]);
+
+  return debouncedValue;
+}
+// ───────────────────────────────────────────────────────────────────
+
 const OrderList = () => {
   const { showToast } = useToast();
   const navigate = useNavigate();
@@ -57,7 +73,14 @@ const OrderList = () => {
     end_date: "",
   });
 
-  const [appliedFilters, setAppliedFilters] = useState({ ...filters });
+  const debouncedFilters = useDebounce(filters, 400);
+
+  const [appliedFilters, setAppliedFilters] = useState(filters);
+
+  useEffect(() => {
+    setAppliedFilters(debouncedFilters);
+    setCurrentPage(1);
+  }, [debouncedFilters]);
 
   const [sortConfig, setSortConfig] = useState({ key: null, direction: null });
   const [currentPage, setCurrentPage] = useState(1);
@@ -77,7 +100,7 @@ const OrderList = () => {
     setLoading(true);
     try {
       const res = await getOrderListApi();
-      setOrders(res.data);
+      setOrders(res.data || []);
     } catch (err) {
       console.error("Error fetching orders:", err);
       showToast("Failed to load orders", "danger");
@@ -90,21 +113,25 @@ const OrderList = () => {
     fetchOrders();
   }, []);
 
-  // Fetch members & packages
+  // Fetch members & packages for dropdowns
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const res1 = await getMemberListApi();
-        const res2 = await getPackageListApi();
+        const [res1, res2] = await Promise.all([
+          getMemberListApi(),
+          getPackageListApi(),
+        ]);
 
-        setMembers(res1.data);
+        setMembers(res1.data || []);
 
-        // Filter packages that have a type
-        const packagesWithType = res2.data.filter(pkg => pkg.type !== null && pkg.type !== undefined);
+        // Only packages with type
+        const packagesWithType = (res2.data || []).filter(
+          (pkg) => pkg.type !== null && pkg.type !== undefined
+        );
         setPackages(packagesWithType);
       } catch (err) {
-        console.error(err);
-        showToast("Failed to fetch dropdown data", "danger");
+        console.error("Error fetching dropdown data:", err);
+        showToast("Failed to fetch members/packages", "danger");
       }
     };
     fetchData();
@@ -124,18 +151,10 @@ const OrderList = () => {
 
   const getSortArrow = (key) => {
     if (sortConfig.key !== key) return "↕";
-    return sortConfig.direction === "asc"
-      ? "↑"
-      : sortConfig.direction === "desc"
-        ? "↓"
-        : "↕";
+    return sortConfig.direction === "asc" ? "↑" : sortConfig.direction === "desc" ? "↓" : "↕";
   };
 
-  const handleSearch = () => {
-    setAppliedFilters({ ...filters });
-    setCurrentPage(1);
-  };
-
+  // Reset filters
   const handleReset = () => {
     const emptyFilters = {
       id: "",
@@ -148,9 +167,10 @@ const OrderList = () => {
       end_date: "",
     };
     setFilters(emptyFilters);
-    setAppliedFilters(emptyFilters);
-    setCurrentPage(1);
+    // debounced → list updates automatically
   };
+
+  // Pagination helper with ellipsis
   const getPageNumbers = (currentPage, totalPages) => {
     const delta = 2;
     const range = [];
@@ -164,54 +184,52 @@ const OrderList = () => {
 
     let prev = null;
     for (let i of range) {
-      if (prev) {
-        if (i - prev === 2) {
-          rangeWithDots.push(prev + 1);
-        } else if (i - prev !== 1) {
-          rangeWithDots.push('...');
-        }
+      if (prev !== null) {
+        if (i - prev === 2) rangeWithDots.push(prev + 1);
+        else if (i - prev !== 1) rangeWithDots.push("...");
       }
       rangeWithDots.push(i);
       prev = i;
     }
-
     return rangeWithDots;
   };
+
+  // Filtering + Sorting
   const filteredData = useMemo(() => {
     let data = [...orders];
 
     data = data.filter((order) => {
       const matchId =
         !appliedFilters.id ||
-        String(order.id || "").toLowerCase().includes(appliedFilters.id.toLowerCase());
+        String(order.id || "").toLowerCase().includes(appliedFilters.id.toLowerCase().trim());
 
       const matchMember =
         !appliedFilters.member ||
-        order.member?.toLowerCase().includes(appliedFilters.member.toLowerCase());
+        (order.member || "").toLowerCase().includes(appliedFilters.member.toLowerCase().trim());
 
       const matchPackage =
         !appliedFilters.package ||
-        order.package?.toLowerCase().includes(appliedFilters.package.toLowerCase());
+        (order.package || "").toLowerCase().includes(appliedFilters.package.toLowerCase().trim());
 
       const matchPrice =
         !appliedFilters.price ||
-        String(order.price || "").includes(appliedFilters.price);
+        String(order.price || "").includes(appliedFilters.price.trim());
 
       const matchStatus =
         !appliedFilters.status ||
-        order.status?.toLowerCase() === appliedFilters.status.toLowerCase();
+        (order.status || "").toLowerCase() === appliedFilters.status.toLowerCase().trim();
 
       const matchPaymentStatus =
         !appliedFilters.payment_status ||
-        order.payment_status?.toLowerCase() === appliedFilters.payment_status.toLowerCase();
+        (order.payment_status || "").toLowerCase() === appliedFilters.payment_status.toLowerCase().trim();
 
       const matchStartDate =
         !appliedFilters.start_date ||
-        order.start_date?.includes(appliedFilters.start_date);
+        (order.start_date || "").includes(appliedFilters.start_date);
 
       const matchEndDate =
         !appliedFilters.end_date ||
-        order.end_date?.includes(appliedFilters.end_date);
+        (order.end_date || "").includes(appliedFilters.end_date);
 
       return (
         matchId &&
@@ -230,8 +248,13 @@ const OrderList = () => {
       data.sort((a, b) => {
         let valA = a[sortConfig.key];
         let valB = b[sortConfig.key];
+
         if (typeof valA === "string") valA = valA.toLowerCase();
         if (typeof valB === "string") valB = valB.toLowerCase();
+
+        valA = valA ?? "";
+        valB = valB ?? "";
+
         if (valA < valB) return sortConfig.direction === "asc" ? -1 : 1;
         if (valA > valB) return sortConfig.direction === "asc" ? 1 : -1;
         return 0;
@@ -246,14 +269,9 @@ const OrderList = () => {
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
-// console.log('paginatedData',JSON.stringify(paginatedData))
-  const handleFilterChange = (e) => {
-    const { name, value } = e.target;
-    setFilters((prev) => ({ ...prev, [name]: value }));
-  };
 
   const handleOrderClick = (order) => {
-    navigate(`/member/memberdetail/${order.user_id}`);  // Navigate to member detail page
+    navigate(`/member/memberdetail/${order.user_id}`);
   };
 
   const handleOpenUpdateModal = (order) => {
@@ -273,12 +291,14 @@ const OrderList = () => {
     const { name, value } = e.target;
     setUpdateForm((prev) => {
       const newForm = { ...prev, [name]: value };
+
       const isSame =
-        newForm.member_id == selectedOrder.member_id &&
-        newForm.package_id == selectedOrder.package_id &&
-        newForm.start_date == selectedOrder.start_date &&
-        newForm.status == selectedOrder.status &&
-        newForm.payment_status == selectedOrder.payment_status;
+        String(newForm.member_id) === String(selectedOrder?.member_id) &&
+        String(newForm.package_id) === String(selectedOrder?.package_id) &&
+        newForm.start_date === selectedOrder?.start_date &&
+        newForm.status === selectedOrder?.status &&
+        newForm.payment_status === selectedOrder?.payment_status;
+
       setIsUpdateDisabled(isSame);
       return newForm;
     });
@@ -288,11 +308,9 @@ const OrderList = () => {
     e.preventDefault();
     try {
       const resp = await updateOrderApi(selectedOrder.id, updateForm);
-      showToast(resp.message, "success");
+      showToast(resp.message || "Order updated", "success");
       setOrders((prev) =>
-        prev.map((o) =>
-          o.id === selectedOrder.id ? { ...o, ...updateForm } : o
-        )
+        prev.map((o) => (o.id === selectedOrder.id ? { ...o, ...updateForm } : o))
       );
       setUpdateModalVisible(false);
     } catch (err) {
@@ -309,7 +327,7 @@ const OrderList = () => {
   const handleDelete = async () => {
     try {
       const resp = await deleteOrderApi(selectedOrder.id);
-      showToast(resp.message, "success");
+      showToast(resp.message || "Order deleted", "success");
       setOrders((prev) => prev.filter((o) => o.id !== selectedOrder.id));
       setDeleteModalVisible(false);
     } catch (err) {
@@ -320,113 +338,108 @@ const OrderList = () => {
 
   return (
     <CContainer className="mt-4">
-      {/* Filters */}
+      {/* Filters – LIVE */}
       <CCard className="mb-4 shadow-sm">
         <CCardBody>
-          <CForm>
-            <CRow className="g-3 mb-3">
-              <CCol md={2}>
-                <CFormInput
-                  label="Order ID"
-                  placeholder="Search ID"
-                  name="id"
-                  value={filters.id}
-                  onChange={handleFilterChange}
-                />
-              </CCol>
-              <CCol md={3}>
-                <CFormInput
-                  label="Member"
-                  placeholder="Search Member"
-                  name="member"
-                  value={filters.member}
-                  onChange={handleFilterChange}
-                />
-              </CCol>
-              <CCol md={3}>
-                <CFormInput
-                  label="Package"
-                  placeholder="Search Package"
-                  name="package"
-                  value={filters.package}
-                  onChange={handleFilterChange}
-                />
-              </CCol>
-              <CCol md={2}>
-                <CFormInput
-                  label="Price"
-                  type="number"
-                  placeholder="Search price"
-                  name="price"
-                  value={filters.price}
-                  onChange={handleFilterChange}
-                />
-              </CCol>
-              <CCol md={2}>
-                <CFormSelect
-                  label="Status"
-                  name="status"
-                  value={filters.status}
-                  onChange={handleFilterChange}
-                >
-                  <option value="">All Status</option>
-                  <option value="active">Active</option>
-                  <option value="inactive">Inactive</option>
-                </CFormSelect>
-              </CCol>
-            </CRow>
+          <CRow className="g-3 mb-3">
+            <CCol md={2}>
+              <CFormInput
+                label="Order ID"
+                placeholder="Search ID..."
+                name="id"
+                value={filters.id}
+                onChange={(e) => setFilters((prev) => ({ ...prev, id: e.target.value }))}
+              />
+            </CCol>
+            <CCol md={3}>
+              <CFormInput
+                label="Member"
+                placeholder="Search Member..."
+                name="member"
+                value={filters.member}
+                onChange={(e) => setFilters((prev) => ({ ...prev, member: e.target.value }))}
+              />
+            </CCol>
+            <CCol md={3}>
+              <CFormInput
+                label="Package"
+                placeholder="Search Package..."
+                name="package"
+                value={filters.package}
+                onChange={(e) => setFilters((prev) => ({ ...prev, package: e.target.value }))}
+              />
+            </CCol>
+            <CCol md={2}>
+              <CFormInput
+                label="Price"
+                type="number"
+                placeholder="Search price..."
+                name="price"
+                value={filters.price}
+                onChange={(e) => setFilters((prev) => ({ ...prev, price: e.target.value }))}
+              />
+            </CCol>
+            <CCol md={2}>
+              <CFormSelect
+                label="Status"
+                name="status"
+                value={filters.status}
+                onChange={(e) => setFilters((prev) => ({ ...prev, status: e.target.value }))}
+              >
+                <option value="">All Status</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </CFormSelect>
+            </CCol>
+          </CRow>
 
-            <CRow className="g-3 mb-3">
-              <CCol md={2}>
-                <CFormSelect
-                  label="Payment Status"
-                  name="payment_status"
-                  value={filters.payment_status}
-                  onChange={handleFilterChange}
-                >
-                  <option value="">All Payment</option>
-                  <option value="paid">Paid</option>
-                  <option value="unpaid">Unpaid</option>
-                </CFormSelect>
-              </CCol>
-              <CCol md={3}>
-                <CFormInput
-                  label="Start Date"
-                  type="date"
-                  name="start_date"
-                  value={filters.start_date}
-                  onChange={handleFilterChange}
-                />
-              </CCol>
-              <CCol md={3}>
-                <CFormInput
-                  label="End Date"
-                  type="date"
-                  name="end_date"
-                  value={filters.end_date}
-                  onChange={handleFilterChange}
-                />
-              </CCol>
+          <CRow className="g-3 mb-3">
+            <CCol md={2}>
+              <CFormSelect
+                label="Payment Status"
+                name="payment_status"
+                value={filters.payment_status}
+                onChange={(e) => setFilters((prev) => ({ ...prev, payment_status: e.target.value }))}
+              >
+                <option value="">All Payment</option>
+                <option value="paid">Paid</option>
+                <option value="unpaid">Unpaid</option>
+              </CFormSelect>
+            </CCol>
+            <CCol md={3}>
+              <CFormInput
+                label="Start Date"
+                type="date"
+                name="start_date"
+                value={filters.start_date}
+                onChange={(e) => setFilters((prev) => ({ ...prev, start_date: e.target.value }))}
+              />
+            </CCol>
+            <CCol md={3}>
+              <CFormInput
+                label="End Date"
+                type="date"
+                name="end_date"
+                value={filters.end_date}
+                onChange={(e) => setFilters((prev) => ({ ...prev, end_date: e.target.value }))}
+              />
+            </CCol>
 
-              <CCol md={4} className="d-flex align-items-end gap-2">
-                <CButton color="primary" onClick={handleSearch}>
-                  Search
-                </CButton>
-                <CButton color="secondary" onClick={handleReset}>
-                  Reset
-                </CButton>
-                <CButton
-                  color="primary"
-                  variant="outline"
-                  className="ms-auto"
-                  onClick={() => setAddModalVisible(true)}
-                >
-                  <CIcon icon={cilBasket} className="me-2" />
-                  Add Order
-                </CButton>
-              </CCol>
-            </CRow>
-          </CForm>
+            <CCol md={4} className="d-flex align-items-end gap-2">
+              <CButton color="secondary" onClick={handleReset}>
+                Reset
+              </CButton>
+              <CButton
+                color="primary"
+                variant="outline"
+                className="ms-auto"
+                onClick={() => setAddModalVisible(true)}
+              >
+                <CIcon icon={cilBasket} className="me-2" />
+                Add Order
+              </CButton>
+            </CCol>
+          </CRow>
         </CCardBody>
       </CCard>
 
@@ -448,17 +461,19 @@ const OrderList = () => {
 
                   {["member", "package", "price", "status", "payment_status", "start_date", "end_date"].map((key) => (
                     <CTableHeaderCell
+                      key={key}
                       style={{ cursor: "pointer", whiteSpace: "nowrap" }}
                       onClick={() => handleSort(key)}
                     >
-                      {key.charAt(0).toUpperCase() + key.slice(1)} {getSortArrow(key)}
+                      {key.charAt(0).toUpperCase() + key.slice(1).replace("_", " ")}{" "}
+                      {getSortArrow(key)}
                     </CTableHeaderCell>
-
                   ))}
                   <CTableHeaderCell>Invoice</CTableHeaderCell>
                   <CTableHeaderCell>Actions</CTableHeaderCell>
                 </CTableRow>
               </CTableHead>
+
               <CTableBody>
                 {paginatedData.length > 0 ? (
                   paginatedData.map((order) => (
@@ -467,7 +482,7 @@ const OrderList = () => {
                         className="fw-bold text-primary cursor-pointer"
                         style={{ cursor: "pointer" }}
                         onClick={() => handleOrderClick(order)}
-                        title={`View order details #${order.id}`}
+                        title={`View member details for order #${order.id}`}
                       >
                         #{order.id}
                       </CTableDataCell>
@@ -527,7 +542,7 @@ const OrderList = () => {
 
                 <CPaginationItem
                   disabled={currentPage === 1}
-                  onClick={() => setCurrentPage(currentPage - 1)}
+                  onClick={() => setCurrentPage((p) => p - 1)}
                 >
                   Previous
                 </CPaginationItem>
@@ -550,7 +565,7 @@ const OrderList = () => {
 
                 <CPaginationItem
                   disabled={currentPage === totalPages}
-                  onClick={() => setCurrentPage(currentPage + 1)}
+                  onClick={() => setCurrentPage((p) => p + 1)}
                 >
                   Next
                 </CPaginationItem>
@@ -669,7 +684,7 @@ const OrderList = () => {
         </CModalBody>
       </CModal>
 
-      {/* Delete Modal */}
+      {/* Delete Confirmation */}
       <ConfirmationModal
         visible={deleteModalVisible}
         onClose={() => setDeleteModalVisible(false)}

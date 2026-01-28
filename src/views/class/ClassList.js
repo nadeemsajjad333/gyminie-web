@@ -39,6 +39,22 @@ import "../../scss/style.scss";
 import { useToast } from "../../utils/ToastContext";
 import AddClass from "./AddClassModal";
 
+// ─── DEBOUNCE HOOK ───────────────────────────────────────────────
+function useDebounce(value, delay = 400) {
+  const [debouncedValue, setDebouncedValue] = useState(value);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(value);
+    }, delay);
+
+    return () => clearTimeout(handler);
+  }, [value, delay]);
+
+  return debouncedValue;
+}
+// ───────────────────────────────────────────────────────────────────
+
 const ClassList = () => {
   const { showToast } = useToast();
 
@@ -48,7 +64,16 @@ const ClassList = () => {
     trainer: "",
     exercise: "",
   });
-  const [appliedFilters, setAppliedFilters] = useState({ ...filters });
+
+  const debouncedFilters = useDebounce(filters, 400);
+
+  const [appliedFilters, setAppliedFilters] = useState(filters);
+
+  useEffect(() => {
+    setAppliedFilters(debouncedFilters);
+    setCurrentPage(1);
+  }, [debouncedFilters]);
+
   const [sortConfig, setSortConfig] = useState({ key: null, direction: null });
   const [currentPage, setCurrentPage] = useState(1);
   const [classes, setClasses] = useState([]);
@@ -68,35 +93,24 @@ const ClassList = () => {
   const [timeErrors, setTimeErrors] = useState({});
 
   // Get today's date in YYYY-MM-DD format
-  const getTodayDate = () => {
-    return new Date().toISOString().split("T")[0];
-  };
+  const getTodayDate = () => new Date().toISOString().split("T")[0];
 
   // Get current time in HH:MM format
   const getCurrentTime = () => {
     const now = new Date();
-    return `${now.getHours().toString().padStart(2, "0")}:${now
-      .getMinutes()
-      .toString()
-      .padStart(2, "0")}`;
+    return `${now.getHours().toString().padStart(2, "0")}:${now.getMinutes().toString().padStart(2, "0")}`;
   };
 
-  // Calculate end time based on start time and duration
+  // Calculate end time
   const calculateEndTime = (startTime, duration) => {
     if (!startTime || !duration) return "";
-
     try {
       const [hours, minutes] = startTime.split(":").map(Number);
       const totalMinutes = hours * 60 + minutes + Number(duration);
-
       const endHours = Math.floor(totalMinutes / 60);
       const endMinutes = totalMinutes % 60;
-
-      return `${endHours.toString().padStart(2, "0")}:${endMinutes
-        .toString()
-        .padStart(2, "0")}`;
-    } catch (error) {
-      console.error("Error calculating end time:", error);
+      return `${endHours.toString().padStart(2, "0")}:${endMinutes.toString().padStart(2, "0")}`;
+    } catch {
       return "";
     }
   };
@@ -107,17 +121,14 @@ const ClassList = () => {
     const today = getTodayDate();
     const currentTime = getCurrentTime();
 
-    // Check if date is in the past
     if (date && date < today) {
       errors.date = "Cannot select a past date";
     }
 
-    // Check if start time is in the past for today's date
     if (date === today && startTime && startTime < currentTime) {
       errors.startTime = "Cannot select a past time for today";
     }
 
-    // Check if start time is reasonable (e.g., between 5 AM and 10 PM)
     if (startTime) {
       const [hours] = startTime.split(":").map(Number);
       if (hours < 5 || hours > 22) {
@@ -126,51 +137,6 @@ const ClassList = () => {
     }
 
     return errors;
-  };
-
-  // Update end time when start time or duration changes
-  const handleTimeChange = (field, value) => {
-    const newForm = { ...updateForm, [field]: value };
-
-    // Recalculate end time if either start_time or duration changes
-    if (field === "start_time" || field === "duration") {
-      const startTime = field === "start_time" ? value : newForm.start_time;
-      const duration = field === "duration" ? value : newForm.duration;
-
-      if (startTime && duration) {
-        newForm.end_time = calculateEndTime(startTime, duration);
-      }
-    }
-
-    // Validate time constraints
-    const errors = validateTimeConstraints(newForm.date, newForm.start_time);
-    setTimeErrors(errors);
-
-    setUpdateForm(newForm);
-    setIsUpdateDisabled(false);
-  };
-
-  // Validate all fields before submission
-  const validateUpdateForm = () => {
-    const { exercise_id, trainer_id, date, start_time, duration, slots } = updateForm;
-
-    // Check required fields
-    if (!exercise_id || !trainer_id || !date || !start_time || !duration || !slots) {
-      return false;
-    }
-
-    // Check time constraints
-    const errors = validateTimeConstraints(date, start_time);
-    if (Object.keys(errors).length > 0) {
-      return false;
-    }
-
-    // Check positive values
-    if (duration <= 0 || slots <= 0) {
-      return false;
-    }
-
-    return true;
   };
 
   // Fetch Classes
@@ -221,36 +187,36 @@ const ClassList = () => {
     });
   };
 
-  // Handle Search
-  const handleSearch = () => {
-    setAppliedFilters(filters);
-    setCurrentPage(1);
+  const getSortArrow = (key) => {
+    if (sortConfig.key !== key) return "↕";
+    return sortConfig.direction === "asc" ? "↑" : sortConfig.direction === "desc" ? "↓" : "↕";
   };
 
-  // Handle Reset
+  // Reset filters
   const handleResetFilters = () => {
     const empty = { name: "", date: "", trainer: "", exercise: "" };
     setFilters(empty);
-    setAppliedFilters(empty);
-    setCurrentPage(1);
+    // debounced → list updates automatically
   };
 
+  // Filtering + Sorting
   const filteredData = useMemo(() => {
     let data = [...classes];
+
     data = data.filter((cls) => {
       return (
         (!appliedFilters.name ||
-          cls.name?.toLowerCase().includes(appliedFilters.name.toLowerCase())) &&
+          cls.name?.toLowerCase().includes(appliedFilters.name.toLowerCase().trim())) &&
         (!appliedFilters.date ||
-          cls.date?.toLowerCase().includes(appliedFilters.date.toLowerCase())) &&
+          cls.date?.includes(appliedFilters.date.trim())) &&
         (!appliedFilters.trainer ||
           cls.trainer?.user?.name
             ?.toLowerCase()
-            .includes(appliedFilters.trainer.toLowerCase())) &&
+            .includes(appliedFilters.trainer.toLowerCase().trim())) &&
         (!appliedFilters.exercise ||
           cls.exercise?.name
             ?.toLowerCase()
-            .includes(appliedFilters.exercise.toLowerCase()))
+            .includes(appliedFilters.exercise.toLowerCase().trim()))
       );
     });
 
@@ -258,8 +224,21 @@ const ClassList = () => {
       data.sort((a, b) => {
         let valA = a[sortConfig.key];
         let valB = b[sortConfig.key];
+
+        if (sortConfig.key === "trainer") {
+          valA = a.trainer?.user?.name || "";
+          valB = b.trainer?.user?.name || "";
+        } else if (sortConfig.key === "exercise") {
+          valA = a.exercise?.name || "";
+          valB = b.exercise?.name || "";
+        }
+
         if (typeof valA === "string") valA = valA.toLowerCase();
         if (typeof valB === "string") valB = valB.toLowerCase();
+
+        valA = valA ?? "";
+        valB = valB ?? "";
+
         if (valA < valB) return sortConfig.direction === "asc" ? -1 : 1;
         if (valA > valB) return sortConfig.direction === "asc" ? 1 : -1;
         return 0;
@@ -275,26 +254,45 @@ const ClassList = () => {
     currentPage * itemsPerPage
   );
 
-  const getSortArrow = (key) => {
-    if (sortConfig.key !== key) return "↕";
-    return sortConfig.direction === "asc"
-      ? "↑"
-      : sortConfig.direction === "desc"
-        ? "↓"
-        : "↕";
+  // Time change handler (used in update modal)
+  const handleTimeChange = (field, value) => {
+    const newForm = { ...updateForm, [field]: value };
+
+    if (field === "start_time" || field === "duration") {
+      const startTime = field === "start_time" ? value : newForm.start_time;
+      const duration = field === "duration" ? value : newForm.duration;
+      if (startTime && duration) {
+        newForm.end_time = calculateEndTime(startTime, duration);
+      }
+    }
+
+    const errors = validateTimeConstraints(newForm.date, newForm.start_time);
+    setTimeErrors(errors);
+
+    setUpdateForm(newForm);
+    setIsUpdateDisabled(false);
   };
 
-  // Add Class
+  const validateUpdateForm = () => {
+    const { exercise_id, trainer_id, date, start_time, duration, slots } = updateForm;
+    if (!exercise_id || !trainer_id || !date || !start_time || !duration || !slots) return false;
+
+    const errors = validateTimeConstraints(date, start_time);
+    if (Object.keys(errors).length > 0) return false;
+
+    if (Number(duration) <= 0 || Number(slots) <= 0) return false;
+
+    return true;
+  };
+
   const handleCloseAddModel = () => {
     setAddModalVisible(false);
     fetchClasses();
   };
 
-  // Open Update Modal
   const handleOpenUpdateModal = (cls) => {
     setSelectedClass(cls);
 
-    // Calculate end time if not provided
     let endTime = cls.end_time?.slice(0, 5);
     if (!endTime && cls.start_time && cls.duration) {
       endTime = calculateEndTime(cls.start_time?.slice(0, 5), cls.duration);
@@ -315,7 +313,6 @@ const ClassList = () => {
 
     setUpdateForm(initialForm);
 
-    // Validate the existing data
     const errors = validateTimeConstraints(cls.date, cls.start_time?.slice(0, 5));
     setTimeErrors(errors);
 
@@ -323,16 +320,9 @@ const ClassList = () => {
     setUpdateModalVisible(true);
   };
 
-  // Handle Update Changes
   const handleUpdateChange = (field, value) => {
-    if (field === "start_time" || field === "duration") {
+    if (field === "start_time" || field === "duration" || field === "date") {
       handleTimeChange(field, value);
-    } else if (field === "date") {
-      const newForm = { ...updateForm, [field]: value };
-      const errors = validateTimeConstraints(value, newForm.start_time);
-      setTimeErrors(errors);
-      setUpdateForm(newForm);
-      setIsUpdateDisabled(false);
     } else {
       setUpdateForm((prev) => {
         const newForm = { ...prev, [field]: value };
@@ -342,9 +332,7 @@ const ClassList = () => {
     }
   };
 
-  // Submit Update
   const handleUpdateSubmit = async () => {
-    // Validate form before submission
     if (!validateUpdateForm()) {
       showToast("Please fix all validation errors", "danger");
       return;
@@ -358,20 +346,22 @@ const ClassList = () => {
         duration: Number(updateForm.duration),
         slots: Number(updateForm.slots),
       };
+
       const resp = await updateClassApi(selectedClass.id, payload);
       showToast("Class updated successfully!", "success");
+
       setClasses((prev) =>
-        prev.map((c) => (c.id === selectedClass.id ? resp : c))
+        prev.map((c) => (c.id === selectedClass.id ? { ...c, ...payload } : c))
       );
+
       setUpdateModalVisible(false);
-      setTimeErrors({}); // Clear errors
+      setTimeErrors({});
     } catch (err) {
       console.error(err);
       showToast("Failed to update class", "danger");
     }
   };
 
-  // Delete Class
   const handleOpenDeleteModal = (cls) => {
     setSelectedClass(cls);
     setDeleteModalVisible(true);
@@ -396,21 +386,16 @@ const ClassList = () => {
 
   return (
     <CContainer className="mt-4">
-      {/* Filters */}
+      {/* Filters – LIVE */}
       <CCard className="shadow-sm mb-4">
         <CCardBody>
-          <CRow className="mb-3">
+          <CRow className="mb-3 g-3">
             <CCol md={3}>
               <CFormInput
                 label="Name"
-                placeholder="Search by Name"
+                placeholder="Search by Name..."
                 value={filters.name}
-                onChange={(e) =>
-                  setFilters((prev) => ({
-                    ...prev,
-                    name: e.target.value,
-                  }))
-                }
+                onChange={(e) => setFilters((prev) => ({ ...prev, name: e.target.value }))}
               />
             </CCol>
             <CCol md={3}>
@@ -418,46 +403,29 @@ const ClassList = () => {
                 label="Date"
                 type="date"
                 value={filters.date}
-                onChange={(e) =>
-                  setFilters((prev) => ({
-                    ...prev,
-                    date: e.target.value,
-                  }))
-                }
+                onChange={(e) => setFilters((prev) => ({ ...prev, date: e.target.value }))}
               />
             </CCol>
             <CCol md={3}>
               <CFormInput
                 label="Trainer"
-                placeholder="Search by Trainer"
+                placeholder="Search by Trainer..."
                 value={filters.trainer}
-                onChange={(e) =>
-                  setFilters((prev) => ({
-                    ...prev,
-                    trainer: e.target.value,
-                  }))
-                }
+                onChange={(e) => setFilters((prev) => ({ ...prev, trainer: e.target.value }))}
               />
             </CCol>
             <CCol md={3}>
               <CFormInput
                 label="Exercise"
-                placeholder="Search by Exercise"
+                placeholder="Search by Exercise..."
                 value={filters.exercise}
-                onChange={(e) =>
-                  setFilters((prev) => ({
-                    ...prev,
-                    exercise: e.target.value,
-                  }))
-                }
+                onChange={(e) => setFilters((prev) => ({ ...prev, exercise: e.target.value }))}
               />
             </CCol>
           </CRow>
+
           <CRow className="mb-3">
-            <CCol className="d-flex">
-              <CButton color="primary" className="me-2" onClick={handleSearch}>
-                Search
-              </CButton>
+            <CCol className="d-flex gap-2">
               <CButton color="secondary" onClick={handleResetFilters}>
                 Reset
               </CButton>
@@ -480,58 +448,45 @@ const ClassList = () => {
       <CCard className="shadow-sm border-0">
         <CCardBody>
           {loading ? (
-            <Loading text='Fetcing Classes...' />
-
+            <Loading text="Fetching Classes..." />
           ) : (
-            <CTable
-              hover
-              responsive
-              align="middle"
-              className="mb-4 border rounded"
-            >
+            <CTable hover responsive align="middle" className="mb-4 border rounded">
               <CTableHead>
                 <CTableRow className="custom-table-header">
-                  {["name", "date", "start_time", "duration", "slots"].map(
-                    (key) => (
-                      <CTableHeaderCell
-                        key={key}
-                        style={{ cursor: "pointer" }}
-                        onClick={() => handleSort(key)}
-                      >
-                        {key.charAt(0).toUpperCase() + key.slice(1)}{" "}
-                        {getSortArrow(key)}
-                      </CTableHeaderCell>
-                    )
-                  )}
+                  {["name", "date", "start_time", "duration", "slots"].map((key) => (
+                    <CTableHeaderCell
+                      key={key}
+                      style={{ cursor: "pointer" }}
+                      onClick={() => handleSort(key)}
+                    >
+                      {key.charAt(0).toUpperCase() + key.slice(1)}{" "}
+                      {getSortArrow(key)}
+                    </CTableHeaderCell>
+                  ))}
                   <CTableHeaderCell>Trainer</CTableHeaderCell>
                   <CTableHeaderCell>Exercise</CTableHeaderCell>
                   <CTableHeaderCell>Actions</CTableHeaderCell>
                 </CTableRow>
               </CTableHead>
+
               <CTableBody>
                 {paginatedData.length > 0 ? (
                   paginatedData.map((cls) => (
                     <CTableRow key={cls.id}>
                       <CTableDataCell>{cls.name}</CTableDataCell>
                       <CTableDataCell>{cls.date}</CTableDataCell>
-                      <CTableDataCell>
-                        {cls.start_time?.slice(0, 5)}
-                      </CTableDataCell>
+                      <CTableDataCell>{cls.start_time?.slice(0, 5)}</CTableDataCell>
                       <CTableDataCell>{cls.duration} mins</CTableDataCell>
                       <CTableDataCell>{cls.slots}</CTableDataCell>
-                      <CTableDataCell>
-                        {cls.trainer?.user?.name || "N/A"}
-                      </CTableDataCell>
-                      <CTableDataCell>
-                        {cls.exercise?.name || "N/A"}
-                      </CTableDataCell>
+                      <CTableDataCell>{cls.trainer?.user?.name || "N/A"}</CTableDataCell>
+                      <CTableDataCell>{cls.exercise?.name || "N/A"}</CTableDataCell>
                       <CTableDataCell>
                         <FaEdit
-                          className="action-icons edit me-2"
+                          className="action-icons edit me-2 cursor-pointer"
                           onClick={() => handleOpenUpdateModal(cls)}
                         />
                         <FaTrash
-                          className="action-icons delete"
+                          className="action-icons delete cursor-pointer"
                           onClick={() => handleOpenDeleteModal(cls)}
                         />
                       </CTableDataCell>
@@ -539,10 +494,7 @@ const ClassList = () => {
                   ))
                 ) : (
                   <CTableRow>
-                    <CTableDataCell
-                      colSpan={8}
-                      className="text-center text-muted"
-                    >
+                    <CTableDataCell colSpan={8} className="text-center text-muted py-4">
                       No classes found.
                     </CTableDataCell>
                   </CTableRow>
@@ -553,28 +505,50 @@ const ClassList = () => {
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="d-flex justify-content-end">
-              <CPagination>
+            <div className="d-flex justify-content-end mt-4">
+              <CPagination aria-label="Class pagination">
+                <CPaginationItem
+                  disabled={currentPage === 1}
+                  onClick={() => setCurrentPage(1)}
+                >
+                  First
+                </CPaginationItem>
+
                 <CPaginationItem
                   disabled={currentPage === 1}
                   onClick={() => setCurrentPage((p) => p - 1)}
                 >
-                  &laquo;
+                  Previous
                 </CPaginationItem>
-                {Array.from({ length: totalPages }, (_, i) => (
-                  <CPaginationItem
-                    key={i}
-                    active={i + 1 === currentPage}
-                    onClick={() => setCurrentPage(i + 1)}
-                  >
-                    {i + 1}
-                  </CPaginationItem>
-                ))}
+
+                {getPageNumbers(currentPage, totalPages).map((page, index) =>
+                  page === "..." ? (
+                    <CPaginationItem key={`dots-${index}`} disabled>
+                      ...
+                    </CPaginationItem>
+                  ) : (
+                    <CPaginationItem
+                      key={page}
+                      active={page === currentPage}
+                      onClick={() => setCurrentPage(page)}
+                    >
+                      {page}
+                    </CPaginationItem>
+                  )
+                )}
+
                 <CPaginationItem
                   disabled={currentPage === totalPages}
                   onClick={() => setCurrentPage((p) => p + 1)}
                 >
-                  &raquo;
+                  Next
+                </CPaginationItem>
+
+                <CPaginationItem
+                  disabled={currentPage === totalPages}
+                  onClick={() => setCurrentPage(totalPages)}
+                >
+                  Last
                 </CPaginationItem>
               </CPagination>
             </div>
@@ -583,31 +557,20 @@ const ClassList = () => {
       </CCard>
 
       {/* Add Modal */}
-      <CModal
-        visible={addModalVisible}
-        onClose={() => setAddModalVisible(false)}
-        size="lg"
-      >
+      <CModal visible={addModalVisible} onClose={handleCloseAddModel} size="lg">
         <CModalHeader closeButton>
           <CModalTitle>Add Class</CModalTitle>
         </CModalHeader>
         <CModalBody>
-          <AddClass
-            onClose={handleCloseAddModel}
-            onSuccess={(newClass) => console.log("Class added:", newClass)}
-          />
+          <AddClass onClose={handleCloseAddModel} onSuccess={() => fetchClasses()} />
         </CModalBody>
       </CModal>
 
       {/* Update Modal */}
-      <CModal
-        visible={updateModalVisible}
-        onClose={() => {
-          setUpdateModalVisible(false);
-          setTimeErrors({}); // Clear errors when modal closes
-        }}
-        size="lg"
-      >
+      <CModal visible={updateModalVisible} onClose={() => {
+        setUpdateModalVisible(false);
+        setTimeErrors({});
+      }} size="lg">
         <CModalHeader closeButton>
           <CModalTitle>Update Class</CModalTitle>
         </CModalHeader>
@@ -668,7 +631,6 @@ const ClassList = () => {
               placeholder="Enter class description"
               rows={5}
             />
-
           </div>
 
           <div className="mb-3">
@@ -707,7 +669,7 @@ const ClassList = () => {
                 value={updateForm.duration || ""}
                 onChange={(e) => handleUpdateChange("duration", e.target.value)}
                 min="1"
-                max="240" // 4 hours maximum
+                max="240"
                 required
               />
               <small className="text-muted">Maximum 240 minutes (4 hours)</small>
@@ -735,7 +697,7 @@ const ClassList = () => {
               value={updateForm.slots || ""}
               onChange={(e) => handleUpdateChange("slots", e.target.value)}
               min="1"
-              max="50" // Reasonable maximum
+              max="50"
               required
             />
             <small className="text-muted">Maximum 50 slots</small>
@@ -761,7 +723,7 @@ const ClassList = () => {
         </CModalFooter>
       </CModal>
 
-      {/* Delete Modal */}
+      {/* Delete Confirmation */}
       <ConfirmationModal
         visible={deleteModalVisible}
         onClose={() => setDeleteModalVisible(false)}

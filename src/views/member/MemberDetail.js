@@ -170,6 +170,10 @@ const MemberDetail = () => {
                   <div>{member?.gender ? member.gender.charAt(0).toUpperCase() + member.gender.slice(1) : "—"}</div>
                 </div>
                 <div>
+                  <strong>Nationality:</strong>
+                  <div>{member?.nationality || "—"}</div>
+                </div>
+                <div>
                   <strong>Date of Birth:</strong>
                   <div>{member?.date_of_birth || "—"}</div>
                 </div>
