@@ -61,7 +61,7 @@ const OrderList = () => {
   const [members, setMembers] = useState([]);
   const [packages, setPackages] = useState([]);
   const [orders, setOrders] = useState([]);
-
+  console.log("Orders:", JSON.stringify(orders));
   const [filters, setFilters] = useState({
     id: "",
     member: "",
