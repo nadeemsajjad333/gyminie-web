@@ -1,4 +1,5 @@
-import React, { useState } from 'react'
+import { cilEnvelopeClosed, cilHome, cilPhone, cilUser } from '@coreui/icons'
+import CIcon from '@coreui/icons-react'
 import {
     CButton,
     CCard,
@@ -6,14 +7,13 @@ import {
     CCol,
     CForm,
     CFormInput,
-    CFormTextarea,
     CFormSelect,
+    CFormTextarea,
     CInputGroup,
     CInputGroupText,
     CRow,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilUser, cilPhone, cilEnvelopeClosed, cilHome } from '@coreui/icons'
+import { useState } from 'react'
 import { useDispatch } from 'react-redux'
 import { addMember } from '../../slice/memberSlice'
 import { useToast } from '../../utils/ToastContext'
@@ -47,7 +47,7 @@ const AddMember = ({ onClose, onSuccess }) => {
             onClose()
         } catch (err) {
             console.error(err)
-            showToast('Error adding member')
+            showToast(err.message||'Error adding member')
         }
     }
 
