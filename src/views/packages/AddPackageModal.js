@@ -83,7 +83,7 @@ const AddPackages = ({ onClose, onSuccess }) => {
       onClose();
     } catch (err) {
       console.error(err);
-      showToast("Error adding package", "danger");
+      showToast(err.message || "Error adding package", "danger");
     }
   };
 

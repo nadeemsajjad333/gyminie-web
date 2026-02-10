@@ -40,7 +40,7 @@ const today = new Date().toISOString().split("T")[0];
       onClose() // close modal
     } catch (err) {
       console.error(err)
-      showToast('Error adding order')
+      showToast(err.message||'Error adding order')
     }
   }
 

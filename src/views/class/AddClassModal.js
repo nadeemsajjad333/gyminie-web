@@ -48,7 +48,7 @@ const AddClass = ({ onClose, onSuccess }) => {
                 setTrainers(trainerRes?.data || [])
             } catch (err) {
                 console.error(err)
-                showToast('Failed to fetch dropdown data', 'danger')
+                showToast(err.message || 'Failed to fetch dropdown data', 'danger')
             }
         }
 

@@ -45,7 +45,7 @@ const AddExerciseModal = () => {
         setGroups(filter || [])
       } catch (err) {
         console.error(err)
-        showToast('Failed to load groups', 'danger')
+        showToast(err.message || 'Failed to load groups', 'danger')
       } finally {
         setLoadingGroups(false)
       }
