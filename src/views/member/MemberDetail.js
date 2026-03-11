@@ -191,6 +191,8 @@ const MemberDetail = () => {
       case "freeze":
       case "frozen":
         return <CBadge color="warning">Frozen</CBadge>;
+          case "pending":
+        return <CBadge color="warning">Pending</CBadge>;
       default:
         return <CBadge color="warning">Unknown</CBadge>;
     }
