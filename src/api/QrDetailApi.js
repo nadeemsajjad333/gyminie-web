@@ -38,7 +38,7 @@ export const getUserAllDetail = async ({ user_id, }) => {
     const response = await api.post('/admin/user/full-details', {
       user_id,
     });
-    console.log('response of all data of user',JSON.stringify(response.data))
+    // console.log('response of all data of user',JSON.stringify(response.data))
     return response.data;
   } catch (error) {
     console.error('user detail error:', error);

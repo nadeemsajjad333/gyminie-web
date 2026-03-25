@@ -1,3 +1,4 @@
+// src/pages/trainers/TrainerList.jsx  (or wherever your path is)
 import { cilUserFollow } from "@coreui/icons";
 import CIcon from "@coreui/icons-react";
 import {
@@ -35,10 +36,27 @@ import { deleteTrainer, fetchTrainers, updateTrainer } from "../../slice/trainer
 import { useToast } from "../../utils/ToastContext";
 import AddTrainer from "./AddTrainerModal";
 
+// ─── DEBOUNCE HOOK ───────────────────────────────────────────────
+function useDebounce(value, delay = 400) {
+  const [debouncedValue, setDebouncedValue] = useState(value);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(value);
+    }, delay);
+
+    return () => clearTimeout(handler);
+  }, [value, delay]);
+
+  return debouncedValue;
+}
+// ───────────────────────────────────────────────────────────────────
+
 const TrainerList = () => {
   const { showToast } = useToast();
   const dispatch = useDispatch();
   const navigate = useNavigate();
+
   const specializations = [
     "All",
     "Strength Training",
@@ -50,11 +68,11 @@ const TrainerList = () => {
     "Zumba",
   ];
 
-  // const [trainers, setTrainers] = useState([]);
-  const { items: trainers, loading } = useSelector((state) => state.trainers)
+  const { items: trainers, loading } = useSelector((state) => state.trainers);
   const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 25;
 
-  // Search Filters
+  // Live filters (what user is typing)
   const [filters, setFilters] = useState({
     name: "",
     email: "",
@@ -63,12 +81,22 @@ const TrainerList = () => {
     experience_years: "",
     bio: "",
   });
-  // console.log(filters.phone_number)
-  const [appliedFilters, setAppliedFilters] = useState({ ...filters });
 
-  // Sorting State
+  // Debounced version used for actual filtering
+  const debouncedFilters = useDebounce(filters, 400);
+
+  // Applied filters (what is currently filtering the list)
+  const [appliedFilters, setAppliedFilters] = useState(filters);
+
+  useEffect(() => {
+    setAppliedFilters(debouncedFilters);
+    setCurrentPage(1); // reset to first page on filter change
+  }, [debouncedFilters]);
+
+  // Sorting
   const [sortConfig, setSortConfig] = useState({ key: null, direction: null });
   const [expandedBioId, setExpandedBioId] = useState(null);
+
   // Modal states
   const [updateModalVisible, setUpdateModalVisible] = useState(false);
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
@@ -77,25 +105,23 @@ const TrainerList = () => {
   const [updateForm, setUpdateForm] = useState({});
   const [isUpdateDisabled, setIsUpdateDisabled] = useState(true);
 
-  const itemsPerPage = 25;
-
   // Fetch trainers
-  const getTrainers = useCallback(async () => {
-    dispatch(fetchTrainers())
-  }, [dispatch])
+  const getTrainers = useCallback(() => {
+    dispatch(fetchTrainers());
+  }, [dispatch]);
 
   useEffect(() => {
     getTrainers();
   }, [getTrainers]);
 
   useEffect(() => {
-    const totalPages = Math.ceil(trainers.length / itemsPerPage)
+    const totalPages = Math.ceil(trainers.length / itemsPerPage);
     if (currentPage > totalPages) {
-      setCurrentPage(totalPages || 1)
+      setCurrentPage(totalPages || 1);
     }
-  }, [trainers, itemsPerPage, currentPage])
+  }, [trainers, itemsPerPage, currentPage]);
 
-  // Helper for Nested Sorting
+  // Helper for getting values (used in sorting & filtering)
   const getValue = (trainer, key) => {
     switch (key) {
       case "name":
@@ -103,9 +129,9 @@ const TrainerList = () => {
       case "email":
         return trainer.user?.email?.toLowerCase() || "";
       case "phone_number":
-        return trainer.user.phone_number || "";
+        return trainer.user?.phone_number?.toLowerCase() || "";
       case "specialization":
-        return trainer.specialization || "";
+        return trainer.specialization?.toLowerCase() || "";
       case "experience_years":
         return Number(trainer.experience_years) || 0;
       case "bio":
@@ -126,29 +152,24 @@ const TrainerList = () => {
     });
   };
 
-  // Filtering + Sorting
+  const getSortArrow = (key) => {
+    if (sortConfig.key !== key) return "↕";
+    return sortConfig.direction === "asc" ? "↑" : sortConfig.direction === "desc" ? "↓" : "↕";
+  };
+
+  // Filtering + Sorting (memoized)
   const filteredData = useMemo(() => {
     let data = trainers.filter((trainer) => {
-      const { name, email, phone_number, specialization, experience_years, bio } =
-        appliedFilters;
+      const { name, email, phone_number, specialization, experience_years, bio } = appliedFilters;
 
       return (
-        (!name ||
-          trainer.user?.name
-            ?.toLowerCase()
-            .includes(name.trim().toLowerCase())) &&
-        (!email ||
-          trainer.user?.email
-            ?.toLowerCase()
-            .includes(email.trim().toLowerCase())) &&
+        (!name || trainer.user?.name?.toLowerCase().includes(name.trim().toLowerCase())) &&
+        (!email || trainer.user?.email?.toLowerCase().includes(email.trim().toLowerCase())) &&
         (!phone_number ||
-          trainer.user.phone_number?.toLowerCase().includes(phone_number.trim().toLowerCase())) &&
-        (specialization === "All" ||
-          trainer.specialization === specialization) &&
-        (!experience_years ||
-          String(trainer.experience_years) === experience_years) &&
-        (!bio ||
-          trainer.bio?.toLowerCase().includes(bio.trim().toLowerCase()))
+          trainer.user?.phone_number?.toLowerCase().includes(phone_number.trim().toLowerCase())) &&
+        (specialization === "All" || trainer.specialization === specialization) &&
+        (!experience_years || String(trainer.experience_years) === experience_years.trim()) &&
+        (!bio || trainer.bio?.toLowerCase().includes(bio.trim().toLowerCase()))
       );
     });
 
@@ -156,6 +177,11 @@ const TrainerList = () => {
       data.sort((a, b) => {
         const valA = getValue(a, sortConfig.key);
         const valB = getValue(b, sortConfig.key);
+
+        if (typeof valA === "number" && typeof valB === "number") {
+          return sortConfig.direction === "asc" ? valA - valB : valB - valA;
+        }
+
         if (valA < valB) return sortConfig.direction === "asc" ? -1 : 1;
         if (valA > valB) return sortConfig.direction === "asc" ? 1 : -1;
         return 0;
@@ -170,14 +196,8 @@ const TrainerList = () => {
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
-  // console.log('trainer data',JSON.stringify(paginatedData))
 
-  // Search/Reset Handlers
-  const handleSearch = () => {
-    setAppliedFilters({ ...filters });
-    setCurrentPage(1);
-  };
-
+  // Reset handler
   const handleReset = () => {
     const resetFilters = {
       name: "",
@@ -188,16 +208,8 @@ const TrainerList = () => {
       bio: "",
     };
     setFilters(resetFilters);
-    setAppliedFilters(resetFilters);
-    setCurrentPage(1);
+    // debounced filters will follow → list will reset
   };
-
-  const getSortArrow = (key) => {
-    if (sortConfig.key !== key) return "↕"; // Neutral (not selected)
-    if (!sortConfig.direction) return "↕";  // Neutral (reset state)
-    return sortConfig.direction === "asc" ? "↑" : "↓";
-  };
-
 
   const handleOpenUpdateModal = (trainer) => {
     setSelectedTrainer(trainer);
@@ -208,7 +220,7 @@ const TrainerList = () => {
       experience_years: trainer.experience_years || "",
       name: trainer.user?.name || "",
       email: trainer.user?.email || "",
-      phone_number: trainer.user.phone_number || "",
+      phone_number: trainer.user?.phone_number || "",
       user_id: trainer.user_id,
     });
     setIsUpdateDisabled(true);
@@ -218,9 +230,17 @@ const TrainerList = () => {
   const handleUpdateChange = (field, value) => {
     setUpdateForm((prev) => {
       const newForm = { ...prev, [field]: value };
-      setIsUpdateDisabled(
-        JSON.stringify(newForm) === JSON.stringify(selectedTrainer)
-      );
+
+      // Very basic deep compare — you can improve it if needed
+      const isSame =
+        newForm.name === selectedTrainer?.user?.name &&
+        newForm.email === selectedTrainer?.user?.email &&
+        newForm.phone_number === selectedTrainer?.user?.phone_number &&
+        newForm.specialization === selectedTrainer?.specialization &&
+        String(newForm.experience_years) === String(selectedTrainer?.experience_years) &&
+        newForm.bio === selectedTrainer?.bio;
+
+      setIsUpdateDisabled(isSame);
       return newForm;
     });
   };
@@ -229,18 +249,14 @@ const TrainerList = () => {
     try {
       const resp = await dispatch(
         updateTrainer({ id: selectedTrainer.id, data: updateForm })
-      ).unwrap(); // 🔹 unwrap() gives you the actual payload
-
+      ).unwrap();
       showToast(resp.message || "Trainer updated!", "success");
       setUpdateModalVisible(false);
     } catch (err) {
       console.error("Error updating trainer:", err);
-      showToast(err || "Failed to update trainer", "danger");
+      showToast(err?.message || "Failed to update trainer", "danger");
     }
   };
-
-
-
 
   const handleOpenDeleteModal = (trainer) => {
     setSelectedTrainer(trainer);
@@ -254,58 +270,48 @@ const TrainerList = () => {
       setDeleteModalVisible(false);
     } catch (err) {
       console.error("Error deleting trainer:", err);
-      showToast(err || "Failed to delete trainer", "danger");
+      showToast(err?.message || "Failed to delete trainer", "danger");
     }
   };
 
   return (
     <CContainer className="mt-4">
-      {/* 🔹 Search Filters */}
+      {/* Search Filters – LIVE */}
       <CCard className="mb-4 shadow-sm">
         <CCardBody>
           <CRow className="mb-3">
             <CCol md={4}>
               <CFormInput
                 label="Name"
-                placeholder="Search Name"
+                placeholder="Search Name..."
                 value={filters.name}
-                onChange={(e) =>
-                  setFilters((prev) => ({ ...prev, name: e.target.value }))
-                }
+                onChange={(e) => setFilters((prev) => ({ ...prev, name: e.target.value }))}
               />
             </CCol>
             <CCol md={4}>
               <CFormInput
                 label="Email"
-                placeholder="Search Email"
+                placeholder="Search Email..."
                 value={filters.email}
-                onChange={(e) =>
-                  setFilters((prev) => ({ ...prev, email: e.target.value }))
-                }
+                onChange={(e) => setFilters((prev) => ({ ...prev, email: e.target.value }))}
               />
             </CCol>
             <CCol md={4}>
               <CFormInput
                 label="Phone"
-                placeholder="Search Phone"
+                placeholder="Search Phone..."
                 value={filters.phone_number}
-                onChange={(e) =>
-                  setFilters((prev) => ({ ...prev, phone_number: e.target.value }))
-                }
+                onChange={(e) => setFilters((prev) => ({ ...prev, phone_number: e.target.value }))}
               />
             </CCol>
           </CRow>
+
           <CRow className="mb-3">
             <CCol md={4}>
               <CFormSelect
                 label="Specialization"
                 value={filters.specialization}
-                onChange={(e) =>
-                  setFilters((prev) => ({
-                    ...prev,
-                    specialization: e.target.value,
-                  }))
-                }
+                onChange={(e) => setFilters((prev) => ({ ...prev, specialization: e.target.value }))}
               >
                 {specializations.map((spec, idx) => (
                   <option key={idx} value={spec}>
@@ -317,33 +323,24 @@ const TrainerList = () => {
             <CCol md={4}>
               <CFormInput
                 label="Experience Years"
-                placeholder="Search Experience Year"
+                placeholder="e.g. 5"
                 type="number"
                 value={filters.experience_years}
-                onChange={(e) =>
-                  setFilters((prev) => ({
-                    ...prev,
-                    experience_years: e.target.value,
-                  }))
-                }
+                onChange={(e) => setFilters((prev) => ({ ...prev, experience_years: e.target.value }))}
               />
             </CCol>
             <CCol md={4}>
               <CFormInput
                 label="Bio"
-                placeholder="Search Bio"
+                placeholder="Search in bio..."
                 value={filters.bio}
-                onChange={(e) =>
-                  setFilters((prev) => ({ ...prev, bio: e.target.value }))
-                }
+                onChange={(e) => setFilters((prev) => ({ ...prev, bio: e.target.value }))}
               />
             </CCol>
           </CRow>
+
           <CRow>
             <CCol>
-              <CButton color="primary" className="me-2" onClick={handleSearch}>
-                Search
-              </CButton>
               <CButton color="secondary" className="me-2" onClick={handleReset}>
                 Reset
               </CButton>
@@ -362,43 +359,42 @@ const TrainerList = () => {
         </CCardBody>
       </CCard>
 
-      {/* 🔹 Table */}
+      {/* Table */}
       <CCard className="shadow-sm border-0">
         <CCardBody>
-          {loading ?
-            <Loading text="Fetching Trainer..." />
-            :
+          {loading ? (
+            <Loading text="Fetching Trainers..." />
+          ) : (
             <CTable hover responsive className="mb-4 border rounded">
               <CTableHead>
                 <CTableRow className="custom-table-header">
-                  {
-                    [
-                      { key: "name", label: "Name" },
-                      { key: "email", label: "Email" },
-                      { key: "phone_number", label: "Phone" },
-                      { key: "specialization", label: "Specialization" },
-                      { key: "experience_years", label: "Experience" },
-                      { key: "bio", label: "Bio" },
-                    ].map(({ key, label }) => (
-                      <CTableHeaderCell
-                        key={key}
-                        onClick={() => handleSort(key)}
-                        style={{ cursor: "pointer" }}
-                      >
-                        {label} {getSortArrow(key)}
-                      </CTableHeaderCell>
-                    ))
-                  }
+                  {[
+                    { key: "name", label: "Name" },
+                    { key: "email", label: "Email" },
+                    { key: "phone_number", label: "Phone" },
+                    { key: "specialization", label: "Specialization" },
+                    { key: "experience_years", label: "Experience" },
+                    { key: "bio", label: "Bio" },
+                  ].map(({ key, label }) => (
+                    <CTableHeaderCell
+                      key={key}
+                      onClick={() => handleSort(key)}
+                      style={{ cursor: "pointer" }}
+                    >
+                      {label} {getSortArrow(key)}
+                    </CTableHeaderCell>
+                  ))}
                   <CTableHeaderCell>Actions</CTableHeaderCell>
                 </CTableRow>
               </CTableHead>
+
               <CTableBody>
                 {paginatedData.length > 0 ? (
                   paginatedData.map((trainer) => (
                     <CTableRow key={trainer.id}>
-                      <CTableDataCell>{trainer.user.name}</CTableDataCell>
-                      <CTableDataCell>{trainer.user.email}</CTableDataCell>
-                      <CTableDataCell>{trainer.user.phone_number}</CTableDataCell>
+                      <CTableDataCell>{trainer.user?.name}</CTableDataCell>
+                      <CTableDataCell>{trainer.user?.email}</CTableDataCell>
+                      <CTableDataCell>{trainer.user?.phone_number}</CTableDataCell>
                       <CTableDataCell>{trainer.specialization}</CTableDataCell>
                       <CTableDataCell>{trainer.experience_years}</CTableDataCell>
                       <CTableDataCell style={{ maxWidth: "250px" }}>
@@ -425,19 +421,17 @@ const TrainerList = () => {
                                   ? trainer.bio.substring(0, 70) + "..."
                                   : trainer.bio}
                                 {trainer.bio.length > 70 && (
-                                  <>
+                                  <a
+                                    href="#"
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      setExpandedBioId(trainer.id);
+                                    }}
+                                    style={{ fontSize: "0.9em", color: "#0d6efd" }}
+                                  >
                                     {" "}
-                                    <a
-                                      href="#"
-                                      onClick={(e) => {
-                                        e.preventDefault();
-                                        setExpandedBioId(trainer.id);
-                                      }}
-                                      style={{ fontSize: "0.9em", color: "#0d6efd" }}
-                                    >
-                                      See more
-                                    </a>
-                                  </>
+                                    See more
+                                  </a>
                                 )}
                               </>
                             )}
@@ -448,7 +442,7 @@ const TrainerList = () => {
                       </CTableDataCell>
                       <CTableDataCell>
                         <FaEdit
-                          className="action-icons edit"
+                          className="action-icons edit me-3"
                           onClick={() => handleOpenUpdateModal(trainer)}
                         />
                         <FaTrash
@@ -460,39 +454,59 @@ const TrainerList = () => {
                   ))
                 ) : (
                   <CTableRow>
-                    <CTableDataCell colSpan={7} className="text-center text-muted">
+                    <CTableDataCell colSpan={7} className="text-center text-muted py-4">
                       No trainers found.
                     </CTableDataCell>
                   </CTableRow>
                 )}
               </CTableBody>
             </CTable>
-          }
+          )}
 
-          {/* Pagination */}
+          {/* Pagination – improved version with ellipsis */}
           {totalPages > 1 && (
-            <div className="d-flex justify-content-end">
-              <CPagination>
+            <div className="d-flex justify-content-end mt-4">
+              <CPagination className="mb-0">
+                <CPaginationItem
+                  disabled={currentPage === 1}
+                  onClick={() => setCurrentPage(1)}
+                >
+                  « First
+                </CPaginationItem>
                 <CPaginationItem
                   disabled={currentPage === 1}
                   onClick={() => setCurrentPage((p) => p - 1)}
                 >
-                  &laquo;
+                  ‹ Prev
                 </CPaginationItem>
-                {Array.from({ length: totalPages }, (_, i) => (
-                  <CPaginationItem
-                    key={i}
-                    active={i + 1 === currentPage}
-                    onClick={() => setCurrentPage(i + 1)}
-                  >
-                    {i + 1}
-                  </CPaginationItem>
-                ))}
+
+                {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                  const page = currentPage - 2 + i;
+                  if (page >= 1 && page <= totalPages) {
+                    return (
+                      <CPaginationItem
+                        key={page}
+                        active={page === currentPage}
+                        onClick={() => setCurrentPage(page)}
+                      >
+                        {page}
+                      </CPaginationItem>
+                    );
+                  }
+                  return null;
+                })}
+
                 <CPaginationItem
                   disabled={currentPage === totalPages}
                   onClick={() => setCurrentPage((p) => p + 1)}
                 >
-                  &raquo;
+                  Next ›
+                </CPaginationItem>
+                <CPaginationItem
+                  disabled={currentPage === totalPages}
+                  onClick={() => setCurrentPage(totalPages)}
+                >
+                  Last »
                 </CPaginationItem>
               </CPagination>
             </div>
@@ -500,24 +514,18 @@ const TrainerList = () => {
         </CCardBody>
       </CCard>
 
-      {/* Add, Update, Delete Modals */}
+      {/* Add Modal */}
       <CModal visible={addModalVisible} onClose={() => setAddModalVisible(false)} size="lg">
-        <CModalHeader closeButton>
+        <CModalHeader>
           <CModalTitle>Add New Trainer</CModalTitle>
         </CModalHeader>
         <CModalBody>
-          <AddTrainer
-            onClose={() => setAddModalVisible(false)}
-            onSuccess={getTrainers}
-          />
+          <AddTrainer onClose={() => setAddModalVisible(false)} onSuccess={getTrainers} />
         </CModalBody>
       </CModal>
 
-      <CModal
-        visible={updateModalVisible}
-        onClose={() => setUpdateModalVisible(false)}
-        size="lg"  // Optional: Make the modal larger for better space
-      >
+      {/* Update Modal */}
+      <CModal visible={updateModalVisible} onClose={() => setUpdateModalVisible(false)} size="lg">
         <CModalHeader>
           <CModalTitle>Update Trainer</CModalTitle>
         </CModalHeader>
@@ -543,9 +551,7 @@ const TrainerList = () => {
           <CFormSelect
             className="mb-3"
             value={updateForm.specialization || ""}
-            onChange={(e) =>
-              handleUpdateChange("specialization", e.target.value)
-            }
+            onChange={(e) => handleUpdateChange("specialization", e.target.value)}
             label="Specialization"
           >
             {specializations
@@ -560,28 +566,22 @@ const TrainerList = () => {
             className="mb-3"
             type="number"
             value={updateForm.experience_years || ""}
-            onChange={(e) =>
-              handleUpdateChange("experience_years", e.target.value)
-            }
+            onChange={(e) => handleUpdateChange("experience_years", e.target.value)}
             label="Experience (Years)"
           />
-
-          {/* Bio field as Textarea - Bigger field */}
           <div className="mb-3">
             <label className="form-label">Bio</label>
             <CFormTextarea
               value={updateForm.bio || ""}
               onChange={(e) => handleUpdateChange("bio", e.target.value)}
-              rows={6}  // Increased height
+              rows={6}
               placeholder="Enter trainer's bio or description..."
               style={{ minHeight: "120px", resize: "vertical" }}
             />
             <small className="text-muted">
               Characters: {updateForm.bio?.length || 0}
               {updateForm.bio && (
-                <span className="ms-3">
-                  Lines: {updateForm.bio.split('\n').length}
-                </span>
+                <span className="ms-3">Lines: {updateForm.bio.split("\n").length}</span>
               )}
             </small>
           </div>
@@ -590,16 +590,13 @@ const TrainerList = () => {
           <CButton color="secondary" onClick={() => setUpdateModalVisible(false)}>
             Cancel
           </CButton>
-          <CButton
-            color="primary"
-            disabled={isUpdateDisabled}
-            onClick={handleUpdateSubmit}
-          >
+          <CButton color="primary" disabled={isUpdateDisabled} onClick={handleUpdateSubmit}>
             Update
           </CButton>
         </CModalFooter>
       </CModal>
 
+      {/* Delete Confirmation */}
       <ConfirmationModal
         visible={deleteModalVisible}
         onClose={() => setDeleteModalVisible(false)}
@@ -608,10 +605,7 @@ const TrainerList = () => {
         message={
           <>
             Are you sure you want to delete{" "}
-            <strong style={{ color: "red" }}>
-              {selectedTrainer?.user?.name}
-            </strong>
-            ?
+            <strong style={{ color: "red" }}>{selectedTrainer?.user?.name}</strong>?
           </>
         }
         confirmText="Delete"
@@ -623,4 +617,3 @@ const TrainerList = () => {
 };
 
 export default TrainerList;
-

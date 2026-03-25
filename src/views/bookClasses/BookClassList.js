@@ -1,3 +1,4 @@
+// src/pages/bookings/BookingList.jsx  (adjust path if needed)
 import { cilBasket } from "@coreui/icons";
 import CIcon from "@coreui/icons-react";
 import {
@@ -41,6 +42,22 @@ import ConfirmationModal from "../../components/ConfirmationModal";
 import Loading from "../../components/Loading";
 import AddBooking from "./AddBookClassModel";
 
+// ─── DEBOUNCE HOOK ───────────────────────────────────────────────
+function useDebounce(value, delay = 400) {
+  const [debouncedValue, setDebouncedValue] = useState(value);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(value);
+    }, delay);
+
+    return () => clearTimeout(handler);
+  }, [value, delay]);
+
+  return debouncedValue;
+}
+// ───────────────────────────────────────────────────────────────────
+
 const BookingList = () => {
   const { showToast } = useToast();
 
@@ -49,7 +66,7 @@ const BookingList = () => {
   const [classes, setClasses] = useState([]);
   const [orders, setOrders] = useState([]);
 
-  // Filters
+  // Live filters (user types here)
   const [filters, setFilters] = useState({
     booking_number: "",
     member: "",
@@ -62,7 +79,16 @@ const BookingList = () => {
     end_time: "",
     duration: ""
   });
-  const [appliedFilters, setAppliedFilters] = useState({ ...filters });
+
+  const debouncedFilters = useDebounce(filters, 400);
+
+  // Applied filters (used for actual filtering)
+  const [appliedFilters, setAppliedFilters] = useState(filters);
+
+  useEffect(() => {
+    setAppliedFilters(debouncedFilters);
+    setCurrentPage(1);
+  }, [debouncedFilters]);
 
   const [sortConfig, setSortConfig] = useState({ key: null, direction: null });
   const [currentPage, setCurrentPage] = useState(1);
@@ -79,13 +105,11 @@ const BookingList = () => {
 
   const itemsPerPage = 25;
 
-  // 🔹 Fetch bookings
+  // Fetch bookings
   const fetchBookings = useCallback(async () => {
     setLoading(true);
     try {
       const res = await getBookingListApi();
-      console.log('resss', JSON.stringify(res))
-
       setBookings(res || []);
     } catch (err) {
       console.error(err);
@@ -93,9 +117,9 @@ const BookingList = () => {
     } finally {
       setLoading(false);
     }
-  }, [showToast])
+  }, [showToast]);
 
-  // 🔹 Fetch dropdown data
+  // Fetch dropdown data
   const fetchDropdownData = useCallback(async () => {
     try {
       const [memberRes, classRes, orderRes] = await Promise.all([
@@ -110,14 +134,14 @@ const BookingList = () => {
       console.error(err);
       showToast("Failed to fetch dropdown data", "danger");
     }
-  }, [showToast])
+  }, [showToast]);
 
   useEffect(() => {
     fetchBookings();
     fetchDropdownData();
   }, [fetchBookings, fetchDropdownData]);
 
-  // 🔹 Sorting
+  // Sorting
   const handleSort = (key) => {
     setSortConfig((prev) => {
       if (prev.key === key) {
@@ -129,7 +153,30 @@ const BookingList = () => {
     });
   };
 
-  // 🔹 Filtering + Sorting
+  const getSortArrow = (key) => {
+    if (sortConfig.key !== key) return "↕";
+    return sortConfig.direction === "asc" ? "↑" : sortConfig.direction === "desc" ? "↓" : "↕";
+  };
+
+  // Reset filters
+  const handleReset = () => {
+    const empty = {
+      booking_number: "",
+      member: "",
+      class: "",
+      package: "",
+      status: "",
+      trainer: "",
+      date: "",
+      start_time: "",
+      end_time: "",
+      duration: ""
+    };
+    setFilters(empty);
+    // debounced → list updates automatically
+  };
+
+  // Filtering + Sorting
   const filteredData = useMemo(() => {
     let data = [...bookings];
 
@@ -139,20 +186,21 @@ const BookingList = () => {
       const packageName = orders.find((o) => o.id === b.order_id)?.package || "";
       const trainerName = b.class?.trainer?.user?.name || "";
 
-      const matchMember = !appliedFilters.member || memberName.toLowerCase().includes(appliedFilters.member.toLowerCase());
-      const matchBookingNo = !appliedFilters.booking_number || b.booking_number.includes(appliedFilters.booking_number);
-      const matchClass = !appliedFilters.class || className.toLowerCase().includes(appliedFilters.class.toLowerCase());
-      const matchPackage = !appliedFilters.package || packageName.toLowerCase().includes(appliedFilters.package.toLowerCase());
-      const matchStatus = !appliedFilters.status || b.status === appliedFilters.status;
-      const matchTrainer = !appliedFilters.trainer || trainerName.toLowerCase().includes(appliedFilters.trainer.toLowerCase());
-      const matchDate = !appliedFilters.date || b.class?.date?.includes(appliedFilters.date);
-      const matchStartTime = !appliedFilters.start_time || b.class?.start_time?.includes(appliedFilters.start_time);
-      const matchEndTime = !appliedFilters.end_time || b.class?.end_time?.includes(appliedFilters.end_time);
-      const matchDuration = !appliedFilters.duration || (b.class?.duration?.toString().includes(appliedFilters.duration));
-
-      return matchMember && matchClass && matchPackage && matchStatus && matchBookingNo && matchTrainer && matchDate && matchStartTime && matchEndTime && matchDuration;
+      return (
+        (!appliedFilters.booking_number || String(b.booking_number || "").includes(appliedFilters.booking_number.trim())) &&
+        (!appliedFilters.member || memberName.toLowerCase().includes(appliedFilters.member.toLowerCase().trim())) &&
+        (!appliedFilters.class || className.toLowerCase().includes(appliedFilters.class.toLowerCase().trim())) &&
+        (!appliedFilters.package || packageName.toLowerCase().includes(appliedFilters.package.toLowerCase().trim())) &&
+        (!appliedFilters.status || b.status === appliedFilters.status) &&
+        (!appliedFilters.trainer || trainerName.toLowerCase().includes(appliedFilters.trainer.toLowerCase().trim())) &&
+        (!appliedFilters.date || (b.class?.date || "").includes(appliedFilters.date)) &&
+        (!appliedFilters.start_time || (b.class?.start_time || "").includes(appliedFilters.start_time)) &&
+        (!appliedFilters.end_time || (b.class?.end_time || "").includes(appliedFilters.end_time)) &&
+        (!appliedFilters.duration || String(b.class?.duration || "").includes(appliedFilters.duration.trim()))
+      );
     });
 
+    // Sorting
     if (sortConfig.key && sortConfig.direction) {
       data.sort((a, b) => {
         let valA, valB;
@@ -186,21 +234,17 @@ const BookingList = () => {
             valB = b.class?.end_time || "";
             break;
           case "duration":
-            valA = a.class?.duration || 0;
-            valB = b.class?.duration || 0;
-            break;
+            valA = Number(a.class?.duration || 0);
+            valB = Number(b.class?.duration || 0);
+            return sortConfig.direction === "asc" ? valA - valB : valB - valA;
           default:
             valA = a[sortConfig.key] || "";
             valB = b[sortConfig.key] || "";
         }
 
-        if (sortConfig.key === "duration") {
-          // Handle numeric comparison for duration
-          return sortConfig.direction === "asc" ? valA - valB : valB - valA;
-        }
-
         if (typeof valA === "string") valA = valA.toLowerCase();
         if (typeof valB === "string") valB = valB.toLowerCase();
+
         if (valA < valB) return sortConfig.direction === "asc" ? -1 : 1;
         if (valA > valB) return sortConfig.direction === "asc" ? 1 : -1;
         return 0;
@@ -210,7 +254,32 @@ const BookingList = () => {
     return data;
   }, [bookings, members, orders, appliedFilters, sortConfig]);
 
-  // Smart pagination numbers (e.g., 1 ... 48 49 50 51 52 ... 120)
+  const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+  const paginatedData = filteredData.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
+
+  // Page adjustment after delete
+  const handleDelete = async () => {
+    try {
+      await deleteBookingApi(selectedBooking.id);
+      setBookings((prev) => {
+        const updated = prev.filter((b) => b.id !== selectedBooking.id);
+        const newTotalPages = Math.ceil(updated.length / itemsPerPage);
+        if (currentPage > newTotalPages) {
+          setCurrentPage(newTotalPages || 1);
+        }
+        return updated;
+      });
+      showToast("Booking deleted successfully", "success");
+      setDeleteModalVisible(false);
+    } catch (err) {
+      console.error(err);
+      showToast("Failed to delete booking", "danger");
+    }
+  };
+
   const getPageNumbers = (current, total) => {
     const delta = 2;
     const range = [];
@@ -222,62 +291,18 @@ const BookingList = () => {
       }
     }
 
-    let l;
+    let prev = null;
     for (let i of range) {
-      if (l) {
-        if (i - l === 2) {
-          rangeWithDots.push(l + 1);
-        } else if (i - l !== 1) {
-          rangeWithDots.push('...');
-        }
+      if (prev !== null) {
+        if (i - prev === 2) rangeWithDots.push(prev + 1);
+        else if (i - prev !== 1) rangeWithDots.push("...");
       }
       rangeWithDots.push(i);
-      l = i;
+      prev = i;
     }
-
     return rangeWithDots;
   };
-  const totalPages = Math.ceil(filteredData.length / itemsPerPage);
-  const paginatedData = filteredData.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
-  console.log('paginatedData', JSON.stringify(paginatedData))
-  const getSortArrow = (key) => {
-    if (sortConfig.key !== key) return "↕";
-    return sortConfig.direction === "asc" ? "↑" : sortConfig.direction === "desc" ? "↓" : "↕";
-  };
 
-  // 🔹 Handlers for Filters
-  const handleFilterChange = (e) => {
-    const { name, value } = e.target;
-    setFilters((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleSearch = () => {
-    setAppliedFilters({ ...filters });
-    setCurrentPage(1);
-  };
-
-  const handleReset = () => {
-    const empty = {
-      member: "",
-      class: "",
-      package: "",
-      status: "",
-      booking_number: "",
-      trainer: "",
-      date: "",
-      start_time: "",
-      end_time: "",
-      duration: ""
-    };
-    setFilters(empty);
-    setAppliedFilters(empty);
-    setCurrentPage(1);
-  };
-
-  // 🔹 Open Update Modal
   const handleOpenUpdateModal = (booking) => {
     setSelectedBooking(booking);
     setUpdateForm({
@@ -294,11 +319,13 @@ const BookingList = () => {
     const { name, value } = e.target;
     setUpdateForm((prev) => {
       const newForm = { ...prev, [name]: value };
+
       const isSame =
-        newForm.class_id == selectedBooking.class_id &&
-        newForm.member_id == selectedBooking.member_id &&
-        newForm.order_id == selectedBooking.order_id &&
-        newForm.status == selectedBooking.status;
+        String(newForm.class_id) === String(selectedBooking?.class_id) &&
+        String(newForm.member_id) === String(selectedBooking?.member_id) &&
+        String(newForm.order_id) === String(selectedBooking?.order_id) &&
+        newForm.status === selectedBooking?.status;
+
       setIsUpdateDisabled(isSame);
       return newForm;
     });
@@ -309,8 +336,11 @@ const BookingList = () => {
     try {
       await updateBookingApi(selectedBooking.id, updateForm);
       showToast("Booking updated successfully", "success");
+
       setBookings((prev) =>
-        prev.map((b) => (b.id === selectedBooking.id ? { ...b, ...updateForm } : b))
+        prev.map((b) =>
+          b.id === selectedBooking.id ? { ...b, ...updateForm } : b
+        )
       );
       setUpdateModalVisible(false);
     } catch (err) {
@@ -319,84 +349,63 @@ const BookingList = () => {
     }
   };
 
-  // 🔹 Delete
   const handleOpenDeleteModal = (booking) => {
     setSelectedBooking(booking);
     setDeleteModalVisible(true);
   };
 
-  const handleDelete = async () => {
-    try {
-      await deleteBookingApi(selectedBooking.id);
-      setBookings((prev) => {
-        const updated = prev.filter((b) => b.id !== selectedBooking.id);
-        const newTotalPages = Math.ceil(updated.length / itemsPerPage);
-        // 🔹 Adjust current page if it's now out of range
-        if (currentPage > newTotalPages) {
-          setCurrentPage(newTotalPages || 1);
-        }
-
-        return updated;
-      });
-      showToast("Booking deleted successfully", "success");
-      setDeleteModalVisible(false);
-    } catch (err) {
-      console.error(err);
-      showToast("Failed to delete booking", "danger");
-    }
-  };
-
   return (
     <CContainer className="mt-4">
-      {/* Filters */}
+      {/* Filters – LIVE */}
       <CCard className="mb-4 shadow-sm">
         <CCardBody>
-          <CRow className="mb-3">
+          <CRow className="mb-3 g-3">
             <CCol md={3}>
               <CFormInput
                 label="Booking Number"
-                placeholder="Booking Number"
+                placeholder="Search Booking Number..."
                 name="booking_number"
                 value={filters.booking_number}
-                onChange={handleFilterChange}
+                onChange={(e) => setFilters((prev) => ({ ...prev, booking_number: e.target.value }))}
               />
             </CCol>
             <CCol md={3}>
               <CFormInput
                 label="Member"
-                placeholder="Member"
+                placeholder="Search Member..."
                 name="member"
                 value={filters.member}
-                onChange={handleFilterChange}
+                onChange={(e) => setFilters((prev) => ({ ...prev, member: e.target.value }))}
               />
             </CCol>
             <CCol md={3}>
               <CFormInput
                 label="Class"
-                placeholder="Class"
+                placeholder="Search Class..."
                 name="class"
                 value={filters.class}
-                onChange={handleFilterChange}
+                onChange={(e) => setFilters((prev) => ({ ...prev, class: e.target.value }))}
               />
             </CCol>
             <CCol md={3}>
               <CFormInput
                 label="Trainer"
-                placeholder="Trainer"
+                placeholder="Search Trainer..."
                 name="trainer"
                 value={filters.trainer}
-                onChange={handleFilterChange}
+                onChange={(e) => setFilters((prev) => ({ ...prev, trainer: e.target.value }))}
               />
             </CCol>
           </CRow>
-          <CRow className="mb-3">
+
+          <CRow className="mb-3 g-3">
             <CCol md={3}>
               <CFormInput
                 label="Package"
-                placeholder="Package"
+                placeholder="Search Package..."
                 name="package"
                 value={filters.package}
-                onChange={handleFilterChange}
+                onChange={(e) => setFilters((prev) => ({ ...prev, package: e.target.value }))}
               />
             </CCol>
             <CCol md={3}>
@@ -404,7 +413,7 @@ const BookingList = () => {
                 label="Status"
                 name="status"
                 value={filters.status}
-                onChange={handleFilterChange}
+                onChange={(e) => setFilters((prev) => ({ ...prev, status: e.target.value }))}
               >
                 <option value="">All Status</option>
                 <option value="active">Active</option>
@@ -417,27 +426,28 @@ const BookingList = () => {
                 label="Date"
                 name="date"
                 value={filters.date}
-                onChange={handleFilterChange}
+                onChange={(e) => setFilters((prev) => ({ ...prev, date: e.target.value }))}
               />
             </CCol>
             <CCol md={3}>
               <CFormInput
                 label="Duration (mins)"
-                placeholder="Duration"
+                placeholder="Search Duration..."
                 name="duration"
                 value={filters.duration}
-                onChange={handleFilterChange}
+                onChange={(e) => setFilters((prev) => ({ ...prev, duration: e.target.value }))}
               />
             </CCol>
           </CRow>
-          <CRow className="mb-3">
+
+          <CRow className="mb-3 g-3">
             <CCol md={3}>
               <CFormInput
                 type="time"
                 label="Start Time"
                 name="start_time"
                 value={filters.start_time}
-                onChange={handleFilterChange}
+                onChange={(e) => setFilters((prev) => ({ ...prev, start_time: e.target.value }))}
               />
             </CCol>
             <CCol md={3}>
@@ -446,21 +456,20 @@ const BookingList = () => {
                 label="End Time"
                 name="end_time"
                 value={filters.end_time}
-                onChange={handleFilterChange}
+                onChange={(e) => setFilters((prev) => ({ ...prev, end_time: e.target.value }))}
               />
             </CCol>
-          </CRow>
-          <CRow>
-            <CCol>
-              <CButton color="primary" className="me-2" onClick={handleSearch}>
-                Search
-              </CButton>
-              <CButton color="secondary" className="me-2" onClick={handleReset}>
+
+            <CCol md={6} className="d-flex align-items-end gap-2">
+              <CButton color="secondary" onClick={handleReset}>
                 Reset
               </CButton>
-            </CCol>
-            <CCol className="d-flex justify-content-end">
-              <CButton color="primary" variant="outline" onClick={() => setAddModalVisible(true)}>
+              <CButton
+                color="primary"
+                variant="outline"
+                className="ms-auto"
+                onClick={() => setAddModalVisible(true)}
+              >
                 <CIcon icon={cilBasket} className="me-2" />
                 Add Booking
               </CButton>
@@ -473,20 +482,36 @@ const BookingList = () => {
       <CCard>
         <CCardBody>
           {loading ? (
-            <Loading text='Fetcing Bookings...' />
-
+            <Loading text="Fetching Bookings..." />
           ) : (
             <CTable hover responsive>
               <CTableHead>
                 <CTableRow className="custom-table-header">
-                  {["booking_number", "class", "date", "start_time", "end_time", "duration (in minutes)", "trainer", "member", "package", "status"].map((key) => (
-                    <CTableHeaderCell key={key} onClick={() => handleSort(key)} style={{ cursor: "pointer" }}>
-                      {key.charAt(0).toUpperCase() + key.slice(1)} {getSortArrow(key)}
+                  {[
+                    "booking_number",
+                    "class",
+                    "date",
+                    "start_time",
+                    "end_time",
+                    "duration (in minutes)",
+                    "trainer",
+                    "member",
+                    "package",
+                    "status"
+                  ].map((key) => (
+                    <CTableHeaderCell
+                      key={key}
+                      onClick={() => handleSort(key)}
+                      style={{ cursor: "pointer", whiteSpace: "nowrap" }}
+                    >
+                      {key.charAt(0).toUpperCase() + key.slice(1).replace(/_/g, " ")}{" "}
+                      <span className="ms-1">{getSortArrow(key)}</span>
                     </CTableHeaderCell>
                   ))}
-                  <CTableHeaderCell>Actions</CTableHeaderCell>
+                  <CTableHeaderCell style={{ whiteSpace: "nowrap" }}>Actions</CTableHeaderCell>
                 </CTableRow>
               </CTableHead>
+
               <CTableBody>
                 {paginatedData.length ? (
                   paginatedData.map((b) => {
@@ -499,20 +524,26 @@ const BookingList = () => {
                         <CTableDataCell>{b.class?.start_time}</CTableDataCell>
                         <CTableDataCell>{b.class?.end_time}</CTableDataCell>
                         <CTableDataCell>{b.class?.duration}</CTableDataCell>
-                        <CTableDataCell>{b.class?.trainer?.user?.name}</CTableDataCell>
-                        <CTableDataCell>{b.member?.user?.name}</CTableDataCell>
+                        <CTableDataCell>{b.class?.trainer?.user?.name || "-"}</CTableDataCell>
+                        <CTableDataCell>{b.member?.user?.name || "-"}</CTableDataCell>
                         <CTableDataCell>{packageName}</CTableDataCell>
                         <CTableDataCell>{b.status}</CTableDataCell>
                         <CTableDataCell>
-                          <FaEdit className="me-2 text-primary" onClick={() => handleOpenUpdateModal(b)} />
-                          <FaTrash className="text-danger" onClick={() => handleOpenDeleteModal(b)} />
+                          <FaEdit
+                            className="me-2 text-primary cursor-pointer"
+                            onClick={() => handleOpenUpdateModal(b)}
+                          />
+                          <FaTrash
+                            className="text-danger cursor-pointer"
+                            onClick={() => handleOpenDeleteModal(b)}
+                          />
                         </CTableDataCell>
                       </CTableRow>
                     );
                   })
                 ) : (
                   <CTableRow>
-                    <CTableDataCell colSpan={11} className="text-center">
+                    <CTableDataCell colSpan={11} className="text-center py-4 text-muted">
                       No bookings found
                     </CTableDataCell>
                   </CTableRow>
@@ -520,20 +551,17 @@ const BookingList = () => {
               </CTableBody>
             </CTable>
           )}
+
           {totalPages > 1 && (
             <div className="d-flex justify-content-end mt-4">
-
               <CPagination aria-label="Page navigation">
-                {/* First */}
                 <CPaginationItem
                   disabled={currentPage === 1}
                   onClick={() => setCurrentPage(1)}
-                  style={{ cursor: currentPage === 1 ? 'not-allowed' : 'pointer' }}
                 >
                   First
                 </CPaginationItem>
 
-                {/* Previous */}
                 <CPaginationItem
                   disabled={currentPage === 1}
                   onClick={() => setCurrentPage(currentPage - 1)}
@@ -541,9 +569,8 @@ const BookingList = () => {
                   Previous
                 </CPaginationItem>
 
-                {/* Page Numbers */}
                 {getPageNumbers(currentPage, totalPages).map((page, index) =>
-                  page === '...' ? (
+                  page === "..." ? (
                     <CPaginationItem key={`dots-${index}`} disabled>
                       ...
                     </CPaginationItem>
@@ -558,7 +585,6 @@ const BookingList = () => {
                   )
                 )}
 
-                {/* Next */}
                 <CPaginationItem
                   disabled={currentPage === totalPages}
                   onClick={() => setCurrentPage(currentPage + 1)}
@@ -566,7 +592,6 @@ const BookingList = () => {
                   Next
                 </CPaginationItem>
 
-                {/* Last */}
                 <CPaginationItem
                   disabled={currentPage === totalPages}
                   onClick={() => setCurrentPage(totalPages)}
@@ -602,7 +627,6 @@ const BookingList = () => {
         </CModalHeader>
         <CModalBody>
           <CForm onSubmit={handleUpdateSubmit}>
-
             {/* Member */}
             <CInputGroup className="mb-3">
               <CInputGroupText>Member</CInputGroupText>
@@ -633,13 +657,13 @@ const BookingList = () => {
                 <option value="">Select Class</option>
                 {classes
                   .filter((c) => {
-                    const today = new Date().toISOString().split('T')[0];
-                    const classDate = new Date(c.date).toISOString().split('T')[0];
+                    const today = new Date().toISOString().split("T")[0];
+                    const classDate = new Date(c.date).toISOString().split("T")[0];
                     return classDate >= today;
                   })
                   .map((c) => (
                     <option key={c.id} value={c.id}>
-                      {`${c.name}(${c.date})`}
+                      {`${c.name} (${c.date})`}
                     </option>
                   ))}
               </CFormSelect>
@@ -693,7 +717,12 @@ const BookingList = () => {
         onClose={() => setDeleteModalVisible(false)}
         onConfirm={handleDelete}
         title="Delete Booking"
-        message={<p>Are you sure you want to delete booking <strong>{selectedBooking?.booking_number}</strong>?</p>}
+        message={
+          <p>
+            Are you sure you want to delete booking{" "}
+            <strong>{selectedBooking?.booking_number}</strong>?
+          </p>
+        }
         confirmText="Delete"
         cancelText="Cancel"
         confirmColor="danger"

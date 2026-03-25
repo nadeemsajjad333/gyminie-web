@@ -22,6 +22,7 @@ export const addMember = createAsyncThunk(
   async (memberData, { rejectWithValue }) => {
     try {
       const res = await api.post('/admin/member/add', memberData)
+      console.log('response of add member',JSON.stringify(res.data))
       return res.data
     } catch (err) {
       return rejectWithValue(err.response?.data || { message: 'Failed to add member' })

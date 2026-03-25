@@ -1,541 +1,3 @@
-// import React, { useState, useMemo, useEffect } from "react";
-// import {
-//   CCard,
-//   CCardBody,
-//   CCol,
-//   CContainer,
-//   CFormInput,
-//   CRow,
-//   CTable,
-//   CTableBody,
-//   CTableDataCell,
-//   CTableHead,
-//   CTableHeaderCell,
-//   CTableRow,
-//   CPagination,
-//   CPaginationItem,
-//   CButton,
-//   CModal,
-//   CModalHeader,
-//   CModalTitle,
-//   CModalBody,
-//   CModalFooter,
-//   CFormSelect,
-//   CFormSwitch,
-//   CForm,
-// } from "@coreui/react";
-// import "../../scss/style.scss";
-// import { FaEdit, FaTrash } from "react-icons/fa";
-// import {
-//   getMemberListApi,
-//   deleteMemberApi,
-//   updateMemberApi,
-// } from "../../api/memberApi";
-// import AddMember from "./AddMemberModal";
-// import { useToast } from "../../utils/ToastContext";
-// import CIcon from "@coreui/icons-react";
-// import { cilUserFollow } from "@coreui/icons";
-// import ConfirmationModal from "../../components/ConfirmationModal";
-
-// const MemberList = () => {
-//   const { showToast } = useToast();
-
-//   const [members, setMembers] = useState([]);
-//   const [loading, setLoading] = useState(false);
-//   const [sortConfig, setSortConfig] = useState({ key: null, direction: null });
-//   const [currentPage, setCurrentPage] = useState(1);
-//   const itemsPerPage = 5;
-
-//   const [searchInputs, setSearchInputs] = useState({
-//     name: "",
-//     email: "",
-//     gender: "",
-//     date_of_birth: "",
-//     phone_number: "",
-//     address: "",
-//   });
-
-//   const [searchFields, setSearchFields] = useState({ ...searchInputs });
-//   const [addModalVisible, setAddModalVisible] = useState(false);
-//   const [updateModalVisible, setUpdateModalVisible] = useState(false);
-//   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
-//   const [selectedMember, setSelectedMember] = useState(null);
-//   const [updateForm, setUpdateForm] = useState({});
-//   const [isUpdateDisabled, setIsUpdateDisabled] = useState(true);
-
-//   useEffect(() => {
-//     fetchMembers();
-//   }, []);
-
-//   const fetchMembers = async () => {
-//     setLoading(true);
-//     try {
-//       const res = await getMemberListApi();
-//       setMembers(res.data);
-//     } catch (err) {
-//       console.error("Error fetching members:", err);
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   const getMemberValue = (member, key) => {
-//     switch (key) {
-//       case "name":
-//         return member.user?.name || "";
-//       case "email":
-//         return member.user?.email || "";
-//       case "phone_number":
-//         return member.phone_number || member.user?.phone_no || "";
-//       default:
-//         return member[key] || "";
-//     }
-//   };
-
-//   const handleSort = (key) => {
-//     setSortConfig((prev) => {
-//       if (prev.key === key) {
-//         if (prev.direction === "asc") return { key, direction: "desc" };
-//         if (prev.direction === "desc") return { key: null, direction: null };
-//         return { key, direction: "asc" };
-//       }
-//       return { key, direction: "asc" };
-//     });
-//   };
-
-//   const filteredData = useMemo(() => {
-//     let data = [...members];
-//     data = data.filter((member) => {
-//       return (
-//         (!searchFields.name ||
-//           member.user?.name
-//             ?.toLowerCase()
-//             .includes(searchFields.name.toLowerCase())) &&
-//         (!searchFields.email ||
-//           member.user?.email
-//             ?.toLowerCase()
-//             .includes(searchFields.email.toLowerCase())) &&
-//         (!searchFields.gender ||
-//           member.gender
-//             ?.toLowerCase()
-//             .includes(searchFields.gender.toLowerCase())) &&
-//         (!searchFields.date_of_birth ||
-//           member.date_of_birth
-//             ?.toLowerCase()
-//             .includes(searchFields.date_of_birth.toLowerCase())) &&
-//         (!searchFields.phone_number ||
-//           member.phone_number?.toLowerCase().includes(searchFields.phone_number.toLowerCase()) ||
-//           member.user?.phone_no
-//             ?.toLowerCase()
-//             .includes(searchFields.phone_number.toLowerCase())) &&
-//         (!searchFields.address ||
-//           member.address
-//             ?.toLowerCase()
-//             .includes(searchFields.address.toLowerCase()))
-//       );
-//     });
-
-//     if (sortConfig.key && sortConfig.direction) {
-//       data.sort((a, b) => {
-//         let valA = getMemberValue(a, sortConfig.key)
-//           ?.toString()
-//           .toLowerCase();
-//         let valB = getMemberValue(b, sortConfig.key)
-//           ?.toString()
-//           .toLowerCase();
-//         if (valA < valB) return sortConfig.direction === "asc" ? -1 : 1;
-//         if (valA > valB) return sortConfig.direction === "asc" ? 1 : -1;
-//         return 0;
-//       });
-//     }
-//     return data;
-//   }, [members, searchFields, sortConfig]);
-
-//   const totalPages = Math.ceil(filteredData.length / itemsPerPage);
-//   const paginatedData = filteredData.slice(
-//     (currentPage - 1) * itemsPerPage,
-//     currentPage * itemsPerPage
-//   );
-
-//   const getSortArrow = (key) => {
-//     if (sortConfig.key !== key) return "↕";
-//     return sortConfig.direction === "asc"
-//       ? "↑"
-//       : sortConfig.direction === "desc"
-//       ? "↓"
-//       : "↕";
-//   };
-
-//   const handleSearch = () => {
-//     setSearchFields(searchInputs);
-//     setCurrentPage(1);
-//   };
-
-//   const handleReset = () => {
-//     const reset = {
-//       name: "",
-//       email: "",
-//       gender: "",
-//       date_of_birth: "",
-//       phone_number: "",
-//       address: "",
-//     };
-//     setSearchInputs(reset);
-//     setSearchFields(reset);
-//     setCurrentPage(1);
-//   };
-
-//   const handleToggleStatus = async (member) => {
-//     try {
-//       const updated = { ...member, status: member.status === 1 ? 0 : 1 };
-//       const resp = await updateMemberApi(member.id, updated);
-//       showToast("Status updated successfully", "success");
-//       setMembers((prev) =>
-//         prev.map((m) =>
-//           m.id === member.id ? { ...m, status: resp.member.status } : m
-//         )
-//       );
-//     } catch (err) {
-//       console.error("Error toggling status:", err);
-//       showToast("Failed to update status");
-//     }
-//   };
-
-//   const handleOpenUpdateModal = (member) => {
-//     setSelectedMember(member);
-//     setUpdateForm({
-//       name: member.user?.name || "",
-//       email: member.user?.email || "",
-//       date_of_birth: member.date_of_birth || "",
-//       gender: member.gender || "",
-//       phone_number: member.user?.phone_no || "",
-//       address: member.address || "",
-//       height_cm: member.height_cm || 0,
-//       weight_kg: member.weight_kg || 0,
-//     });
-//     setIsUpdateDisabled(true);
-//     setUpdateModalVisible(true);
-//   };
-
-//   const handleUpdateChange = (field, value) => {
-//     setUpdateForm((prev) => {
-//       const newForm = { ...prev, [field]: value };
-//       setIsUpdateDisabled(
-//         JSON.stringify(newForm) === JSON.stringify(selectedMember)
-//       );
-//       return newForm;
-//     });
-//   };
-
-//   const handleUpdateSubmit = async () => {
-//     try {
-//       const resp = await updateMemberApi(selectedMember.id, updateForm);
-//       showToast(resp.message, "success");
-//       setMembers((prev) =>
-//         prev.map((m) => (m.id === selectedMember.id ? resp.member : m))
-//       );
-//       setUpdateModalVisible(false);
-//     } catch (err) {
-//       console.error("Error updating member:", err);
-//     }
-//   };
-
-//   const handleOpenDeleteModal = (member) => {
-//     setSelectedMember(member);
-//     setDeleteModalVisible(true);
-//   };
-
-//   const handleDelete = async () => {
-//     try {
-//       const resp = await deleteMemberApi(selectedMember.id);
-//       showToast(resp.message, "success");
-//       setMembers((prev) => prev.filter((m) => m.id !== selectedMember.id));
-//       setDeleteModalVisible(false);
-//     } catch (err) {
-//       console.error("Error deleting member:", err);
-//     }
-//   };
-
-//   return (
-//     <CContainer className="mt-4">
-//       {/* 🔍 Search Filters + Buttons */}
-//       <CCard className="mb-4 shadow-sm">
-//         <CCardBody>
-//             <CRow className="g-3 align-items-end mb-3">
-//             {Object.keys(searchInputs).map((field) => (
-//               <CCol md={2} key={field}>
-//                 <CFormInput
-//                   label={
-//                     field !== "date_of_birth"
-//                       ? `${field.charAt(0).toUpperCase() + field.slice(1)}`
-//                       : "Date Of Birth"
-//                   }
-//                   type={field === "date_of_birth" ? "date" : "text"}
-//                   placeholder={
-//                     field !== "date_of_birth"
-//                       ? `Search ${field.replace("_", " ")}`
-//                       : ""
-//                   }
-//                   value={searchInputs[field]}
-//                   onChange={(e) =>
-//                     setSearchInputs((prev) => ({
-//                       ...prev,
-//                       [field]: e.target.value,
-//                     }))
-//                   }
-//                 />
-//               </CCol>
-//             ))}
-//           </CRow>
-//           <CRow className="mb-3">
-//              <CCol>
-//               <CButton color="primary" className="me-2" onClick={handleSearch}>
-//                 Search
-//               </CButton>
-//               <CButton color="secondary" className="me-2" onClick={handleReset}>
-//                 Reset
-//               </CButton>
-//               </CCol>
-//               <CCol className="d-flex justify-content-end">
-//               <CButton color="primary" variant="outline" onClick={() => setAddModalVisible(true)}>
-//                 <CIcon icon={cilUserFollow} className="me-2" />
-//                 Add Member
-//               </CButton>
-//             </CCol>
-//           </CRow>
-//         </CCardBody>
-//       </CCard>
-
-//       {/* 📋 Member Table */}
-//       <CCard className="shadow-sm border-0">
-//         <CCardBody>
-//           <CTable hover responsive align="middle" className="table-modern">
-//             <CTableHead color="light">
-//               <CTableRow className="custom-table-header">
-//                 {[
-//                   "name",
-//                   "email",
-//                   "gender",
-//                   "date_of_birth",
-//                   "phone_number",
-//                   "address",
-//                 ].map((key) => (
-//                   <CTableHeaderCell
-//                     key={key}
-//                     style={{ cursor: "pointer" }}
-//                     onClick={() => handleSort(key)}
-//                   >
-//                     {key.charAt(0).toUpperCase() + key.slice(1)}{" "}
-//                     {getSortArrow(key)}
-//                   </CTableHeaderCell>
-//                 ))}
-//                 <CTableHeaderCell>Status</CTableHeaderCell>
-//                 <CTableHeaderCell className="text-center">
-//                   Actions
-//                 </CTableHeaderCell>
-//               </CTableRow>
-//             </CTableHead>
-//             <CTableBody>
-//               {paginatedData.length > 0 ? (
-//                 paginatedData.map((member) => (
-//                   <CTableRow key={member.id}>
-//                     <CTableDataCell>{member.user?.name}</CTableDataCell>
-//                     <CTableDataCell>{member.user?.email}</CTableDataCell>
-//                     <CTableDataCell>{member.gender}</CTableDataCell>
-//                     <CTableDataCell>{member.date_of_birth}</CTableDataCell>
-//                     <CTableDataCell>
-//                       {member.user?.phone_no}
-//                     </CTableDataCell>
-//                     <CTableDataCell>{member.address}</CTableDataCell>
-//                     <CTableDataCell>
-//                       <CFormSwitch
-//                         checked={member.status === 1}
-//                         onChange={() => handleToggleStatus(member)}
-//                         label={member.status === 1 ? "Active" : "Inactive"}
-//                       />
-//                     </CTableDataCell>
-//                     <CTableDataCell className="text-center">
-//                       <FaEdit
-//                         className="me-3 text-primary cursor-pointer"
-//                         onClick={() => handleOpenUpdateModal(member)}
-//                       />
-//                       <FaTrash
-//                         className="text-danger cursor-pointer"
-//                         onClick={() => handleOpenDeleteModal(member)}
-//                       />
-//                     </CTableDataCell>
-//                   </CTableRow>
-//                 ))
-//               ) : (
-//                 <CTableRow>
-//                   <CTableDataCell
-//                     colSpan={8}
-//                     className="text-center text-muted py-4"
-//                   >
-//                     No members found.
-//                   </CTableDataCell>
-//                 </CTableRow>
-//               )}
-//             </CTableBody>
-//           </CTable>
-
-//           {/* Pagination */}
-//           {totalPages > 1 && (
-//             <div className="d-flex justify-content-end mt-3">
-//               <CPagination>
-//                 <CPaginationItem
-//                   disabled={currentPage === 1}
-//                   onClick={() => setCurrentPage((p) => p - 1)}
-//                 >
-//                   &laquo;
-//                 </CPaginationItem>
-//                 {Array.from({ length: totalPages }, (_, i) => (
-//                   <CPaginationItem
-//                     key={i}
-//                     active={i + 1 === currentPage}
-//                     onClick={() => setCurrentPage(i + 1)}
-//                   >
-//                     {i + 1}
-//                   </CPaginationItem>
-//                 ))}
-//                 <CPaginationItem
-//                   disabled={currentPage === totalPages}
-//                   onClick={() => setCurrentPage((p) => p + 1)}
-//                 >
-//                   &raquo;
-//                 </CPaginationItem>
-//               </CPagination>
-//             </div>
-//           )}
-//         </CCardBody>
-//       </CCard>
-
-//       {/* Add Modal */}
-//       <CModal
-//         visible={addModalVisible}
-//         onClose={() => setAddModalVisible(false)}
-//         size="lg"
-//       >
-//         <CModalHeader>
-//           <CModalTitle>Add New Member</CModalTitle>
-//         </CModalHeader>
-//         <CModalBody>
-//           <AddMember
-//             onClose={() => setAddModalVisible(false)}
-//             onSuccess={fetchMembers}
-//           />
-//         </CModalBody>
-//       </CModal>
-
-//       {/* Update Modal */}
-//       <CModal
-//         visible={updateModalVisible}
-//         onClose={() => setUpdateModalVisible(false)}
-//         size="lg"
-//       >
-//         <CModalHeader>
-//           <CModalTitle>Update Member</CModalTitle>
-//         </CModalHeader>
-//         <CModalBody>
-//           <CFormInput
-//             className="mb-3"
-//             value={updateForm.name || ""}
-//             onChange={(e) => handleUpdateChange("name", e.target.value)}
-//             label="Name"
-//           />
-//           <CFormInput
-//             className="mb-3"
-//             type="email"
-//             value={updateForm.email || ""}
-//             onChange={(e) => handleUpdateChange("email", e.target.value)}
-//             label="Email"
-//           />
-//           <CFormInput
-//             className="mb-3"
-//             type="date"
-//             value={updateForm.date_of_birth || ""}
-//             onChange={(e) =>
-//               handleUpdateChange("date_of_birth", e.target.value)
-//             }
-//             label="Date of Birth"
-//           />
-//           <CFormSelect
-//             className="mb-3"
-//             value={updateForm.gender || ""}
-//             onChange={(e) => handleUpdateChange("gender", e.target.value)}
-//             label="Gender"
-//           >
-//             <option value="">Select Gender</option>
-//             <option value="male">Male</option>
-//             <option value="female">Female</option>
-//             <option value="other">Other</option>
-//           </CFormSelect>
-//           <CFormInput
-//             className="mb-3"
-//             value={updateForm.phone_number || ""}
-//             onChange={(e) => handleUpdateChange("phone_number", e.target.value)}
-//             label="Phone"
-//           />
-//           <CFormInput
-//             className="mb-3"
-//             value={updateForm.address || ""}
-//             onChange={(e) => handleUpdateChange("address", e.target.value)}
-//             label="Address"
-//           />
-//           <CFormInput
-//             className="mb-3"
-//             type="number"
-//             value={updateForm.height_cm || ""}
-//             onChange={(e) => handleUpdateChange("height_cm", e.target.value)}
-//             label="Height (cm)"
-//           />
-//           <CFormInput
-//             className="mb-3"
-//             type="number"
-//             value={updateForm.weight_kg || ""}
-//             onChange={(e) => handleUpdateChange("weight_kg", e.target.value)}
-//             label="Weight (kg)"
-//           />
-//         </CModalBody>
-//         <CModalFooter>
-//           <CButton color="secondary" onClick={() => setUpdateModalVisible(false)}>
-//             Cancel
-//           </CButton>
-//           <CButton
-//             color="primary"
-//             disabled={isUpdateDisabled}
-//             onClick={handleUpdateSubmit}
-//           >
-//             Update
-//           </CButton>
-//         </CModalFooter>
-//       </CModal>
-
-//       {/* Delete Modal */}
-//       <ConfirmationModal
-//         visible={deleteModalVisible}
-//         onClose={() => setDeleteModalVisible(false)}
-//         onConfirm={handleDelete}
-//         title="Delete Member"
-//         message={
-//           <>
-//             Are you sure you want to delete{" "}
-//             <strong style={{ color: "red" }}>{selectedMember?.user.name}</strong>
-//             ?
-//           </>
-//         }
-//         confirmText="Delete"
-//         cancelText="Cancel"
-//         confirmColor="danger"
-//       />
-//     </CContainer>
-//   );
-// };
-
-// export default MemberList;
-
-
-
 // src/pages/members/MemberList.jsx
 import { cilUserFollow } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
@@ -565,6 +27,9 @@ import {
 import { useEffect, useMemo, useState } from 'react'
 import { FaEdit, FaTrash } from 'react-icons/fa'
 import { useDispatch, useSelector } from 'react-redux'
+import { useNavigate } from 'react-router-dom'
+import Select from 'react-select'
+import countryList from 'react-select-country-list'
 import ConfirmationModal from '../../components/ConfirmationModal'
 import Loading from '../../components/Loading'
 import '../../scss/style.scss'
@@ -576,35 +41,68 @@ import {
 import { useToast } from '../../utils/ToastContext'
 import AddMember from './AddMemberModal'
 
+// ─── DEBOUNCE HOOK ───────────────────────────────────────────────
+function useDebounce(value, delay = 400) {
+  const [debouncedValue, setDebouncedValue] = useState(value)
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(value)
+    }, delay)
+
+    return () => {
+      clearTimeout(handler)
+    }
+  }, [value, delay])
+
+  return debouncedValue
+}
+// ───────────────────────────────────────────────────────────────────
+
 const MemberList = () => {
   const dispatch = useDispatch()
+  const navigate = useNavigate()
   const { showToast } = useToast()
   const { items: members, loading } = useSelector((state) => state.members)
-  console.log('members', members.length)
+
   const [sortConfig, setSortConfig] = useState({ key: null, direction: null })
   const [currentPage, setCurrentPage] = useState(1)
   const itemsPerPage = 25
 
   const [searchInputs, setSearchInputs] = useState({
+    id: '',
     name: '',
     email: '',
     gender: '',
+    nationality: '',
     date_of_birth: '',
     phone_number: '',
-    address: '',
   })
-  const [searchFields, setSearchFields] = useState({ ...searchInputs })
+
+  const debouncedSearch = useDebounce(searchInputs, 400)
+
+  const [searchFields, setSearchFields] = useState(searchInputs)
+
+  useEffect(() => {
+    setSearchFields(debouncedSearch)
+    setCurrentPage(1)
+  }, [debouncedSearch])
+
   const [addModalVisible, setAddModalVisible] = useState(false)
   const [updateModalVisible, setUpdateModalVisible] = useState(false)
   const [deleteModalVisible, setDeleteModalVisible] = useState(false)
   const [selectedMember, setSelectedMember] = useState(null)
-  console.log('selected member', JSON.stringify(selectedMember))
   const [updateForm, setUpdateForm] = useState({})
   const [isUpdateDisabled, setIsUpdateDisabled] = useState(true)
+  const [nationalityOption, setNationalityOption] = useState(null)
 
   useEffect(() => {
     dispatch(fetchMembers())
   }, [dispatch])
+
+  const handleMemberClick = (member) => {
+    navigate(`/member/memberdetail/${member.user_id}`)
+  }
 
   useEffect(() => {
     const totalPages = Math.ceil(members.length / itemsPerPage)
@@ -615,6 +113,8 @@ const MemberList = () => {
 
   const getMemberValue = (member, key) => {
     switch (key) {
+      case 'id':
+        return member.id || ''
       case 'name':
         return member.user?.name || ''
       case 'email':
@@ -626,10 +126,23 @@ const MemberList = () => {
     }
   }
 
+  const countryOptions = useMemo(() => {
+    const list = countryList().getData()
+    const sa = list.find(c => c.value === 'SA')
+    if (!sa) return list
+    const filtered = list.filter(c => c.value !== 'SA')
+    return [sa, ...filtered]
+  }, [])
+
   const filteredData = useMemo(() => {
     let data = [...members]
+
     data = data.filter((member) => {
       return (
+        (!searchFields.id ||
+          String(member.id || '')
+            .toLowerCase()
+            .includes(searchFields.id.toLowerCase())) &&
         (!searchFields.name ||
           member.user?.name
             ?.toLowerCase()
@@ -642,21 +155,21 @@ const MemberList = () => {
           member.gender
             ?.toLowerCase()
             .includes(searchFields.gender.toLowerCase())) &&
+        (!searchFields.nationality ||
+          member.nationality
+            ?.toLowerCase()
+            .includes(searchFields.nationality.toLowerCase())) &&
         (!searchFields.date_of_birth ||
           member.date_of_birth
             ?.toLowerCase()
             .includes(searchFields.date_of_birth.toLowerCase())) &&
         (!searchFields.phone_number ||
-          member.phone_number?.toLowerCase().includes(searchFields.phone_number.toLowerCase()) ||
-          member.user?.phone_number
-            ?.toLowerCase()
-            .includes(searchFields.phone_number.toLowerCase())) &&
-        (!searchFields.address ||
-          member.address
-            ?.toLowerCase()
-            .includes(searchFields.address.toLowerCase()))
+          (member.phone_number || member.user?.phone_number || '')
+            .toLowerCase()
+            .includes(searchFields.phone_number.toLowerCase()))
       )
     })
+
     if (sortConfig.key && sortConfig.direction) {
       data.sort((a, b) => {
         let valA = getMemberValue(a, sortConfig.key)?.toString().toLowerCase()
@@ -666,6 +179,7 @@ const MemberList = () => {
         return 0
       })
     }
+
     return data
   }, [members, searchFields, sortConfig])
 
@@ -674,136 +188,171 @@ const MemberList = () => {
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   )
-  // console.log('paginatedData',JSON.stringify(paginatedData))
-  const handleSearch = () => {
-    setSearchFields(searchInputs);
-    setCurrentPage(1);
-  };
 
   const handleReset = () => {
     const reset = {
-      name: "",
-      email: "",
-      gender: "",
-      date_of_birth: "",
-      phone_number: "",
-      address: "",
-    };
-    setSearchInputs(reset);
-    setSearchFields(reset);
-    setCurrentPage(1);
-  };
+      id: '',
+      name: '',
+      email: '',
+      gender: '',
+      nationality: '',
+      date_of_birth: '',
+      phone_number: '',
+    }
+    setSearchInputs(reset)
+    // debounced value will follow automatically
+  }
 
   const handleSort = (key) => {
     setSortConfig((prev) => {
       if (prev.key === key) {
-        if (prev.direction === "asc") return { key, direction: "desc" };
-        if (prev.direction === "desc") return { key: null, direction: null };
-        return { key, direction: "asc" };
+        if (prev.direction === 'asc') return { key, direction: 'desc' }
+        if (prev.direction === 'desc') return { key: null, direction: null }
+        return { key, direction: 'asc' }
       }
-      return { key, direction: "asc" };
-    });
-  };
+      return { key, direction: 'asc' }
+    })
+  }
 
   const getSortArrow = (key) => {
-    if (sortConfig.key !== key) return "↕";
-    return sortConfig.direction === "asc"
-      ? "↑"
-      : sortConfig.direction === "desc"
-        ? "↓"
-        : "↕";
-  };
+    if (sortConfig.key !== key) return '↕'
+    return sortConfig.direction === 'asc'
+      ? '↑'
+      : sortConfig.direction === 'desc'
+        ? '↓'
+        : '↕'
+  }
 
   const handleToggleStatus = async (member) => {
-    // console.log('membeeeer', JSON.stringify(member))
-
     try {
-      const updated = { ...member, status: member?.user?.status === 'active' ? 'inactive' : 'active' }
+      const updated = {
+        ...member,
+        status: member?.user?.status === 'active' ? 'inactive' : 'active'
+      }
       dispatch(updateMember({ id: member?.user?.id, data: updated }))
       showToast('Status updated successfully', 'success')
     } catch {
-      showToast('Failed to update status')
+      showToast('Failed to update status', 'danger')
     }
   }
+
   const getPageNumbers = (currentPage, totalPages) => {
-    const maxPagesToShow = 3;
-    const half = Math.floor(maxPagesToShow / 2);
+    const maxPagesToShow = 3
+    const half = Math.floor(maxPagesToShow / 2)
 
-    let start = Math.max(1, currentPage - half);
-    let end = Math.min(totalPages, currentPage + half);
+    let start = Math.max(1, currentPage - half)
+    let end = Math.min(totalPages, currentPage + half)
 
-    // Adjust if near the start or end
     if (end - start + 1 < maxPagesToShow) {
       if (start === 1) {
-        end = Math.min(totalPages, start + maxPagesToShow - 1);
+        end = Math.min(totalPages, start + maxPagesToShow - 1)
       } else if (end === totalPages) {
-        start = Math.max(1, end - maxPagesToShow + 1);
+        start = Math.max(1, end - maxPagesToShow + 1)
       }
     }
 
-    const pages = [];
+    const pages = []
     for (let i = start; i <= end; i++) {
-      pages.push(i);
+      pages.push(i)
     }
 
-    // Add ellipsis and first/last if needed
-    const result = [];
-
+    const result = []
     if (start > 1) {
-      result.push(1);
-      if (start > 2) result.push('...');
+      result.push(1)
+      if (start > 2) result.push('...')
     }
 
-    result.push(...pages);
+    result.push(...pages)
 
     if (end < totalPages) {
-      if (end < totalPages - 1) result.push('...');
-      result.push(totalPages);
+      if (end < totalPages - 1) result.push('...')
+      result.push(totalPages)
     }
 
-    return result;
-  };
+    return result
+  }
+
   const handleOpenUpdateModal = (member) => {
-    setSelectedMember(member);
-    setUpdateForm({
-      name: member.user?.name || "",
-      email: member.user?.email || "",
-      date_of_birth: member.date_of_birth || "",
-      gender: member.gender || "",
-      phone_number: member.user?.phone_number || "",
-      address: member.address || "",
-      height_cm: member.height_cm || 0,
-      weight_kg: member.weight_kg || 0,
-      status: member?.user?.status || "active",
-    });
-    setIsUpdateDisabled(true);
-    setUpdateModalVisible(true);
-  };
+    setSelectedMember(member)
+
+    const initialNationality = member.nationality || ''
+    const matchingCountry = countryOptions.find(
+      c => c.label === initialNationality || c.value === initialNationality
+    )
+
+    setNationalityOption(matchingCountry || null)
+
+    const formData = {
+      name: member.user?.name || '',
+      email: member.user?.email || '',
+      date_of_birth: member.date_of_birth || '',
+      gender: member.gender || '',
+      phone_number: member.user?.phone_number || '',
+      status: member?.user?.status || 'active',
+      nationality: initialNationality,
+    }
+
+    setUpdateForm(formData)
+    setIsUpdateDisabled(true)
+    setUpdateModalVisible(true)
+  }
+
+  const handleNationalityChange = (selected) => {
+    setNationalityOption(selected)
+    const nationalityValue = selected ? selected.label : ''
+
+    setUpdateForm((prev) => {
+      const newForm = { ...prev, nationality: nationalityValue }
+
+      const comparisonForm = {
+        name: selectedMember?.user?.name || '',
+        email: selectedMember?.user?.email || '',
+        date_of_birth: selectedMember?.date_of_birth || '',
+        gender: selectedMember?.gender || '',
+        phone_number: selectedMember?.user?.phone_number || '',
+        status: selectedMember?.user?.status || 'active',
+        nationality: selectedMember?.nationality || '',
+      }
+
+      setIsUpdateDisabled(JSON.stringify(newForm) === JSON.stringify(comparisonForm))
+      return newForm
+    })
+  }
 
   const handleUpdateChange = (field, value) => {
     setUpdateForm((prev) => {
-      const newForm = { ...prev, [field]: value };
-      setIsUpdateDisabled(
-        JSON.stringify(newForm) === JSON.stringify(selectedMember)
-      );
-      return newForm;
-    });
-  };
+      const newForm = { ...prev, [field]: value }
+
+      const comparisonForm = {
+        name: selectedMember?.user?.name || '',
+        email: selectedMember?.user?.email || '',
+        date_of_birth: selectedMember?.date_of_birth || '',
+        gender: selectedMember?.gender || '',
+        phone_number: selectedMember?.user?.phone_number || '',
+        status: selectedMember?.user?.status || 'active',
+        nationality: selectedMember?.nationality || '',
+      }
+
+      setIsUpdateDisabled(JSON.stringify(newForm) === JSON.stringify(comparisonForm))
+      return newForm
+    })
+  }
 
   const handleUpdateSubmit = async () => {
     try {
       dispatch(updateMember({ id: selectedMember.id, data: updateForm }))
-      showToast("Member Successfully Updated!!", "success");
-      setUpdateModalVisible(false);
+      showToast('Member Successfully Updated!!', 'success')
+      setUpdateModalVisible(false)
     } catch (err) {
-      console.error("Error updating member:", err);
+      console.error('Error updating member:', err)
+      showToast('Failed to update member', 'danger')
     }
-  };
+  }
 
   const handleOpenDeleteModal = (member) => {
-    setSelectedMember(member);
-    setDeleteModalVisible(true);
-  };
+    setSelectedMember(member)
+    setDeleteModalVisible(true)
+  }
 
   const handleDelete = async () => {
     try {
@@ -817,7 +366,7 @@ const MemberList = () => {
 
   return (
     <CContainer className="mt-4">
-      {/* 🔍 Search Filters + Buttons */}
+      {/* Search Filters */}
       <CCard className="mb-4 shadow-sm">
         <CCardBody>
           <CRow className="g-3 align-items-end mb-3">
@@ -825,15 +374,19 @@ const MemberList = () => {
               <CCol md={2} key={field}>
                 <CFormInput
                   label={
-                    field !== "date_of_birth"
-                      ? `${field.charAt(0).toUpperCase() + field.slice(1)}`
-                      : "Date Of Birth"
+                    field === 'id'
+                      ? 'ID'
+                      : field !== 'date_of_birth'
+                        ? field.charAt(0).toUpperCase() + field.slice(1).replace('_', ' ')
+                        : 'Date of Birth'
                   }
-                  type={field === "date_of_birth" ? "date" : "text"}
+                  type={field === 'date_of_birth' ? 'date' : 'text'}
                   placeholder={
-                    field !== "date_of_birth"
-                      ? `Search ${field.replace("_", " ")}`
-                      : ""
+                    field === 'id'
+                      ? 'Search ID'
+                      : field !== 'date_of_birth'
+                        ? `Search ${field.replace('_', ' ')}`
+                        : ''
                   }
                   value={searchInputs[field]}
                   onChange={(e) =>
@@ -846,17 +399,19 @@ const MemberList = () => {
               </CCol>
             ))}
           </CRow>
+
           <CRow className="mb-3">
             <CCol>
-              <CButton color="primary" className="me-2" onClick={handleSearch}>
-                Search
-              </CButton>
               <CButton color="secondary" className="me-2" onClick={handleReset}>
                 Reset
               </CButton>
             </CCol>
             <CCol className="d-flex justify-content-end">
-              <CButton color="primary" variant="outline" onClick={() => setAddModalVisible(true)}>
+              <CButton
+                color="primary"
+                variant="outline"
+                onClick={() => setAddModalVisible(true)}
+              >
                 <CIcon icon={cilUserFollow} className="me-2" />
                 Add Member
               </CButton>
@@ -869,50 +424,53 @@ const MemberList = () => {
       <CCard className="shadow-sm border-0">
         <CCardBody>
           {loading ? (
-            <Loading text='Fetcing Members...' />
+            <Loading text="Fetching Members..." />
           ) : (
             <CTable hover responsive align="middle" className="table-modern">
               <CTableHead color="light">
                 <CTableRow className="custom-table-header">
                   {[
-                    "name",
-                    "email",
-                    "gender",
-                    "date_of_birth",
-                    "phone_number",
-                    "address",
+                    'id',
+                    'name',
+                    'email',
+                    'gender',
+                    'nationality',
+                    'date_of_birth',
+                    'phone_number',
                   ].map((key) => (
                     <CTableHeaderCell
                       key={key}
-                      style={{ cursor: "pointer" }}
+                      style={{ cursor: 'pointer' }}
                       onClick={() => handleSort(key)}
                     >
-                      {key.charAt(0).toUpperCase() + key.slice(1)}{" "}
+                      {key.charAt(0).toUpperCase() + key.slice(1).replace('_', ' ')}{' '}
                       {getSortArrow(key)}
                     </CTableHeaderCell>
                   ))}
                   <CTableHeaderCell>Status</CTableHeaderCell>
-                  <CTableHeaderCell className="text-center">
-                    Actions
-                  </CTableHeaderCell>
+                  <CTableHeaderCell className="text-center">Actions</CTableHeaderCell>
                 </CTableRow>
               </CTableHead>
               <CTableBody>
                 {paginatedData.length > 0 ? (
                   paginatedData.map((member) => (
                     <CTableRow key={member.id}>
+                      <CTableDataCell
+                        className="fw-bold text-primary cursor-pointer user-select-none"
+                        style={{ cursor: 'pointer' }}
+                        onClick={() => handleMemberClick(member)}
+                        title={`Click to view member #${member.id} details`}
+                      >
+                        #{member.id}
+                      </CTableDataCell>
                       <CTableDataCell>{member.user?.name}</CTableDataCell>
                       <CTableDataCell>{member.user?.email}</CTableDataCell>
                       <CTableDataCell>{member.gender}</CTableDataCell>
+                      <CTableDataCell>{member.nationality}</CTableDataCell>
                       <CTableDataCell>{member.date_of_birth}</CTableDataCell>
-                      <CTableDataCell>
-                        {member.user?.phone_number}
-                      </CTableDataCell>
-                      <CTableDataCell>{member.address}</CTableDataCell>
-                      <CTableDataCell>
-                        <CTableDataCell>{member?.user?.status}</CTableDataCell>
+                      <CTableDataCell>{member.user?.phone_number}</CTableDataCell>
+                      <CTableDataCell>{member?.user?.status}</CTableDataCell>
 
-                      </CTableDataCell>
                       <CTableDataCell className="text-center">
                         <FaEdit
                           className="me-3 text-primary cursor-pointer"
@@ -928,7 +486,7 @@ const MemberList = () => {
                 ) : (
                   <CTableRow>
                     <CTableDataCell
-                      colSpan={8}
+                      colSpan={9}
                       className="text-center text-muted py-4"
                     >
                       No members found.
@@ -943,7 +501,6 @@ const MemberList = () => {
           {totalPages > 1 && (
             <div className="d-flex justify-content-end mt-4">
               <CPagination className="mb-0">
-                {/* First */}
                 <CPaginationItem
                   disabled={currentPage === 1}
                   onClick={() => setCurrentPage(1)}
@@ -951,7 +508,6 @@ const MemberList = () => {
                   « First
                 </CPaginationItem>
 
-                {/* Previous */}
                 <CPaginationItem
                   disabled={currentPage === 1}
                   onClick={() => setCurrentPage((p) => p - 1)}
@@ -959,7 +515,6 @@ const MemberList = () => {
                   ‹ Prev
                 </CPaginationItem>
 
-                {/* Page numbers */}
                 {getPageNumbers(currentPage, totalPages).map((page, index) => (
                   <CPaginationItem
                     key={index}
@@ -971,7 +526,6 @@ const MemberList = () => {
                   </CPaginationItem>
                 ))}
 
-                {/* Next */}
                 <CPaginationItem
                   disabled={currentPage === totalPages}
                   onClick={() => setCurrentPage((p) => p + 1)}
@@ -979,7 +533,6 @@ const MemberList = () => {
                   Next ›
                 </CPaginationItem>
 
-                {/* Last */}
                 <CPaginationItem
                   disabled={currentPage === totalPages}
                   onClick={() => setCurrentPage(totalPages)}
@@ -993,11 +546,7 @@ const MemberList = () => {
       </CCard>
 
       {/* Add Modal */}
-      <CModal
-        visible={addModalVisible}
-        onClose={() => setAddModalVisible(false)}
-        size="lg"
-      >
+      <CModal visible={addModalVisible} onClose={() => setAddModalVisible(false)} size="lg">
         <CModalHeader>
           <CModalTitle>Add New Member</CModalTitle>
         </CModalHeader>
@@ -1010,41 +559,35 @@ const MemberList = () => {
       </CModal>
 
       {/* Update Modal */}
-      <CModal
-        visible={updateModalVisible}
-        onClose={() => setUpdateModalVisible(false)}
-        size="lg"
-      >
+      <CModal visible={updateModalVisible} onClose={() => setUpdateModalVisible(false)} size="lg">
         <CModalHeader>
           <CModalTitle>Update Member</CModalTitle>
         </CModalHeader>
         <CModalBody>
           <CFormInput
             className="mb-3"
-            value={updateForm.name || ""}
-            onChange={(e) => handleUpdateChange("name", e.target.value)}
+            value={updateForm.name || ''}
+            onChange={(e) => handleUpdateChange('name', e.target.value)}
             label="Name"
           />
           <CFormInput
             className="mb-3"
             type="email"
-            value={updateForm.email || ""}
-            onChange={(e) => handleUpdateChange("email", e.target.value)}
+            value={updateForm.email || ''}
+            onChange={(e) => handleUpdateChange('email', e.target.value)}
             label="Email"
           />
           <CFormInput
             className="mb-3"
             type="date"
-            value={updateForm.date_of_birth || ""}
-            onChange={(e) =>
-              handleUpdateChange("date_of_birth", e.target.value)
-            }
+            value={updateForm.date_of_birth || ''}
+            onChange={(e) => handleUpdateChange('date_of_birth', e.target.value)}
             label="Date of Birth"
           />
           <CFormSelect
             className="mb-3"
-            value={updateForm.gender || ""}
-            onChange={(e) => handleUpdateChange("gender", e.target.value)}
+            value={updateForm.gender || ''}
+            onChange={(e) => handleUpdateChange('gender', e.target.value)}
             label="Gender"
           >
             <option value="">Select Gender</option>
@@ -1054,41 +597,54 @@ const MemberList = () => {
           </CFormSelect>
           <CFormInput
             className="mb-3"
-            value={updateForm.phone_number || ""}
-            onChange={(e) => handleUpdateChange("phone_number", e.target.value)}
+            value={updateForm.phone_number || ''}
+            onChange={(e) => handleUpdateChange('phone_number', e.target.value)}
             label="Phone"
           />
-          <CFormInput
-            className="mb-3"
-            value={updateForm.address || ""}
-            onChange={(e) => handleUpdateChange("address", e.target.value)}
-            label="Address"
-          />
 
-          {/* Add Status Dropdown */}
+          <div className="mb-3">
+            <label className="form-label">Nationality</label>
+            <Select
+              options={countryOptions}
+              value={nationalityOption}
+              onChange={handleNationalityChange}
+              placeholder="Search country..."
+              isSearchable
+              isClearable
+              formatOptionLabel={(option) => (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span
+                    className={`fi fi-${option.value.toLowerCase()}`}
+                    style={{ fontSize: '1.4em' }}
+                  />
+                  <span>{option.label}</span>
+                </div>
+              )}
+              styles={{
+                control: (base) => ({
+                  ...base,
+                  borderColor: '#d8dbe0',
+                  minHeight: '38px',
+                  boxShadow: 'none',
+                  '&:hover': { borderColor: '#b1b7c1' },
+                }),
+                menu: (base) => ({
+                  ...base,
+                  zIndex: 9999,
+                }),
+              }}
+            />
+          </div>
+
           <CFormSelect
             className="mb-3"
-            value={updateForm.status || ""}
-            onChange={(e) => handleUpdateChange("status", e.target.value)}
+            value={updateForm.status || 'active'}
+            onChange={(e) => handleUpdateChange('status', e.target.value)}
             label="Status"
           >
             <option value="active">Active</option>
             <option value="deleted">Deleted</option>
           </CFormSelect>
-          <CFormInput
-            className="mb-3"
-            type="number"
-            value={updateForm.height_cm || ""}
-            onChange={(e) => handleUpdateChange("height_cm", e.target.value)}
-            label="Height (cm)"
-          />
-          <CFormInput
-            className="mb-3"
-            type="number"
-            value={updateForm.weight_kg || ""}
-            onChange={(e) => handleUpdateChange("weight_kg", e.target.value)}
-            label="Weight (kg)"
-          />
         </CModalBody>
         <CModalFooter>
           <CButton color="secondary" onClick={() => setUpdateModalVisible(false)}>
@@ -1104,7 +660,7 @@ const MemberList = () => {
         </CModalFooter>
       </CModal>
 
-      {/* Delete Modal */}
+      {/* Delete Confirmation */}
       <ConfirmationModal
         visible={deleteModalVisible}
         onClose={() => setDeleteModalVisible(false)}
@@ -1113,7 +669,7 @@ const MemberList = () => {
         message={
           <>
             Are you sure you want to delete{' '}
-            <strong style={{ color: 'red' }}>{selectedMember?.user.name}</strong>?
+            <strong style={{ color: 'red' }}>{selectedMember?.user?.name}</strong>?
           </>
         }
         confirmText="Delete"

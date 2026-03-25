@@ -1,4 +1,3 @@
-import React, { useState, useEffect } from 'react'
 import {
   CButton,
   CCard,
@@ -12,10 +11,11 @@ import {
   CInputGroupText,
   CRow,
 } from '@coreui/react'
-import { addOrderApi } from '../../api/orderApi'
-import { getTrainerListApi } from '../../api/trainerApi'
-import { getPackageListApi } from '../../api/packageApi'
+import { useEffect, useState } from 'react'
 import { getMemberListApi } from '../../api/memberApi'
+import { addOrderApi } from '../../api/orderApi'
+import { getPackageListApi } from '../../api/packageApi'
+import { getTrainerListApi } from '../../api/trainerApi'
 import { useToast } from '../../utils/ToastContext'
 
 const AddOrder = () => {
@@ -23,6 +23,7 @@ const AddOrder = () => {
 
   const [members, setMembers] = useState([])
   const [packages, setPackages] = useState([])
+  console.log("packages:", JSON.stringify(packages));
   const [trainers, setTrainers] = useState([])
 
   const [formData, setFormData] = useState({

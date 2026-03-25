@@ -6,10 +6,11 @@ import {
   CForm,
   CFormInput,
   CFormSelect,
+  CFormSwitch,
   CFormTextarea,
   CInputGroup,
   CInputGroupText,
-  CRow,
+  CRow
 } from "@coreui/react";
 import { useEffect, useState } from "react";
 import { addPackageApi } from "../../api/packageApi";
@@ -21,6 +22,7 @@ const AddPackages = ({ onClose, onSuccess }) => {
   const [preview, setPreview] = useState(null);
   const [types, setTypes] = useState([]);
   const [loading, setLoading] = useState(false);
+
   const [formData, setFormData] = useState({
     name: "",
     description: "",
@@ -30,10 +32,13 @@ const AddPackages = ({ onClose, onSuccess }) => {
     price: "",
     type_id: "",
     status: 1,
-    image: null
+    image: null,
   });
 
-
+  // New local state — only lives in this form (not sent to API)
+  const [hasGroup, setHasGroup] = useState(false);
+  const [groupSize, setGroupSize] = useState(""); // "2", "3", "4" or ""
+  console.log("groupSize:", groupSize);
   const fetchDropdown = async () => {
     setLoading(true);
     try {
@@ -75,8 +80,12 @@ const AddPackages = ({ onClose, onSuccess }) => {
       if (formData.image) {
         fd.append("image", formData.image);
       }
+      fd.append("group_size", hasGroup ? groupSize : "");
+      // ────────────────────────────────────────
+      // We do NOT send hasGroup or groupSize to backend
+      // ────────────────────────────────────────
 
-      const res = await addPackageApi(fd); // <-- send FormData
+      const res = await addPackageApi(fd);
       showToast("Package Successfully Added!!", "success");
 
       if (onSuccess) onSuccess(res);
@@ -86,7 +95,6 @@ const AddPackages = ({ onClose, onSuccess }) => {
       showToast(err.message || "Error adding package", "danger");
     }
   };
-
 
   return (
     <CRow>
@@ -105,14 +113,12 @@ const AddPackages = ({ onClose, onSuccess }) => {
                   onChange={(e) => {
                     const file = e.target.files[0];
                     setFormData({ ...formData, image: file });
-                    if (file) {
-                      setPreview(URL.createObjectURL(file)); // Set preview URL
-                    }
+                    if (file) setPreview(URL.createObjectURL(file));
                   }}
                 />
               </CInputGroup>
               {preview && (
-                <div className="mb-3">
+                <div className="mb-4">
                   <img
                     src={preview}
                     alt="Preview"
@@ -139,8 +145,6 @@ const AddPackages = ({ onClose, onSuccess }) => {
                 />
               </CInputGroup>
 
-             
-
               {/* Description */}
               <CInputGroup className="mb-3">
                 <CInputGroupText>Description</CInputGroupText>
@@ -153,8 +157,6 @@ const AddPackages = ({ onClose, onSuccess }) => {
                   required
                 />
               </CInputGroup>
-
-             
 
               {/* Classes */}
               <CInputGroup className="mb-3">
@@ -184,6 +186,38 @@ const AddPackages = ({ onClose, onSuccess }) => {
                 />
               </CInputGroup>
 
+              {/* ──────────────── NEW TOGGLE + CONDITIONAL DROPDOWN ──────────────── */}
+              <div className="mb-4">
+                <CFormSwitch
+                  id="hasGroupSwitch"
+                  label="This is a group package?"
+                  checked={hasGroup}
+                  onChange={(e) => {
+                    setHasGroup(e.target.checked);
+                    if (!e.target.checked) {
+                      setGroupSize(""); // reset selection when turning off
+                    }
+                  }}
+                />
+              </div>
+
+              {hasGroup && (
+                <CInputGroup className="mb-4">
+                  <CInputGroupText>Group Size</CInputGroupText>
+                  <CFormSelect
+                    value={groupSize}
+                    onChange={(e) => setGroupSize(e.target.value)}
+                    required={hasGroup}   // makes it mandatory when toggle is on
+                  >
+                    <option value="">Select group size</option>
+                    <option value="2">2 people</option>
+                    <option value="3">3 people</option>
+                    <option value="4">4 people</option>
+                  </CFormSelect>
+                </CInputGroup>
+              )}
+
+
               {/* Duration */}
               <CInputGroup className="mb-3">
                 <CInputGroupText>Duration (days)</CInputGroupText>
@@ -212,11 +246,6 @@ const AddPackages = ({ onClose, onSuccess }) => {
                   required
                 />
               </CInputGroup>
-
-             
-
-
-              
 
               {/* Type */}
               <CInputGroup className="mb-3">
